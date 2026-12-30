@@ -1,0 +1,27 @@
+======================================================================
+PROJETO: Projeto Novo (planejamento sem IA: agrupamento automatico + cards por mencao)
+======================================================================
+Entidades na ficha: 7 | contexto de busca: Incêndio e Reconstrução da Catedral de Notre-Dame de Paris Paris, Ilha de França, França 15 de abril de 2019 a dezembro de 2024
+Cenas: 60 | duracao media 3.99s | min 2.15s | max 6.18s
+Cenas fora de 2,0-6,2s: 0 | cortes no meio de palavra: 0
+Continuidade (sem buracos): OK
+[Plano] 60 cenas | cards 6 (descartados 1) | impactos 0 (descartados 0)
+
+--- Cards gerados por mencao (hora da fala, cena, folga ate o fim da cena) ---
+cena   1 data    fala    3.16  cena 3.00-6.32  folga 3.16s  Abril de 2019  (frase: Abril de 2019)
+cena   4 local   fala   14.56  cena 14.08-20.02  folga 5.46s  Île de la Cité  (frase: Île de la Cité)
+cena  39 pessoa  fala  154.44  cena 154.04-158.63  folga 4.19s  Emmanuel Macron  (frase: Emmanuel Macron)
+cena  51 pessoa  fala  202.14  cena 201.82-207.73  folga 5.59s  Laurent Ulrich  (frase: Laurent Ulrich)
+cena  52 pessoa  fala  208.64  cena 207.73-211.29  folga 2.65s  Donald Trump  (frase: Donald Trump)
+cena  58 data    fala  231.60  cena 230.37-234.23  folga 2.63s  2019  (frase: 2019)
+Cards com problema de encaixe: 0
+
+--- Cards do plano ATUAL (para comparar) ---
+  Île de la Cité  (fala None)
+  Rio Sena, Paris  (fala None)
+  Paris  (fala 128.1)
+  Emmanuel Macron  (fala 154.44)
+  Dezembro de 2024  (fala 196.14)
+  Laurent Ulrich, arcebispo de Paris  (fala 202.14)
+  Volodymyr Zelensky  (fala 209.82)
+  Rio Sena  (fala None)

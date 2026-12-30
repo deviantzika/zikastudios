@@ -1,0 +1,26 @@
+======================================================================
+PROJETO: Projeto Bom (planejamento sem IA: agrupamento automatico + cards por mencao)
+======================================================================
+Entidades na ficha: 15 | contexto de busca: Desaparecimento do coronel Percy Harrison Fawcett na selva brasileira em 1925 Cuiabá, Mato Grosso, Brasil; Alto Xingu, Brasil Século XX — 19
+Cenas: 74 | duracao media 4.06s | min 2.20s | max 5.99s
+Cenas fora de 2,0-6,2s: 0 | cortes no meio de palavra: 0
+Continuidade (sem buracos): OK
+[Plano] 74 cenas | cards 9 (descartados 2) | impactos 0 (descartados 0)
+
+--- Cards gerados por mencao (hora da fala, cena, folga ate o fim da cena) ---
+cena   1 local   fala    4.58  cena 3.00-6.80  folga 2.22s  Brasil  (frase: Brasil)
+cena   3 pessoa  fala   12.34  cena 10.89-14.58  folga 2.24s  Percy Harrison Fawcett  (frase: Percy Harrison Fawcett)
+cena   4 local   fala   16.18  cena 14.58-18.31  folga 2.13s  Mato Grosso  (frase: Mato Grosso)
+cena  13 local   fala   50.76  cena 48.80-53.01  folga 2.25s  Real Sociedade Geográfica  (frase: Real Sociedade Geográfica)
+cena  18 pessoa  fala   67.42  cena 66.90-70.95  folga 3.53s  Raleigh Grimmel  (frase: Raleigh Grimmel)
+cena  27 pessoa  fala  103.74  cena 101.97-107.86  folga 4.12s  Nina  (frase: Nina)
+cena  33 local   fala  128.66  cena 126.80-131.35  folga 2.69s  Alto Xingu  (frase: Alto Xingu)
+cena  41 local   fala  162.40  cena 161.74-167.73  folga 5.33s  Reino Unido  (frase: Reino Unido)
+cena  69 pessoa  fala  284.52  cena 283.32-287.29  folga 2.77s  Percy Harrison Fawcett  (frase: Fawcett)
+Cards com problema de encaixe: 0
+
+--- Cards do plano ATUAL (para comparar) ---
+  Brasil · 1925  (fala 4.58)
+  Cidade Z  (fala 29.92)
+  Nina  (fala 103.74)
+  1951 · Orlando Villas Boas · Calapalo  (fala 143.96)

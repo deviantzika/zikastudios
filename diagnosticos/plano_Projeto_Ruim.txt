@@ -1,0 +1,23 @@
+======================================================================
+PROJETO: Projeto Ruim (planejamento sem IA: agrupamento automatico + cards por mencao)
+======================================================================
+Entidades na ficha: 6 | contexto de busca: Incêndio e reconstrução da Catedral de Notre-Dame Île de la Cité, Paris, França 15 de abril de 2019 a 7 de dezembro de 2024
+Cenas: 32 | duracao media 4.10s | min 2.20s | max 5.63s
+Cenas fora de 2,0-6,2s: 0 | cortes no meio de palavra: 0
+Continuidade (sem buracos): OK
+[Plano] 32 cenas | cards 5 (descartados 0) | impactos 0 (descartados 0)
+
+--- Cards gerados por mencao (hora da fala, cena, folga ate o fim da cena) ---
+cena   1 data    fala    3.18  cena 3.00-6.25  folga 3.07s  15 de abril de 2019  (frase: 15 de abril de 2019)
+cena   3 local   fala   10.60  cena 9.85-15.43  folga 4.83s  Catedral de Notre-Dame  (frase: Catedral de Notre-Dame)
+cena  17 pessoa  fala   70.50  cena 68.67-73.79  folga 3.29s  Emmanuel Macron  (frase: Emmanuel Macron)
+cena  24 data    fala  102.88  cena 100.91-104.89  folga 2.01s  7 de dezembro de 2024  (frase: 7 de dezembro de 2024)
+cena  26 pessoa  fala  110.70  cena 109.95-113.18  folga 2.48s  Donald Trump  (frase: Donald Trump)
+Cards com problema de encaixe: 0
+
+--- Cards do plano ATUAL (para comparar) ---
+  15 de abril de 2019  (fala 3.18)
+  Catedral de Notre-Dame  (fala 10.6)
+  Île de la Cité  (fala None)
+  Emmanuel Macron  (fala None)
+  Líderes Mundiais  (fala None)
