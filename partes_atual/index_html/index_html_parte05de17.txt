@@ -1,0 +1,239 @@
+### index.html | PARTE 5/17 ###
+          <input type="range" id="txt-sombra-op" min="0" max="100" value="85" step="5"
+            oninput="aplicarEstiloTextoPreview()" />
+          <label>Sombra — Desfoque (<span id="lbl-txt-sblur">18</span>px)</label>
+          <input type="range" id="txt-sombra-blur" min="0" max="50" value="18" oninput="aplicarEstiloTextoPreview()" />
+        </div>
+
+        <div class="side-body" id="side-aviso" style="display:none;">
+          <label style="color:#fff; display:flex; gap:8px; align-items:center;">
+            <input type="checkbox" id="side-aviso-ativo" checked style="width:auto;"
+              onchange="sincronizarAvisoUI('side')" /> Ativar aviso inicial (fixo em 3.0s)
+          </label>
+          <label>Título (vermelho #E60000 padrão)</label>
+          <input id="side-aviso-titulo" value="ATENÇÃO" oninput="sincronizarAvisoUI('side')" />
+          <label>Texto abaixo (branco)</label>
+          <textarea id="side-aviso-texto" rows="3"
+            oninput="sincronizarAvisoUI('side')">Existem poucos registros reais deste caso. Parte do material é ilustrativo.</textarea>
+          <label>Distância entre título e texto (<span id="lbl-av-gap">24</span>px)</label>
+          <input type="range" id="side-aviso-gap" min="0" max="80" value="24" oninput="aplicarEstiloTextoPreview()" />
+          <label>Tamanho do Título (<span id="lbl-av-tam">86</span>px)</label>
+          <input type="range" id="side-aviso-tam" min="48" max="130" value="86" oninput="aplicarEstiloTextoPreview()" />
+          <label>Tamanho do Texto (<span id="lbl-av-tam-txt">48</span>px)</label>
+          <input type="range" id="side-aviso-tam-txt" min="24" max="90" value="48"
+            oninput="aplicarEstiloTextoPreview()" />
+          <label>Sombra — Opacidade (<span id="lbl-av-sop">90</span>%)</label>
+          <input type="range" id="side-aviso-sop" min="0" max="100" value="90" step="5"
+            oninput="aplicarEstiloTextoPreview()" />
+          <label>Sombra — Desfoque (<span id="lbl-av-sblur">18</span>px)</label>
+          <input type="range" id="side-aviso-sblur" min="0" max="50" value="18" oninput="aplicarEstiloTextoPreview()" />
+        </div>
+
+        <div class="side-body" id="side-leg" style="display:none;">
+          <div class="debug-box">Regra de prioridade: a legenda é <strong>ocultada automaticamente</strong> sempre que
+            houver Card, Texto em Destaque ou Aviso Inicial na tela.</div>
+          <label style="color:#fff; display:flex; gap:8px; align-items:center;">
+            <input type="checkbox" id="ef-legendas" style="width:auto;"
+              onchange="salvarSnapshot(); atualizarPreview(tempoAtual)" /> Ativar Legendas
+          </label>
+          <label>Fonte da Legenda</label>
+          <select id="leg-fonte" onchange="aplicarEstiloLegendaPreview()"></select>
+          <label>Tamanho da Legenda (<span id="lbl-leg-tam">22</span>px)</label>
+          <input type="range" id="leg-tamanho" min="14" max="42" value="22" oninput="aplicarEstiloLegendaPreview()" />
+          <label>Margem Lateral (<span id="lbl-leg-lat">48</span>px de cada lado)</label>
+          <input type="range" id="leg-margem-lat" min="12" max="240" value="48"
+            oninput="aplicarEstiloLegendaPreview()" />
+
+          <label style="color:#fff; display:flex; gap:8px; align-items:center; margin-top:4px;">
+            <input type="checkbox" id="leg-contorno-on" checked style="width:auto;"
+              onchange="aplicarEstiloLegendaPreview()" /> Ativar Contorno (nível <span id="lbl-leg-cont">1</span>)
+          </label>
+          <input type="range" id="leg-contorno-val" min="1" max="6" value="1" oninput="aplicarEstiloLegendaPreview()" />
+
+          <label style="color:#fff; display:flex; gap:8px; align-items:center; margin-top:4px;">
+            <input type="checkbox" id="leg-sombra-on" checked style="width:auto;"
+              onchange="aplicarEstiloLegendaPreview()" /> Ativar Sombra Preta (por trás)
+          </label>
+          <label>Sombra — Opacidade (<span id="lbl-leg-sop">90</span>%)</label>
+          <input type="range" id="leg-sombra-op" min="0" max="100" value="90" step="5"
+            oninput="aplicarEstiloLegendaPreview()" />
+          <label>Sombra — Desfoque (<span id="lbl-leg-sblur">10</span>px)</label>
+          <input type="range" id="leg-sombra-blur" min="0" max="30" value="10"
+            oninput="aplicarEstiloLegendaPreview()" />
+
+          <label style="color:#fff; display:flex; gap:8px; align-items:center; margin-top:4px;">
+            <input type="checkbox" id="leg-fundo-on" style="width:auto;" onchange="aplicarEstiloLegendaPreview()" />
+            Ativar Fundo (<span id="lbl-leg-op">60</span>%)
+          </label>
+          <input type="range" id="leg-fundo-op" min="10" max="100" value="60" oninput="aplicarEstiloLegendaPreview()" />
+        </div>
+
+        <div class="side-body" id="side-alt" style="display:none;">
+          <div class="debug-box" id="alt-debug"></div>
+          <input id="alt-query" placeholder="Digite o que procura..." />
+          <div style="display:flex; gap:8px;">
+            <button class="blue" style="flex:1;" onclick="buscarAlt('fotos')">Fotos</button>
+            <button style="flex:1;" onclick="buscarAlt('pixabay')">Pixabay Vídeos</button>
+          </div>
+          <div id="alt-status" style="font-size:12px; color:#C4B5FD;"></div>
+          <div class="alt-grid" id="alt-grid"></div>
+        </div>
+
+        <!-- Seção extra: Alternativas do PiP (só aparece se a cena tiver PiP) -->
+        <div id="alt-pip-sec"
+          style="display:none; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <div
+            style="font-size:11px; font-weight:700; color:#9A82FF; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px;">
+            Alternativas do PiP (Imagem sobreposta)
+          </div>
+          <div id="alt-pip-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+        </div>
+
+        <div class="side-body" id="side-efeitos" style="display:none;">
+          <label>Intensidade / Velocidade da Animação (Ken Burns): <strong id="lbl-ef-kb"
+              style="color:#9A82FF;">15%</strong></label>
+          <input type="range" id="ef-kb-pct" min="0" max="26" step="1" value="15"
+            oninput="atualizarIntensidadeKB(this.value)" />
+          <label>Velocidade das Transições (<span id="lbl-ef-tr">0.40</span>s)</label>
+          <input type="range" id="ef-tr-dur" min="0.15" max="1.50" step="0.05" value="0.40"
+            oninput="sincronizarTrDur(this.value)" />
+          <label>Brilho (<span id="lbl-br">0.00</span>)</label>
+          <input type="range" id="ef-brilho" min="-0.3" max="0.3" step="0.05" value="0"
+            oninput="aplicarFiltrosPreview()" />
+          <label>Contraste (<span id="lbl-ct">1.00</span>)</label>
+          <input type="range" id="ef-contraste" min="0.7" max="1.5" step="0.05" value="1.00"
+            oninput="aplicarFiltrosPreview()" />
+          <label>Saturação (<span id="lbl-st">1.00</span>)</label>
+          <input type="range" id="ef-saturacao" min="0" max="1.8" step="0.05" value="1.00"
+            oninput="aplicarFiltrosPreview()" />
+          <label>Temperatura (<span id="lbl-tp">0.00</span>)</label>
+          <input type="range" id="ef-temp" min="-1" max="1" step="0.05" value="0" oninput="aplicarFiltrosPreview()" />
+          <label>Nitidez (<span id="lbl-nt">0.70</span>)</label>
+          <input type="range" id="ef-nitidez" min="0" max="2.0" step="0.05" value="0.70"
+            oninput="aplicarFiltrosPreview()" />
+          <label>Granulado (<span id="lbl-gr">1</span>)</label>
+          <input type="range" id="ef-grao" min="0" max="10" step="1" value="1" oninput="aplicarFiltrosPreview()" />
+          <label>Blur do Fundo (<span id="lbl-bl">9</span>)</label>
+          <input type="range" id="ef-blur" min="0" max="28" step="1" value="9" oninput="aplicarFiltrosPreview()" />
+          <div class="ctrl">
+            <div class="ctrl-hdr"><span>Brilho do Fundo Borrado (<span id="lbl-bg-br">0.75</span>)</span></div>
+            <input type="range" id="ef-bg-brilho" min="0.15" max="1.20" step="0.05" value="0.75"
+              oninput="aplicarFiltrosPreview()" />
+          </div>
+          <label style="color:#fff; display:flex; gap:8px; align-items:center;"><input type="checkbox" id="ef-vinheta"
+              checked style="width:auto;" onchange="aplicarFiltrosPreview()" /> Vinheta</label>
+        </div>
+        <div class="side-body" id="side-sfx" style="display:none;">
+          <div class="debug-box">Volumes independentes por categoria. O <strong>sfx_manager.py</strong> já normaliza
+            todos os sons e aplica fades automáticos (Impacto sem fade in).</div>
+          <label>Transição Suave — Fade / Dissolve (<span id="lbl-sfx-suave">18</span>%)</label>
+          <input type="range" id="sfx-vol-suave" min="0" max="100" value="18"
+            oninput="document.getElementById('lbl-sfx-suave').textContent = this.value" />
+          <label>Transição Movimento — Slide / Wipe (<span id="lbl-sfx-mov">22</span>%)</label>
+          <input type="range" id="sfx-vol-mov" min="0" max="100" value="22"
+            oninput="document.getElementById('lbl-sfx-mov').textContent = this.value" />
+          <label>Cards — Data / Local / Pessoa (<span id="lbl-sfx-card">20</span>%)</label>
+          <input type="range" id="sfx-vol-card" min="0" max="100" value="20"
+            oninput="document.getElementById('lbl-sfx-card').textContent = this.value" />
+          <label>Impacto — Texto em Destaque (<span id="lbl-sfx-imp">28</span>%)</label>
+          <input type="range" id="sfx-vol-imp" min="0" max="100" value="28"
+            oninput="document.getElementById('lbl-sfx-imp').textContent = this.value" />
+        </div>
+      </div>
+    </div>
+
+    <div class="transport-bar">
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button style="padding:5px 10px; font-size:12px;" class="blue" onclick="abrirModalNovoCard()">+ Novo
+          Card</button>
+        <button style="padding:5px 9px; font-size:12px;" id="btn-undo" title="Desfazer (Ctrl+Z)" onclick="desfazer()"
+          disabled>↶</button>
+        <button style="padding:5px 9px; font-size:12px;" id="btn-redo" title="Refazer (Ctrl+Y)" onclick="refazer()"
+          disabled>↷</button>
+        <span id="lbl-cena-info" style="font-size:12px; color:var(--muted);"></span>
+      </div>
+      <div class="transport-center">
+        <button class="primary btn-play-main" id="btn-play" onclick="togglePlay()">▶ Tocar</button>
+        <span id="lbl-tempo" style="font-variant-numeric:tabular-nums; font-size:13.5px; color:#F4F4F5;">00:00 /
+          00:00</span>
+      </div>
+      <div
+        style="display:flex; align-items:center; justify-content:flex-end; gap:8px; font-size:12px; color:var(--muted);">
+        <span>Zoom</span>
+        <input type="range" id="tl-zoom" min="14" max="75" value="32" style="width:120px; padding:0;"
+          oninput="desenharTimeline()" />
+      </div>
+    </div>
+
+    <div class="timeline-pane">
+      <div class="tl-headers">
+        <div class="tl-hdr-spacer">FAIXAS</div>
+        <div class="tl-hdr-row" style="height:32px;">Textos / Cards</div>
+        <div class="tl-hdr-row" style="height:48px;">Vídeo / Mídia</div>
+        <div class="tl-hdr-row" style="height:28px;">Legendas</div>
+        <div class="tl-hdr-row" style="height:42px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Narração</span>
+            <button class="tl-mute-btn" id="btn-mute-voz" onclick="toggleMute('voz')">🔊</button>
+          </div>
+          <div class="tl-vol-row">
+            <input type="range" id="vol-voz" min="0" max="100" value="100"
+              oninput="setVolumeAudio('voz', this.value)" />
+            <span id="lbl-vol-voz">100%</span>
+          </div>
+        </div>
+        <div class="tl-hdr-row" style="height:42px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+            <span>Trilha</span>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <label for="tl-upload-bgm" title="Enviar ou trocar trilha sonora"
+                style="cursor:pointer; font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); color:#F4F4F5; line-height:1.2;">Upload</label>
+              <input type="file" id="tl-upload-bgm" accept="audio/*" style="display:none;"
+                onchange="uploadTrilha(this.files); this.value='';" />
+              <button class="tl-mute-btn" id="btn-mute-bgm" onclick="toggleMute('bgm')">🔊</button>
+            </div>
+          </div>
+          <div class="tl-vol-row">
+            <input type="range" id="vol-bgm" min="0" max="100" value="10" oninput="setVolumeAudio('bgm', this.value)" />
+            <span id="lbl-vol-bgm">10%</span>
+          </div>
+        </div>
+        <div class="tl-hdr-row" style="height:28px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>SFX</span>
+            <span style="font-size:10px; color:#8E8E93;">auto</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-scroll" id="tl-scroll">
+        <div class="tl-inner" id="tl-inner">
+          <div class="tl-grid-layer" id="tl-grid-layer"></div>
+          <div class="tl-ruler" id="tl-ruler"></div>
+          <div class="tl-track" id="tl-track-txt" style="height:32px;"></div>
+          <div class="tl-track" id="tl-track-media" style="height:48px;"></div>
+          <div class="tl-track" id="tl-track-sub" style="height:28px;"></div>
+          <div class="tl-track" id="tl-track-voz" style="height:42px; background:#14121E;"><canvas class="waveform"
+              id="wf-voz"></canvas></div>
+          <div class="tl-track" id="tl-track-bgm" style="height:42px; background:#141418;"><canvas class="waveform"
+              id="wf-bgm"></canvas></div>
+          <div class="tl-snap-guide" id="tl-snap-guide"></div>
+          <div class="playhead" id="playhead">
+            <div class="playhead-handle" id="playhead-handle"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CENTRALIZADO: SALVAR / EDITAR PERFIL ESTÉTICO -->
+  <div class="modal-overlay" id="modal-perfil">
+    <div class="modal-box" style="text-align:left;">
+      <h3 style="margin:0 0 8px; font-size:16px;">Salvar Perfil Estético</h3>
+      <p style="margin:0 0 12px; font-size:12.5px; color:var(--muted);">
+        Salva todas as configurações visuais atuais. Se digitar um nome que já existe, o perfil será
+        <strong>sobrescrito</strong> com as novas alterações.
+      </p>
+      <label>Nome do perfil</label>
+      <input id="inp-perfil-nome" placeholder="Ex.: Documentário Sombrio" />
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">

@@ -1,0 +1,330 @@
+### editor.py | PARTE 5/6 ###
+            if eh_vid_final and not cena.get("texto_impacto"):
+                zika_midia.construir_pip(
+                    cena, idx, ov_raw, ficha, cfg, idioma, pasta_temp, estado_midia, urls_usadas, verificar_escolha_com_visao,
+                    _encontrar_tempo_exato_palavra, transcricao, atraso_voz, TEXTO_ANTECIPACAO_SEG, print,
+                )
+            else:
+                cena["_pip_pendente"] = ov_raw
+
+        with _lock_dedup:
+            concluidas += 1
+            pct = 30 + int((concluidas / total) * 65)
+            _prog(progress_cb, pct, f"Cena {concluidas}/{total} concluída ({'VID' if eh_vid_final else 'IMG'} · {origem or 'Sem mídia'})...")
+        print(f"[Cena {idx+1}/{total}] {'VID' if eh_vid_final else 'IMG'} | {origem} | {time.time() - t_cena:.2f}s | tr={cena.get('transicao')} | {query_usada_final[:40]}")
+
+    with ThreadPoolExecutor(max_workers=int(cfg.get("threads_midia", 6))) as executor:
+        futs = [executor.submit(_processar_cena, idx, cena, turnos_video[idx]) for idx, cena in enumerate(plano)]
+        for f in as_completed(futs):
+            try:
+                f.result()
+            except Exception as e_cena:
+                print(f"[Cena ERRO] {type(e_cena).__name__}: {e_cena}", flush=True)
+
+    zika_midia.garantir_proporcao_video(
+        plano, turnos_video, pasta_temp, estado_midia, pixabay_ids_usados, pixabay_urls_usadas, pixabay_hashes_usados,
+        ficha, cfg, chamar_visao_mosaico, chamar_ia_json, evitar_pessoas=modo_noticia, log=print,
+    )
+
+    zika_midia.pips_pendentes(
+        plano, ficha, cfg, idioma, pasta_temp, estado_midia, urls_usadas, verificar_escolha_com_visao,
+        _encontrar_tempo_exato_palavra, transcricao, atraso_voz, TEXTO_ANTECIPACAO_SEG, print,
+    )
+    zika_midia.relatorio_tempos(print)
+    dur_final_alvo = atraso_voz + duracao_audio + float(cfg.get("margem_final_seg", 2.0))
+    if plano:
+        plano[-1]["fim"] = round(max(float(plano[-1]["fim"]), dur_final_alvo), 2)
+
+    # Trava final: zero cena vazia antes de entregar a timeline
+    imgs_disponiveis = [p for p in midias_validas_projeto if p.is_file() and not _eh_arquivo_video(p)]
+    pool_emergencia = imgs_disponiveis or [p for p in midias_validas_projeto if p.is_file()]
+    for i, cena in enumerate(plano):
+        mp = _caminho_arquivo_valido(cena.get("midia_path"))
+        if mp is None and pool_emergencia:
+            cena["midia_path"] = str(pool_emergencia[i % len(pool_emergencia)])
+            cena["origem"] = "Reuso (Trava Zero Cena Vazia)"
+            print(f"[Trava Final] Cena {i+1} preenchida automaticamente para não entregar timeline vazia.")
+
+    zika_midia.auditar_cards(plano, print)
+    _reconciliar_overlays_por_tipo_midia(plano)
+    _evitar_sobreposicao_cards(plano, gap_min=0.20)
+    _normalizar_pips(plano, cfg, print)  # ETAPA3G
+
+    # Fundo automático do Aviso Inicial: escolhe um vídeo mais adiante na timeline (metade para o fim)
+    videos_timeline = [str(c.get("midia_path")) for c in plano if _eh_arquivo_video(c.get("midia_path")) and _caminho_arquivo_valido(c.get("midia_path"))]
+    if videos_timeline:
+        videos_adiante = [str(c.get("midia_path")) for c in plano[len(plano)//2:] if _eh_arquivo_video(c.get("midia_path")) and _caminho_arquivo_valido(c.get("midia_path"))]
+        bg_aviso = videos_adiante[0] if videos_adiante else videos_timeline[-1]
+        cfg["aviso_bg_video"] = bg_aviso
+        for c in plano:
+            c["aviso_bg_video"] = bg_aviso
+        print(f"[Aviso Inicial] Vídeo de fundo definido automaticamente: {bg_aviso}")
+        
+    # Gera eventos de SFX para o preview ao vivo na timeline
+    volumes_sfx = {
+        "transicao_suave": float(cfg.get("sfx_vol_suave", 0.18)),
+        "transicao_movimento": float(cfg.get("sfx_vol_mov", 0.22)),
+        "card": float(cfg.get("sfx_vol_card", 0.20)),
+        "impacto": float(cfg.get("sfx_vol_imp", 0.28)),
+    }
+    sfx_eventos = []
+    if cfg.get("sfx_ativo", True):
+        random.seed(f"zika-sfx:{nome_projeto}")
+        sfx_mgr = SFXManager()
+        sfx_eventos = sfx_mgr.gerar_eventos_sfx(
+            plano,
+            dur_transicao_padrao=float(cfg.get("transicao_duracao_seg", 0.40)),
+            volumes_cfg=volumes_sfx,
+        )
+    (pasta_output / "sfx_eventos.json").write_text(json.dumps(sfx_eventos, ensure_ascii=False, indent=2), encoding="utf-8")
+    if plano:
+        plano[0]["sfx_eventos"] = sfx_eventos
+
+    (pasta_output / "config.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    (pasta_output / "plano.json").write_text(json.dumps(plano, ensure_ascii=False, indent=2), encoding="utf-8")
+    (pasta_output / "ficha.json").write_text(json.dumps(ficha, ensure_ascii=False, indent=2), encoding="utf-8")
+    _prog(progress_cb, 100, "Timeline pronta!")
+    return plano, ficha
+
+
+# ---------- PONTE DE RENDERIZAÇÃO VIA REMOTION ----------
+_COPIADOS_PUBLIC: set[str] = set()
+
+
+def _copiar_para_public(origem: Path | None, subpasta: str, nome_fixo: str = "") -> str:
+    if not origem or not origem.is_file():
+        return ""
+    dest_dir = REMOTION_PUBLIC / subpasta
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    nome = nome_fixo or origem.name
+    dest = dest_dir / nome
+    try:
+        _COPIADOS_PUBLIC.add(str(dest.resolve()))
+    except Exception:
+        pass
+    rel = f"{subpasta}/{nome}"
+    try:
+        if dest.is_file():
+            if dest.resolve() == origem.resolve():
+                return rel
+            so, sd = origem.stat(), dest.stat()
+            if so.st_size == sd.st_size and int(so.st_mtime) == int(sd.st_mtime):
+                return rel  # ja esta la, igual: nao copia de novo
+        shutil.copy2(origem, dest)
+    except Exception:
+        shutil.copy2(origem, dest)
+    return rel
+
+
+def exportar_timeline_remotion(nome_projeto: str, plano: list[dict], cfg: dict, progress_cb: Callable | None = None) -> Path:
+    pasta_proj = PROJETOS_DIR / nome_projeto
+    pasta_output = pasta_proj / "output"
+    audio_path = pasta_proj / "narracao.mp3"
+    trilha_path = encontrar_trilha(pasta_proj)
+
+    _garantir_continuidade_timeline(plano, cfg)
+
+    REMOTION_PUBLIC.mkdir(parents=True, exist_ok=True)
+    _COPIADOS_PUBLIC.clear()
+    for sub in ("media", "audio", "sfx"):
+        (REMOTION_PUBLIC / sub).mkdir(parents=True, exist_ok=True)
+
+    _prog(progress_cb, 15, "Copiando áudios e mídias para o Remotion...")
+    narracao_rel = _copiar_para_public(audio_path, "audio", "narracao.mp3")
+    trilha_rel = _copiar_para_public(trilha_path, "audio", f"trilha{trilha_path.suffix}") if trilha_path else ""
+
+    # Integração com SFXManager (normalização por pico + fades por categoria)
+    volumes_sfx = {
+        "transicao_suave": float(cfg.get("sfx_vol_suave", 0.18)),
+        "transicao_movimento": float(cfg.get("sfx_vol_mov", 0.22)),
+        "card": float(cfg.get("sfx_vol_card", 0.20)),
+        "impacto": float(cfg.get("sfx_vol_imp", 0.28)),
+    }
+    eventos_sfx_remotion = []
+    if cfg.get("sfx_ativo", True):
+        random.seed(f"zika-sfx:{nome_projeto}")
+        sfx_mgr = SFXManager()
+        eventos_sfx_raw = sfx_mgr.gerar_eventos_sfx(
+            plano,
+            dur_transicao_padrao=float(cfg.get("transicao_duracao_seg", 0.40)),
+            volumes_cfg=volumes_sfx,
+        )
+        for k, ev in enumerate(eventos_sfx_raw):
+            origem_sfx = Path(ev["arquivo"])
+            rel_sfx = _copiar_para_public(origem_sfx, "sfx", f"sfx_{k:03d}{origem_sfx.suffix.lower()}")
+            if rel_sfx:
+                item_sfx = dict(ev)
+                item_sfx["arquivo"] = rel_sfx
+                eventos_sfx_remotion.append(item_sfx)
+
+    cenas_remotion = []
+    for idx, cena in enumerate(plano):
+        mp = _caminho_arquivo_valido(cena.get("midia_path"))
+        eh_video = _eh_arquivo_video(mp)
+        midia_rel = _copiar_para_public(mp, "media", f"cena_{idx:03d}{mp.suffix.lower()}") if mp else ""
+
+        ov_rel = ""
+        ov_path = _caminho_arquivo_valido(cena.get("imagem_overlay"))
+        if ov_path:
+            ov_rel = _copiar_para_public(ov_path, "media", f"ov_{idx:03d}{ov_path.suffix.lower()}")
+
+        cenas_remotion.append({
+            "idx": idx,
+            "inicio": float(cena.get("inicio", 0.0)),
+            "fim": float(cena.get("fim", 5.0)),
+            "midia": midia_rel,
+            "tipo_midia": "video" if eh_video else "image",
+            "texto_tela": cena.get("texto_tela"),
+            "tipo_texto": cena.get("tipo_texto"),
+            "texto_impacto": cena.get("texto_impacto"),
+            "destaque_texto": cena.get("destaque_texto"),
+            "txt_inicio": float(cena.get("txt_inicio", cena.get("inicio", 0.0))),
+            "txt_fim": float(cena.get("txt_fim", cena.get("fim", 5.0))),
+            "transicao": cena.get("transicao", "fade"),
+            "anim_texto": cena.get("anim_texto", "zoom_in"),
+            "anim_midia": cena.get("anim_midia", "zoom_in"),
+            "credito": cena.get("credito", ""),
+            "imagem_overlay": ov_rel,
+            "ov_dir": (
+                (cena.get("imagem_overlay") or {}).get("direcao", "right")
+                if isinstance(cena.get("imagem_overlay"), dict)
+                else cena.get("ov_dir", "right")
+            ),
+            "ov_inicio": (
+                float((cena.get("imagem_overlay") or {}).get("inicio", cena.get("inicio", 0.0)))
+                if isinstance(cena.get("imagem_overlay"), dict)
+                else float(cena.get("inicio", 0.0))
+            ),
+            "ov_duracao": (
+                float((cena.get("imagem_overlay") or {}).get("duracao", 2.0))
+                if isinstance(cena.get("imagem_overlay"), dict)
+                else 2.0
+            ),
+            "ov_anim_midia": (
+                (cena.get("imagem_overlay") or {}).get("anim_midia", "zoom_in")
+                if isinstance(cena.get("imagem_overlay"), dict)
+                else "zoom_in"
+            ),
+            "imagem_overlay_legenda": (
+                (cena.get("imagem_overlay") or {}).get("legenda")
+                or (cena.get("imagem_overlay") or {}).get("palavra_alvo")
+                or ""
+            ) if isinstance(cena.get("imagem_overlay"), dict) else "",
+        })
+
+    transcricao = []
+    tr_json = pasta_output / "transcricao.json"
+    if tr_json.is_file():
+        try:
+            raw_tr = json.loads(tr_json.read_text(encoding="utf-8"))
+            transcricao = [
+                {"inicio": s.get("inicio", 0.0), "fim": s.get("fim", 0.0), "texto": s.get("texto", "")}
+                for s in raw_tr
+            ]
+        except Exception:
+            transcricao = []
+
+    atraso_voz = obter_atraso_voz_efetivo(cfg)
+    dur_total = max([c["fim"] for c in cenas_remotion], default=10.0)
+
+    aviso_bg_raw = cfg.get("aviso_bg_video") or next((c.get("aviso_bg_video") for c in plano if c.get("aviso_bg_video")), "")
+    aviso_bg_rel = ""
+    aviso_bg_path = _caminho_arquivo_valido(aviso_bg_raw)
+    if aviso_bg_path:
+        aviso_bg_rel = _copiar_para_public(aviso_bg_path, "media", f"aviso_bg{aviso_bg_path.suffix.lower()}")
+
+    timeline = {
+        "projeto": nome_projeto,
+        "fps": int(cfg.get("fps", 30)),
+        "width": 1920,
+        "height": 1080,
+        "duracao_seg": round(dur_total, 2),
+        "atraso_voz_seg": round(atraso_voz, 2),
+        "narracao": narracao_rel,
+        "trilha": trilha_rel,
+        "config": cfg,
+        "cenas": cenas_remotion,
+        "sfx_eventos": eventos_sfx_remotion,
+        "transcricao": transcricao,
+        "aviso_bg_video": aviso_bg_rel,
+    }
+
+    # Remove do "public" apenas os arquivos de renders anteriores que nao fazem parte deste render
+    for sub in ("media", "audio", "sfx"):
+        for velho in (REMOTION_PUBLIC / sub).glob("*"):
+            try:
+                if velho.is_file() and str(velho.resolve()) not in _COPIADOS_PUBLIC:
+                    velho.unlink()
+            except Exception:
+                pass
+    timeline_path = REMOTION_PUBLIC / "timeline.json"
+    timeline_path.write_text(json.dumps(timeline, ensure_ascii=False, indent=2), encoding="utf-8")
+    (pasta_output / "timeline_remotion.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=2), encoding="utf-8")
+    return timeline_path
+
+
+def renderizar_plano_remotion(nome_projeto: str, plano: list[dict], config_custom: dict | None = None, progress_cb: Callable | None = None) -> Path:
+    cfg = montar_config(config_custom)
+    validar_ambiente()
+    pasta_proj = PROJETOS_DIR / nome_projeto
+    pasta_output = pasta_proj / "output"
+    pasta_output.mkdir(parents=True, exist_ok=True)
+    video_final = pasta_output / "video_final.mp4"
+
+    # Aviso inicial automatico no idioma da narracao (mesmo comportamento do "Preparar")
+    if cfg.get("aviso_inicial_ativo"):
+        try:
+            _arq_idioma = pasta_output / "idioma.txt"
+            _idioma_proj = _arq_idioma.read_text(encoding="utf-8").strip() if _arq_idioma.is_file() else "pt"
+        except Exception:
+            _idioma_proj = "pt"
+        _tit_auto, _txt_auto = obter_aviso_por_idioma(_idioma_proj)
+        if not str(cfg.get("aviso_inicial_titulo") or "").strip():
+            cfg["aviso_inicial_titulo"] = _tit_auto
+        if not str(cfg.get("aviso_inicial_texto") or "").strip():
+            cfg["aviso_inicial_texto"] = _txt_auto
+
+    (pasta_output / "config.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    (pasta_output / "plano.json").write_text(json.dumps(plano, ensure_ascii=False, indent=2), encoding="utf-8")
+    exportar_timeline_remotion(nome_projeto, plano, cfg, progress_cb=progress_cb)
+    video_intermediario = pasta_output / "_temp_remotion.mp4"
+    _prog(progress_cb, 10, "Iniciando renderização no Remotion (2K intermediário)...")
+
+    cmd = [
+        "npx.cmd" if os.name == "nt" else "npx",
+        "remotion", "render", "src/index.ts", "ZikaVideo", str(video_intermediario),
+        "--gl=angle",
+        "--codec=h264",
+        "--pixel-format=yuv420p",
+        "--image-format=jpeg",
+        "--jpeg-quality=96",
+        "--crf=14",
+        "--x264-preset=ultrafast",
+        "--color-space=bt709",
+        "--scale=1.3333333333333333",  # 1920x1080 -> 2560x1440 (2K real — força VP9 no YouTube)
+    ]
+
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(REMOTION_DIR),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        bufsize=0,
+    )
+
+    re_ansi = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
+    re_frames = re.compile(r"(?:Rendered|Rendering frames).*?(\d+)\s*/\s*(\d+)(?:.*?time remaining:\s*([0-9smh\s]+))?", re.IGNORECASE)
+    re_encode = re.compile(r"(?:Encoded|Encoding video).*?(\d+)\s*/\s*(\d+)", re.IGNORECASE)
+
+    raw_buf = b""
+    ult_pct = 10
+    ultimas_linhas: list[str] = []
+
+    def _processar_linha(raw_linha: str):
+        nonlocal ult_pct
+        linha = re_ansi.sub("", raw_linha).strip()
+        if not linha:
+            return
+        ultimas_linhas.append(linha)
+        del ultimas_linhas[:-25]
+

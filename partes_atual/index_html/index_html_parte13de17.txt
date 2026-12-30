@@ -1,0 +1,317 @@
+### index.html | PARTE 13/17 ###
+              c.txt_inicio = Number(Math.min(dragCardInfo.origFim - 0.6, novoIni).toFixed(2));
+            } else if (dragCardInfo.mode === "right") {
+              let novoFim = Math.max(dragCardInfo.origIni + 0.6, Math.min(durTotal, dragCardInfo.origFim + dt));
+              novoFim = aplicarSnap(novoFim, pxPorSeg);
+              c.txt_fim = Number(Math.max(dragCardInfo.origIni + 0.6, novoFim).toFixed(2));
+            }
+            et.style.left = (c.txt_inicio * pxPorSeg) + "px";
+            et.style.width = Math.max(24, (c.txt_fim - c.txt_inicio) * pxPorSeg - 2) + "px";
+            atualizarPreview(tempoAtual);
+          };
+
+          const onUp = () => { dragCardInfo = null; esconderSnapGuide(); };
+
+          et.addEventListener("pointerdown", (ev) => {
+            if (ev.target === hLeft) startDrag(ev, "left");
+            else if (ev.target === hRight) startDrag(ev, "right");
+            else startDrag(ev, "move");
+          });
+          et.addEventListener("pointermove", onMove);
+          et.addEventListener("pointerup", onUp);
+          et.addEventListener("pointercancel", onUp);
+          trT.appendChild(et);
+        }
+      });
+
+      const offset = obterOffsetVoz();
+      transcricao.forEach(seg => {
+        const sb = document.createElement("div");
+        sb.className = "tl-sub-item";
+        sb.style.left = ((seg.inicio + offset) * pxPorSeg) + "px";
+        sb.style.width = Math.max(16, (seg.fim - seg.inicio) * pxPorSeg - 2) + "px";
+        sb.textContent = seg.texto;
+        trS.appendChild(sb);
+      });
+
+      if (wfVozData) desenharWaveform("wf-voz", wfVozData, "#9A82FF", offset, pxPorSeg, totalW, durTotal, false);
+      if (wfBgmData) desenharWaveform("wf-bgm", wfBgmData, "#A78BFA", 0, pxPorSeg, totalW, durTotal, true);
+      document.getElementById("playhead").style.transform = `translateX(${tempoAtual * pxPorSeg}px)`;
+
+      // Faixa visual de SFX
+      let faixaSfx = document.getElementById("tl-track-sfx");
+      if (!faixaSfx) {
+        faixaSfx = document.createElement("div");
+        faixaSfx.id = "tl-track-sfx";
+        faixaSfx.style.cssText = "position:relative; height:28px; border-top:1px solid rgba(255,255,255,0.06); background:rgba(22,22,24,0.65);";
+        inner.appendChild(faixaSfx);
+      }
+      faixaSfx.innerHTML = "";
+      const corCat = {
+        transicao_suave: "#9A82FF",
+        transicao_movimento: "#a78bfa",
+        card: "#f59e0b",
+        impacto: "#f43f5e",
+      };
+      (sfxEventos || []).forEach((ev) => {
+        const ini = Number(ev.start_sec ?? ev.inicio_seg ?? ev.inicio ?? 0);
+        const dur = Math.max(0.25, Number(ev.dur_sec ?? ev.duracao_seg ?? 0.6));
+        const el = document.createElement("div");
+        el.title = `${ev.categoria || "sfx"} • ${ini.toFixed(2)}s`;
+        el.style.cssText = `
+      position:absolute; top:4px; height:20px; border-radius:4px;
+      left:${(ini * pxPorSeg).toFixed(1)}px;
+      width:${Math.max(10, dur * pxPorSeg).toFixed(1)}px;
+      background:${corCat[ev.categoria] || "#22c55e"};
+      opacity:0.85; font-size:9px; color:#0b0f19; font-weight:700;
+      padding:2px 4px; overflow:hidden; white-space:nowrap;
+    `;
+        el.textContent = (ev.categoria || "sfx").replace("transicao_", "").slice(0, 6);
+        faixaSfx.appendChild(el);
+      });
+    }
+
+    function selecionarCena(i) {
+      idxSel = i;
+      const c = plano[i]; if (!c) return;
+      document.getElementById("ed-fala").textContent = c.trecho_fala || "";
+      document.getElementById("ed-texto").value = c.texto_tela || "";
+      document.getElementById("ed-tipo-texto").value = (c.tipo_texto || "local").toLowerCase();
+      document.getElementById("ed-impacto").value = c.texto_impacto || "";
+      document.getElementById("ed-destaque").value = c.destaque_texto || "";
+      const edCred = document.getElementById("ed-credito");
+      if (edCred) edCred.value = c.credito || "";
+      const ovWrap = document.getElementById("ed-ov-wrap");
+      if (ovWrap) {
+        if (c.imagem_overlay && c.imagem_overlay.path) {
+          ovWrap.style.display = "flex";
+          document.getElementById("ed-ov-lbl").textContent = c.imagem_overlay.query || c.imagem_overlay.palavra_alvo || "Foto";
+        } else {
+          ovWrap.style.display = "none";
+        }
+      }
+      document.getElementById("ed-ini").value = c.inicio;
+      document.getElementById("ed-fim").value = c.fim;
+      document.getElementById("alt-query").value = c.busca_exata || c.busca_atmosfera || "";
+      document.getElementById("lbl-cena-info").textContent = `Cena ${i + 1} • ${c.nivel} • ${c.transicao || "fade"} • ${c.anim_midia || "zoom_in"}`;
+      document.querySelectorAll(".tl-clip").forEach((el, idx) => el.classList.toggle("selected", idx === i));
+      if (document.getElementById("side-alt").style.display === "flex") renderizarAlternativasLocais();
+    }
+
+    function removerOverlayCena(i) {
+      if (!plano[i] || !plano[i].imagem_overlay) return;
+      salvarSnapshot();
+      plano[i].imagem_overlay = null;
+      selecionarCena(i);
+      desenharTimeline();
+      atualizarPreview(tempoAtual);
+    }
+
+    let _tmrDesenharTl = null;
+    function agendarDesenharTimeline() {
+      clearTimeout(_tmrDesenharTl);
+      _tmrDesenharTl = setTimeout(desenharTimeline, 160);
+    }
+    function salvarCampoCena(campo, valor) {
+      if (!plano[idxSel]) return;
+      agendarSnapshotEstetica();
+      plano[idxSel][campo] = valor || null;
+      agendarDesenharTimeline(); atualizarPreview(tempoAtual);
+    }
+    function salvarCampoCenaComUndo(campo, valor) {
+      if (!plano[idxSel]) return;
+      salvarSnapshot();
+      plano[idxSel][campo] = valor || null;
+      desenharTimeline(); atualizarPreview(tempoAtual);
+    }
+
+    function chaveDestaque(texto) {
+      const chaves = [], mapa = [];
+      for (let i = 0; i < texto.length; i++) {
+        const base = ((texto[i].normalize("NFD"))[0] || "").toUpperCase();
+        if (/[\p{L}\p{N}]/u.test(base)) { chaves.push(base); mapa.push(i); }
+      }
+      return { chave: chaves.join(""), mapa };
+    }
+
+    function acharTrechoDestaque(texto, trecho) {
+      const t = chaveDestaque(texto);
+      const q = chaveDestaque(String(trecho || "")).chave;
+      if (!q) return null;
+      const p = t.chave.indexOf(q);
+      if (p < 0) return null;
+      return { ini: t.mapa[p], fim: t.mapa[p + q.length - 1] + 1 };
+    }
+
+    function ultimasPalavrasDestaque(texto) {
+      const palavras = [];
+      const re = /\S+/g;
+      let m;
+      while ((m = re.exec(texto)) !== null) palavras.push({ ini: m.index, fim: m.index + m[0].length });
+      if (!palavras.length) return null;
+      const n = palavras.length >= 3 ? 2 : 1;
+      return { ini: palavras[palavras.length - n].ini, fim: palavras[palavras.length - 1].fim };
+    }
+
+    function renderizarTextoComDestaque(el, texto, destaque) {
+      const destAtivo = document.getElementById("txt-destaque-on").checked;
+      const cor = document.getElementById("txt-cor-destaque").value;
+      const up = (texto || "").toUpperCase();
+      if (!destAtivo || !up) { el.textContent = up; return; }
+      let pos = (destaque || "").trim() ? acharTrechoDestaque(up, destaque) : null;
+      if (!pos) pos = ultimasPalavrasDestaque(up);
+      if (!pos) { el.textContent = up; return; }
+      el.innerHTML = escaparHtml(up.slice(0, pos.ini))
+        + `<span class="ov-destaque-pill" style="background:${cor};">` + escaparHtml(up.slice(pos.ini, pos.fim)) + `</span>`
+        + escaparHtml(up.slice(pos.fim));
+    }
+
+    function transformKenBurns(anim, progC, kbPct) {
+      const shift = kbPct * 22;
+      const sBase = 1 + kbPct * 0.65;
+      switch (anim) {
+        case "zoom_out":
+          return `translate(-50%,-50%) scale(${(1 + kbPct * (1 - progC)).toFixed(4)})`;
+        case "pan_left":
+          return `translate(${(-50 - shift * (progC - 0.5)).toFixed(2)}%, -50%) scale(${sBase.toFixed(4)})`;
+        case "pan_right":
+          return `translate(${(-50 + shift * (progC - 0.5)).toFixed(2)}%, -50%) scale(${sBase.toFixed(4)})`;
+        case "diag_tl_br":
+          return `translate(${(-50 + shift * 0.6 * (progC - 0.5)).toFixed(2)}%, ${(-50 + shift * 0.4 * (progC - 0.5)).toFixed(2)}%) scale(${sBase.toFixed(4)})`;
+        case "diag_br_tl":
+          return `translate(${(-50 - shift * 0.6 * (progC - 0.5)).toFixed(2)}%, ${(-50 - shift * 0.4 * (progC - 0.5)).toFixed(2)}%) scale(${sBase.toFixed(4)})`;
+        default:
+          return `translate(-50%,-50%) scale(${(1 + kbPct * progC).toFixed(4)})`;
+      }
+    }
+
+    function atualizarPreview(t) {
+      const pxPorSeg = parseInt(document.getElementById("tl-zoom").value);
+      document.getElementById("playhead").style.transform = `translateX(${t * pxPorSeg}px)`;
+      document.getElementById("lbl-tempo").textContent = `${fmt(t)} / ${fmt(durTotal)}`;
+
+      const avisoAtivoCfg = document.getElementById("cfg-aviso-ativo").checked;
+      const avisoOn = avisoAtivoCfg && t < AVISO_DUR_FIXA;
+      document.getElementById("ov-aviso").style.display = avisoOn ? "flex" : "none";
+      document.getElementById("ov-av-tit").textContent = document.getElementById("cfg-aviso-titulo").value;
+      document.getElementById("ov-av-txt").textContent = document.getElementById("cfg-aviso-texto").value;
+
+      const cenaIdx = plano.findIndex(c => t >= c.inicio && t < c.fim);
+      const cena = cenaIdx >= 0 ? plano[cenaIdx] : plano[idxSel];
+      if (!cena) return;
+      const prevCena = cenaIdx > 0 ? plano[cenaIdx - 1] : null;
+      if (cenaIdx >= 0) ultimaCenaIdxTocado = cenaIdx;
+
+      // Pré-carrega a próxima mídia para evitar flash de 1 frame na troca
+      const nextCena = (cenaIdx >= 0 && cenaIdx + 1 < plano.length) ? plano[cenaIdx + 1] : null;
+      if (nextCena && nextCena.midia_path) {
+        const nextUrl = "/api/arquivo?path=" + encodeURIComponent(nextCena.midia_path.trim());
+        if (nextUrl !== ultimaPreloadUrl) {
+          ultimaPreloadUrl = nextUrl;
+          if (/\.(mp4|mov|mkv|webm)$/i.test(nextCena.midia_path)) {
+            const pv = document.createElement("video");
+            pv.preload = "auto";
+            pv.src = nextUrl;
+          } else {
+            const pi = new Image();
+            pi.src = nextUrl;
+          }
+        }
+      }
+
+      const temImpacto = !avisoOn && !!cena.texto_impacto && t >= (cena.txt_inicio ?? cena.inicio) && t < (cena.txt_fim ?? cena.fim);
+      const cenaCard = (!avisoOn && !temImpacto) ? plano.find(c => c.texto_tela && t >= (c.txt_inicio ?? c.inicio) && t < (c.txt_fim ?? c.fim)) : null;
+
+      const slotAtivo = camadaAtivaId;
+      const slotInativo = camadaAtivaId === "a" ? "b" : "a";
+
+      const getEls = (slot) => ({
+        layer: document.getElementById(slot === "a" ? "layer-a" : "layer-b"),
+        img: document.getElementById(slot === "a" ? "mon-img" : "mon-img-b"),
+        bg: document.getElementById(slot === "a" ? "mon-bg" : "mon-bg-b"),
+        vid: document.getElementById(slot === "a" ? "mon-vid" : "mon-vid-b"),
+      });
+
+      const carregarCenaNoSlot = (slot, cObj, cIdx, tempoRel, tocarSeVid) => {
+        if (!cObj) return;
+        let rp = (cObj.midia_path || "").trim();
+        if (avisoOn && cIdx === cenaIdx && cObj.aviso_bg_video) rp = cObj.aviso_bg_video.trim();
+        const u = rp ? "/api/arquivo?path=" + encodeURIComponent(rp) : "";
+        const iv = rp && /\.(mp4|mov|mkv|webm)$/i.test(rp);
+        const els = getEls(slot);
+        if (u && urlNaCamada[slot] !== u) {
+          urlNaCamada[slot] = u;
+          cenaNaCamada[slot] = cIdx;
+          els.vid.style.display = iv ? "block" : "none";
+          els.img.style.display = iv ? "none" : "block";
+          els.bg.style.display = iv ? "none" : "block";
+          if (iv) {
+            els.vid.preload = "auto";
+            els.vid.src = u;
+            els.vid.currentTime = Math.max(0, tempoRel);
+            if (tocarSeVid) els.vid.play().catch(() => { });
+          } else {
+            els.vid.pause();
+            els.img.src = u;
+            els.bg.src = u;
+          }
+        }
+        return { els, isVid: iv, rawPath: rp };
+      };
+
+      const trDur = parseFloat(document.getElementById("ef-tr-dur").value) || 0.40;
+      const tNaCena = t - cena.inicio;
+      const emTransicao = !!(prevCena && tNaCena >= 0 && tNaCena < trDur && !avisoOn);
+
+      // Detecta entrada em uma nova transição -> faz o Ping-Pong sem trocar src de quem já está tocando!
+      if (emTransicao && cenaIdx !== ultimaCenaTransicao) {
+        ultimaCenaTransicao = cenaIdx;
+        if (cenaNaCamada[slotInativo] === cenaIdx) {
+          camadaAtivaId = slotInativo;
+        } else if (cenaNaCamada[slotAtivo] === cenaIdx - 1) {
+          carregarCenaNoSlot(slotInativo, cena, cenaIdx, 0, tocando);
+          camadaAtivaId = slotInativo;
+        }
+      } else if (!emTransicao) {
+        ultimaCenaTransicao = -1;
+        const _urlAvisoEsperada = (avisoOn && cena.aviso_bg_video) ? "/api/arquivo?path=" + encodeURIComponent(cena.aviso_bg_video.trim()) : "";
+        if (cenaNaCamada[camadaAtivaId] !== cenaIdx || (_urlAvisoEsperada && urlNaCamada[camadaAtivaId] !== _urlAvisoEsperada)) {
+          carregarCenaNoSlot(camadaAtivaId, cena, cenaIdx, Math.max(0, t - cena.inicio), tocando);
+        }
+        const nextSlot = camadaAtivaId === "a" ? "b" : "a";
+        if (nextCena && cenaNaCamada[nextSlot] !== cenaIdx + 1) {
+          carregarCenaNoSlot(nextSlot, nextCena, cenaIdx + 1, 0, false);
+        }
+      }
+
+      const ativo = getEls(camadaAtivaId);
+      const anterior = getEls(camadaAtivaId === "a" ? "b" : "a");
+      const isVidAtivo = (cena.midia_path || "").match(/\.(mp4|mov|mkv|webm)$/i) || (avisoOn && cena.aviso_bg_video);
+
+      const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+      const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+      const durC = Math.max(0.5, cena.fim - cena.inicio);
+      const progC = Math.max(0, Math.min(1, (t - cena.inicio) / durC));
+      const kbPct = (lerInt("ef-kb-pct", 15)) / 100;
+      const baseBlur = lerInt("ef-blur", 11);
+
+      let blurProg = 0;
+      if (!avisoOn && cena.texto_impacto) {
+        const tIniImp = cena.txt_inicio ?? cena.inicio;
+        const tFimImp = cena.txt_fim ?? cena.fim;
+        const janelaIn = Math.max(0.75, tIniImp - cena.inicio);
+        if (t <= tIniImp) {
+          blurProg = easeInOutCubic(Math.max(0, Math.min(1, (t - cena.inicio) / janelaIn)));
+        } else if (t < tFimImp) {
+          blurProg = 1;
+        } else {
+          const janelaOut = Math.max(0.25, cena.fim - tFimImp);
+          blurProg = 1 - easeInOutCubic(Math.max(0, Math.min(1, (t - tFimImp) / janelaOut)));
+        }
+      }
+
+      if (!isVidAtivo) {
+        ativo.img.style.display = blurProg > 0.92 ? "none" : "block";
+        ativo.img.style.opacity = (1 - blurProg * 0.92).toFixed(3);
+        ativo.img.style.transform = transformKenBurns(cena.anim_midia || "zoom_in", progC, kbPct);
