@@ -1,0 +1,401 @@
+### media_hunter.py | PARTE 2/3 ###
+        if " " in termo:
+            if termo in tags:
+                return True
+        elif termo in tokens:
+            return True
+    return False
+
+
+def _buscar_hits_pixabay(query: str, per_page: int = 12, video_type: str = "film") -> list[dict]:
+    if not PIXABAY_API_KEY:
+        print("[Pixabay ERRO] PIXABAY_API_KEY está vazia no arquivo .env!")
+        return []
+    if not query:
+        return []
+    q_norm = re.sub(r"\s+", " ", query.strip().lower())
+    cache_key = f"{video_type}::{q_norm}"
+    cache = _carregar_cache_pixabay()
+    agora = time.time()
+    if cache_key in cache and (agora - cache[cache_key].get("ts", 0)) < 86400:
+        return cache[cache_key].get("hits", [])
+    _respeitar_rate_limit_pixabay()
+    try:
+        params = {
+            "key": PIXABAY_API_KEY,
+            "q": q_norm,
+            "per_page": per_page,
+            "safesearch": "true",
+        }
+        if video_type:
+            params["video_type"] = video_type
+        r = requests.get("https://pixabay.com/api/videos/", params=params, timeout=12)
+        if r.status_code != 200:
+            print(f"[Pixabay ERRO] HTTP {r.status_code} para '{q_norm}': {r.text[:150]}")
+            return []
+        hits = r.json().get("hits", [])
+        cache[cache_key] = {"ts": agora, "hits": hits}
+        _salvar_cache_pixabay(cache)
+        return hits
+    except Exception as e:
+        print(f"[Pixabay ERRO] Query='{q_norm}' -> {e}")
+        return []
+
+
+def listar_candidatos_pixabay(
+    query: str,
+    limite: int = 6,
+    min_duracao: float = 3.0,
+    filtrar_abstratos: bool = True,
+    ids_usados: set[str] | None = None,
+    urls_usadas: set[str] | None = None,
+    evitar_pessoas: bool = False,
+) -> list[dict]:
+    """
+    Busca em cascata (equilíbrio entre precisão e não faltar mídia):
+      1) video_type=film + filtro rigoroso contra termos abstratos/CGI/3D e fora de contexto
+      2) fallback: video_type=film sem o filtro de tags negativas
+    Respeita deduplicação real por ID e URL do Pixabay.
+    """
+    hits = _buscar_hits_pixabay(query, per_page=max(20, limite * 3), video_type="film")
+    if not hits:
+        return []
+
+    usados_id = ids_usados if ids_usados is not None else set()
+    usados_url = urls_usadas if urls_usadas is not None else set()
+
+    def _converter(lista_hits: list[dict], aplicar_filtro: bool) -> list[dict]:
+        out = []
+        for hit in lista_hits:
+            vid_id = str(hit.get("id") or "").strip()
+            if vid_id and vid_id in usados_id:
+                continue
+            if aplicar_filtro and _hit_tem_termo_abstrato(hit, evitar_pessoas=evitar_pessoas):
+                continue
+            dur = float(hit.get("duration") or 0)
+            if dur < min_duracao:
+                continue
+            vids = hit.get("videos") or {}
+            preview = vids.get("small") or vids.get("tiny") or vids.get("medium")
+            dl = vids.get("large") or vids.get("medium") or preview
+            url_prev = (preview or {}).get("url")
+            url_dl = (dl or {}).get("url")
+            if not url_dl or url_dl in usados_url:
+                continue
+            tags = (hit.get("tags") or query)[:60]
+            out.append({
+                "id": vid_id,
+                "video_url": url_dl,
+                "preview_url": url_prev or url_dl,
+                "fonte": "Pixabay",
+                "titulo": tags,
+                "duracao": int(dur),
+                "tipo": "pixabay_remote",
+            })
+            if len(out) >= limite:
+                break
+        return out
+
+    resultado = _converter(hits, aplicar_filtro=filtrar_abstratos)
+    if not resultado and filtrar_abstratos:
+        print(f"[Pixabay Fallback] Relaxando filtro de tags para '{query}' (mantendo video_type=film)")
+        resultado = _converter(hits, aplicar_filtro=False)
+    return resultado
+
+
+def baixar_pixabay_por_url(url_dl: str, destino_mp4: Path) -> bool:
+    if not url_dl:
+        return False
+    try:
+        with requests.get(url_dl, stream=True, timeout=25) as vr:
+            vr.raise_for_status()
+            with open(destino_mp4, "wb") as f:
+                for chunk in vr.iter_content(chunk_size=16384):
+                    f.write(chunk)
+        if destino_mp4.exists() and destino_mp4.stat().st_size > 20_000:
+            return True
+        destino_mp4.unlink(missing_ok=True)
+        return False
+    except Exception as e:
+        try:
+            destino_mp4.unlink(missing_ok=True)
+        except Exception:
+            pass
+        print(f"[Pixabay Download ERRO] {e}")
+        return False
+
+
+def baixar_broll_pixabay(
+    query: str,
+    destino_mp4: Path,
+    min_duracao: float = 3.0,
+    ids_usados: set[str] | None = None,
+    urls_usadas: set[str] | None = None,
+    hashes_usados: set[str] | None = None,
+    evitar_pessoas: bool = False,
+) -> bool:
+    cands = listar_candidatos_pixabay(
+        query,
+        limite=10,
+        min_duracao=min_duracao,
+        filtrar_abstratos=True,
+        ids_usados=ids_usados,
+        urls_usadas=urls_usadas,
+        evitar_pessoas=evitar_pessoas,
+    )
+    if not cands:
+        print(f"[Pixabay AVISO] 0 vídeos inéditos/adequados encontrados para '{query}'.")
+        return False
+    for c in cands:
+        vid_id = str(c.get("id") or "").strip()
+        url_dl = c["video_url"]
+        if baixar_pixabay_por_url(url_dl, destino_mp4):
+            h = hash_arquivo(destino_mp4)
+            if hashes_usados is not None and h and h in hashes_usados:
+                print(f"[Pixabay Dedup] Vídeo duplicado por hash ignorado ({vid_id or url_dl[:40]}), tentando próximo...")
+                try:
+                    destino_mp4.unlink(missing_ok=True)
+                except Exception:
+                    pass
+                continue
+            if ids_usados is not None and vid_id:
+                ids_usados.add(vid_id)
+            if urls_usadas is not None:
+                urls_usadas.add(url_dl)
+            if hashes_usados is not None and h:
+                hashes_usados.add(h)
+            print(f"[Pixabay OK] Baixado inédito '{query}' [id={vid_id}] ({c['titulo']}) -> {destino_mp4.name}")
+            return True
+    return False
+
+
+def coletar_opcoes_imagem(
+    query: str,
+    pasta_temp: Path,
+    prefixo: str,
+    usar_wikimedia: bool = True,
+    usar_duckduckgo: bool = True,
+    min_largura: int = 750,
+    apenas_horizontal: bool = False,
+    blacklist_extra: str = "",
+    urls_usadas: set[str] | None = None,
+    max_opcoes: int = 4,
+    idioma: str = "auto",
+    modo_estrito: bool = False,
+) -> list[dict]:
+    extra_set = {d.strip().lower() for d in re.split(r"[,;\n]+", blacklist_extra or "") if d.strip()}
+    candidatos = []
+    if usar_wikimedia:
+        c_wiki = listar_candidatos_wikimedia(query, limite=10, blacklist_extra=extra_set, urls_usadas=urls_usadas)
+        print(f"[MediaHunter] Wikimedia '{query}' -> {len(c_wiki)} candidato(s)")
+        candidatos.extend(c_wiki)
+    if usar_duckduckgo:
+        c_ddg = listar_candidatos_duckduckgo(
+            query,
+            limite=14,
+            blacklist_extra=extra_set,
+            urls_usadas=urls_usadas,
+            idioma=idioma,
+            modo_estrito=modo_estrito,
+        )
+        print(f"[MediaHunter] DuckDuckGo '{query}' -> {len(c_ddg)} candidato(s)")
+        candidatos.extend(c_ddg)
+
+    aprovados = []
+    limite_buffer = max_opcoes + 2  # coleta até 2 opções extras para escolher as maiores
+    for c in candidatos:
+        if len(aprovados) >= limite_buffer:
+            break
+        img = baixar_imagem_bytes(
+            c["url"],
+            min_largura=min_largura,
+            preferir_horizontal=apenas_horizontal,
+            blacklist_extra=extra_set,
+            permitir_vertical_fallback=not apenas_horizontal,
+        )
+        if img is not None:
+            w, h = img.size
+            pixels = w * h
+            aprovados.append({
+                **c,
+                "image_obj": img,
+                "largura": w,
+                "altura": h,
+                "pixels": pixels,
+                "tipo": "imagem",
+            })
+
+    # Ordena priorizando relevância factual (score) e, em empate/proximidade, maior resolução
+    aprovados.sort(key=lambda x: (x.get("score", 0), x.get("pixels", 0)), reverse=True)
+    aprovados = aprovados[:max_opcoes]
+
+    for i, item in enumerate(aprovados):
+        caminho = pasta_temp / f"{prefixo}_{i+1}.jpg"
+        item["image_obj"].save(caminho, "JPEG", quality=92)
+        item["path"] = caminho
+
+    if not aprovados:
+        print(f"[MediaHunter AVISO] Nenhuma imagem aprovada/baixada para query='{query}' (de {len(candidatos)} candidato(s)).")
+    return aprovados
+
+
+def buscar_alternativas_midia(
+    query: str,
+    pasta_temp: Path,
+    indice_clipe: int,
+    duracao_seg: float = 6.0,
+    usar_wikimedia: bool = True,
+    usar_duckduckgo: bool = True,
+    blacklist_extra: str = "",
+    modo: str = "fotos",
+    idioma: str = "auto",
+) -> list[dict]:
+    opcoes = []
+    if modo in ("fotos", "todos"):
+        imgs = coletar_opcoes_imagem(
+            query=query,
+            pasta_temp=pasta_temp,
+            prefixo=f"alt_{indice_clipe:03d}_{abs(hash(query))%9999}",
+            usar_wikimedia=usar_wikimedia,
+            usar_duckduckgo=usar_duckduckgo,
+            min_largura=700,
+            apenas_horizontal=False,
+            blacklist_extra=blacklist_extra,
+            max_opcoes=4,
+            idioma=idioma,
+        )
+        for im in imgs:
+            opcoes.append({
+                "path": str(im["path"]),
+                "fonte": im["fonte"],
+                "titulo": (im.get("titulo") or "")[:60],
+                "tipo": "imagem",
+            })
+    if modo in ("pixabay", "videos", "todos"):
+        opcoes.extend(listar_candidatos_pixabay(query, limite=6, min_duracao=3.0, filtrar_abstratos=True))
+    return opcoes
+
+# ==============================================================================
+# EXTRATOR DIRETO DE LINKS — MODO NOTÍCIA (PRECISÃO MÁXIMA)
+# ==============================================================================
+_RE_IMG_LIXO_NOTICIA = re.compile(
+    r"(?:logo|icon|avatar|sprite|badge|button|banner|ads?|promo|pixel|tracking|spacer|placeholder|favicon)",
+    re.IGNORECASE,
+)
+
+
+def _extrair_credito_texto(texto: str) -> str:
+    """Tenta detectar crédito/autoria de foto dentro de legendas ou textos adjacentes."""
+    t = re.sub(r"\s+", " ", (texto or "")).strip()
+    if not t:
+        return ""
+    m = re.search(
+        r"(?:foto|photo|cr[eé]dito|credit|imagem|image|fot\.?|source|fonte|reprodu[çc][aã]o)\s*[:\-–]\s*([^|•\n]{2,80})",
+        t,
+        re.IGNORECASE,
+    )
+    if m:
+        return m.group(1).strip(" .;-–")
+    return ""
+
+
+def _extrair_candidatos_html_noticia(html: str, url_base: str) -> list[dict]:
+    """Extrai URLs de imagens reais de uma página de notícia com alt, legenda e crédito."""
+    candidatos: list[dict] = []
+    urls_vistas: set[str] = set()
+    dominio = urlparse(url_base).netloc.replace("www.", "").strip()
+
+    def _add(src_raw: str, alt: str = "", legenda: str = "", credito: str = ""):
+        if not src_raw:
+            return
+        src = urljoin(url_base, src_raw.strip())
+        if not src.startswith(("http://", "https://")):
+            return
+        if src in urls_vistas:
+            return
+        if _RE_IMG_LIXO_NOTICIA.search(src):
+            return
+        if not url_eh_segura(src):
+            return
+        urls_vistas.add(src)
+        cred_final = credito or _extrair_credito_texto(legenda) or _extrair_credito_texto(alt) or dominio
+        candidatos.append({
+            "url": src,
+            "alt": re.sub(r"\s+", " ", alt).strip()[:220],
+            "legenda": re.sub(r"\s+", " ", legenda).strip()[:260],
+            "credito": re.sub(r"\s+", " ", cred_final).strip()[:120],
+            "fonte_url": url_base,
+            "dominio": dominio,
+        })
+
+    # 1. Meta tags principais (og:image / twitter:image)
+    for m in re.finditer(r"<meta\b[^>]*>", html, re.IGNORECASE):
+        tag = m.group(0)
+        if re.search(r'(?:property|name)\s*=\s*["\'](?:og:image|twitter:image)["\']', tag, re.IGNORECASE):
+            mc = re.search(r'content\s*=\s*["\']([^"\']+)["\']', tag, re.IGNORECASE)
+            if mc:
+                _add(mc.group(1), alt="", legenda="Imagem principal da matéria", credito=dominio)
+
+    # 2. Blocos <figure> ... <figcaption>
+    for m in re.finditer(r"<figure\b[^>]*>(.*?)</figure>", html, re.IGNORECASE | re.DOTALL):
+        bloco = m.group(1)
+        cap_m = re.search(r"<figcaption\b[^>]*>(.*?)</figcaption>", bloco, re.IGNORECASE | re.DOTALL)
+        legenda = re.sub(r"<[^>]+>", " ", cap_m.group(1)).strip() if cap_m else ""
+        for im in re.finditer(r"<img\b[^>]*>", bloco, re.IGNORECASE):
+            itag = im.group(0)
+            src_m = re.search(r'(?:data-src|data-original|src)\s*=\s*["\']([^"\']+)["\']', itag, re.IGNORECASE)
+            alt_m = re.search(r'alt\s*=\s*["\']([^"\']*)["\']', itag, re.IGNORECASE)
+            if src_m:
+                _add(src_m.group(1), alt=alt_m.group(1) if alt_m else "", legenda=legenda)
+
+    # 3. Tags <img> restantes
+    for im in re.finditer(r"<img\b[^>]*>", html, re.IGNORECASE):
+        itag = im.group(0)
+        src_m = re.search(r'(?:data-src|data-original|src)\s*=\s*["\']([^"\']+)["\']', itag, re.IGNORECASE)
+        alt_m = re.search(r'alt\s*=\s*["\']([^"\']*)["\']', itag, re.IGNORECASE)
+        if src_m:
+            _add(src_m.group(1), alt=alt_m.group(1) if alt_m else "")
+
+    return candidatos
+
+
+def extrair_imagens_de_urls(
+    urls: list[str],
+    pasta_destino: Path,
+    min_largura: int = 600,
+    max_por_url: int = 12,
+) -> dict:
+    """
+    Baixa páginas de notícia e salva imagens reais de alta qualidade com metadados e crédito.
+    Retorna: {"imagens": [...], "avisos": [...], "total": int}
+    """
+    pasta_destino.mkdir(parents=True, exist_ok=True)
+    headers_nav = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+    }
+
+    imagens_salvas: list[dict] = []
+    avisos: list[str] = []
+    falhas: list[dict] = []
+    hashes_vistos: set[str] = set()
+    urls_vistas: set[str] = set()
+    contador = 0
+
+    for raw_url in urls:
+        u = (raw_url or "").strip()
+        if not u or not u.startswith(("http://", "https://")):
+            continue
+        try:
+            r = requests.get(u, headers=headers_nav, timeout=15)
+            if r.status_code != 200:
+                msg = f"HTTP {r.status_code}"
+                avisos.append(f"Não foi possível abrir ({r.status_code}): {u}")
+                falhas.append({"url": u, "motivo": msg})
+                continue
+            html = r.text or ""
+            cands = _extrair_candidatos_html_noticia(html, u)

@@ -1,0 +1,81 @@
+### server.py | PARTE 2/2 ###
+        fp = Path(raw).resolve()
+        permitido = any(
+            fp.is_relative_to(base.resolve())
+            for base in (PROJETOS_DIR, SFX_DIR)
+        )
+    except Exception:
+        permitido = False
+    if not permitido:
+        return JSONResponse({"erro": "acesso negado"}, status_code=403)
+    if fp.is_file():
+        return FileResponse(fp)
+    return JSONResponse({"erro": "arquivo não encontrado"}, status_code=404)
+
+
+@app.get("/api/narracao/{projeto}")
+def api_narracao(projeto: str):
+    fp = PROJETOS_DIR / sanitizar_nome(projeto) / "narracao.mp3"
+    if fp.is_file():
+        return FileResponse(fp)
+    return JSONResponse({"erro": "sem áudio"}, status_code=404)
+
+
+@app.get("/api/trilha/{projeto}")
+def api_trilha(projeto: str):
+    fp = encontrar_trilha(PROJETOS_DIR / sanitizar_nome(projeto))
+    if fp and fp.is_file():
+        return FileResponse(fp)
+    return JSONResponse({"erro": "sem trilha"}, status_code=404)
+
+
+@app.post("/api/abrir_pasta")
+def api_abrir_pasta(payload: dict):
+    p = PROJETOS_DIR / sanitizar_nome(payload.get("projeto", ""))
+    if p.exists():
+        os.startfile(p)
+    return {"ok": True}
+
+ENV_PATH = BASE_DIR / ".env"
+ENV_KEYS = ["OPENROUTER_API_KEY", "PIXABAY_API_KEY", "PEXELS_API_KEY", "GEMINI_API_KEY"]
+
+def _ler_env_dict() -> dict:
+    dados = {k: "" for k in ENV_KEYS}
+    if not ENV_PATH.is_file():
+        return dados
+    for linha in ENV_PATH.read_text(encoding="utf-8").splitlines():
+        linha = linha.strip()
+        if not linha or linha.startswith("#") or "=" not in linha:
+            continue
+        k, v = linha.split("=", 1)
+        k = k.strip()
+        if k in dados:
+            dados[k] = v.strip().strip('"').strip("'")
+    return dados
+
+@app.get("/api/env")
+def api_get_env():
+    return _ler_env_dict()
+
+@app.post("/api/env")
+def api_set_env(payload: dict):
+    import editor
+    import media_hunter
+    atuais = _ler_env_dict()
+    for k in ENV_KEYS:
+        if k in payload:
+            atuais[k] = str(payload[k] or "").strip()
+    linhas = [f"{k}={v}" for k, v in atuais.items() if v]
+    ENV_PATH.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    # Recarrega em tempo real sem precisar reiniciar o servidor!
+    editor.OPENROUTER_API_KEY = atuais["OPENROUTER_API_KEY"]
+    editor.GEMINI_API_KEY = atuais["GEMINI_API_KEY"]
+    editor.PEXELS_API_KEY = atuais["PEXELS_API_KEY"]
+    os.environ["PIXABAY_API_KEY"] = atuais["PIXABAY_API_KEY"]
+    media_hunter.PIXABAY_API_KEY = atuais["PIXABAY_API_KEY"]
+    return {"ok": True}
+
+if __name__ == "__main__":
+    import uvicorn
+    threading.Timer(1.2, lambda: webbrowser.open("http://localhost:8000")).start()
+    uvicorn.run(app, host="127.0.0.1", port=8000)

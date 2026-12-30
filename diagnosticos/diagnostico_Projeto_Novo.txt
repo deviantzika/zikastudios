@@ -1,0 +1,58 @@
+========================================================================
+PROJETO: Projeto Novo
+========================================================================
+Modelo de roteiro : deepseek/deepseek-v4.1-flash-1214
+Modelo do fiscal  : google/gemini-3.1-flash-lite   (fiscal ligado: True)
+Modo noticia: False | DuckDuckGo: True | Wikimedia: False | min largura: 750
+Cena min/max: 3 / 5 | transicao: 0.5s
+
+--- 1) Atraso da voz e inicio da primeira cena ---
+Aviso inicial ativo: True | titulo vazio: False | texto vazio: False
+atraso_voz esperado: 3.0s | atraso gravado no timeline_remotion.json: None
+inicio da cena 1: 3.0s
+
+--- 2) Duracao e encadeamento das cenas ---
+Cenas: 59 | duracao media 4.05s | mediana 3.86s | min 2.33s | max 6.91s
+Cenas fora de 3-5s (com tolerancia): 2 [18, 39]
+Buracos/sobreposicoes entre cenas: 0 []
+
+Palavras com tempo na transcricao: 575
+
+--- 3) Cortes de cena caem no meio de uma palavra? ---
+Cortes no meio de palavra: 29 de 58 (50%) | distancia mediana ao limite de palavra: 0.05s
+
+--- 4) Cards e textos de impacto: hora em que aparecem x hora em que a palavra e dita ---
+cena tipo     txt_inicio palavra dita  erro(s)  texto
+   2 IMPACTO        8.17         8.32    +0.00  testemunhas históricas queimar
+   3 CARD          10.75           --       --  Île de la Cité  [sem ancora]
+   5 IMPACTO       18.17        20.62    -2.30  sólida demais
+   7 IMPACTO       25.99        26.14    -0.00  séculos, revoluções e guerras
+  15 IMPACTO       51.99        52.14    +0.00  madeira seca e centenária
+  17 CARD           59.2        96.18   -36.83  Rio Sena, Paris  [sem ancora]
+  19 IMPACTO       65.38        65.48    +0.05  operação comum
+  31 IMPACTO      113.07       113.22    +0.00  chamas avançavam pelo alto
+  33 IMPACTO      121.57       121.72    +0.00  15 horas
+  35 CARD          128.0       128.10    +0.05  Paris
+  39 IMPACTO      144.74       144.84    +0.05  como o fogo começou
+  40 CARD         154.29       154.44    +0.00  Emmanuel Macron
+  41 IMPACTO      156.65       162.24    -5.44  tamanho da destruição
+  43 IMPACTO      166.65       171.82    -5.02  700 milhões de euros
+  45 IMPACTO      180.47       180.62    +0.00  materiais modernos
+  47 IMPACTO      187.65       187.80    +0.00  pedra esculpida
+  49 CARD          196.5       196.14    +0.51  Dezembro de 2024
+  50 CARD         201.99       202.14    +0.00  Laurent Ulrich, arcebispo de Paris
+  52 CARD         209.67       209.82    +0.00  Volodymyr Zelensky
+  53 IMPACTO      215.01       215.16    +0.00  retorno oficial da catedral
+  56 CARD          225.0        16.94  +208.21  Rio Sena  [sem ancora]
+
+Total: 21 | sem ancora na fala (txt_alvo_fala vazio): 3 | palavra repetida (varias ocorrencias): 4
+Erro absoluto medio: 12.92s | mediana: 0.00s | maior: 208.21s
+Dentro de 0,30s: 70% | acima de 1,0s: 5
+  1o terco (inicio): erro medio 6.53s (6 textos)
+  2o terco (meio): erro medio 0.92s (6 textos)
+  3o terco (fim): erro medio 26.72s (8 textos)
+Textos que comecam FORA da propria cena: 0 []
+
+--- 5) Origem das midias ---
+Pixabay: 29, DuckDuckGo: 28, Reuso: 2
+Escolhidas pelo fiscal visual: 28 | reuso/sem midia propria: 2

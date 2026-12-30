@@ -1,0 +1,59 @@
+### media_hunter.py | PARTE 3/3 ###
+            salvas_nesta = 0
+            for c in cands:
+                if salvas_nesta >= max_por_url:
+                    break
+                if c["url"] in urls_vistas:
+                    continue
+                img = baixar_imagem_bytes(
+                    c["url"],
+                    min_largura=min_largura,
+                    preferir_horizontal=False,
+                    permitir_vertical_fallback=True,
+                )
+                if img is None:
+                    continue
+                contador += 1
+                nome_arq = f"noticia_{contador:03d}.jpg"
+                caminho = pasta_destino / nome_arq
+                img.save(caminho, "JPEG", quality=92)
+                h = hash_arquivo(caminho)
+                if h and h in hashes_vistos:
+                    caminho.unlink(missing_ok=True)
+                    contador -= 1
+                    continue
+                if h:
+                    hashes_vistos.add(h)
+                urls_vistas.add(c["url"])
+                w, h_px = img.size
+                imagens_salvas.append({
+                    "id": f"noticia_{contador:03d}",
+                    "arquivo": nome_arq,
+                    "path": str(caminho),
+                    "url": c["url"],
+                    "url_origem": c["fonte_url"],
+                    "fonte_url": c["fonte_url"],
+                    "dominio": c["dominio"],
+                    "alt": c["alt"],
+                    "legenda": c["legenda"],
+                    "credito": c["credito"],
+                    "largura": w,
+                    "altura": h_px,
+                    "aprovada": True,
+                })
+                salvas_nesta += 1
+            if salvas_nesta == 0:
+                msg = "Nenhuma imagem de alta resolução encontrada"
+                avisos.append(f"{msg} em: {u}")
+                falhas.append({"url": u, "motivo": msg})
+        except Exception as e:
+            msg = str(e)[:120]
+            avisos.append(f"Erro ao ler {u}: {msg}")
+            falhas.append({"url": u, "motivo": msg})
+
+    return {
+        "imagens": imagens_salvas,
+        "avisos": avisos,
+        "falhas": falhas,
+        "total": len(imagens_salvas),
+    }
