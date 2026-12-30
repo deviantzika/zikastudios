@@ -1,0 +1,273 @@
+### editor.py | PARTE 3/5 ###
+   - É PROIBIDO buscar o fato histórico, marca, modelo ou pessoa específica no Pixabay (isso traz erro/desinformação).
+   - É PROIBIDO usar palavras soltas ambíguas como "hands", "flag", "trophy", "podium" (ex.: "checkered flag track" traz bandeira da Holanda; "trophy hands podium" traz mulher com flores).
+   - Pense no contexto geral do briefing factual e peça cenas paralelas literais e visuais:
+     * Automobilismo / F1 -> "race track asphalt", "mechanic engine garage", "car steering wheel", "stopwatch timer", "wet road rain".
+     * Pesca / rio -> "fishing boat river", "calm water morning", "fishing net wood".
+     * História / guerra -> "old map table", "compass vintage", "archive paper".
+   - PROIBIDO termos abstratos: "3d", "animation", "cgi", "abstract", "space", "neon", "futuristic".
+5. SEPARAÇÃO EDITORIAL (CARDS x TEXTOS DE IMPACTO):
+   - "texto_tela" / "tipo_texto" ("data", "local", "pessoa"): SEMPRE que a narração mencionar uma DATA, LOCAL específico, PESSOA ou OBJETO/MODELO específico, crie um card factual correspondente (mesmo que sejam cenas próximas, desde que não se sobreponham). Prefira cenas IMG. Ex.: "1991 · Interlagos, SP", "Ayrton Senna", "McLaren MP4/6", "GP do Brasil · 1991".
+   - "texto_impacto": menos frequente que os cards, mas deve marcar as frases de maior impacto/evidência ao longo do vídeo (em cenas de VÍDEO/VID sempre que possível). COPIE LITERALMENTE de 2 a 5 palavras fortes que o narrador realmente diz em "trecho_fala" (ZERO invenção genérica). Nunca coloque em duas cenas seguidas e nunca na mesma cena que texto_tela.
+6. OVERLAY FACTUAL EM CENA DE VÍDEO ("imagem_overlay" — SELETIVIDADE RIGOROSA):
+   - Na maioria das cenas deixe "imagem_overlay": null.
+   - Só preencha se o narrador citar um OBJETO, VEÍCULO/MODELO, LOCAL ou PESSOA MUITO ESPECÍFICA que valha mostrar a foto real por cima do vídeo B-roll (ex.: "McLaren MP4/6").
+   - Se for frase abstrata/genérica (ex.: "momento histórico"), deixe null.
+   - Formato quando ativar: {{"query": "McLaren MP4/6 1991", "palavra_alvo": "McLaren", "duracao": 2.0}}
+
+Retorne SOMENTE JSON array:
+[{{"inicio": {atraso_voz:.2f}, "fim": {atraso_voz+5:.2f}, "nivel": "EXATO", "entidade_alvo": "...", "arquivo": null, "busca_exata": "...", "busca_atmosfera": "...", "pexels_query": "mechanic engine garage", "trecho_fala": "...", "texto_tela": null, "tipo_texto": null, "texto_impacto": null, "destaque_texto": null, "imagem_overlay": null}}]
+"""
+    return chamar_ia_json(prompt, cfg.get("modelo_openrouter", ""))
+
+
+def verificar_escolha_com_visao(opcoes: list[dict], cena: dict, ficha: dict, pasta_temp: Path, idx: int, cfg: dict, idioma: str = "auto") -> dict | None:
+    if not opcoes:
+        return None
+    if not cfg.get("usar_fiscal_visao", True):
+        return opcoes[0]
+    mosaico = criar_mosaico_candidatos([o["image_obj"] for o in opcoes], pasta_temp / f"mosaico_{idx:03d}.jpg")
+    desc_opcoes = "\n".join([f"{i+1}. [{o['fonte']}] {o['titulo']}" for i, o in enumerate(opcoes[:4])])
+    idioma_nome = nome_idioma_legivel(idioma)
+    local_caso = ficha.get("local") or ""
+    prompt = f"""
+Você é o Fiscal Visual de um documentário factual. Analise o mosaico numerado (1 a {len(opcoes[:4])}).
+IDIOMA E PAÍS DO VÍDEO: {idioma_nome} ({local_caso}).
+CENA: {cena.get('trecho_fala') or ''}
+BUSCA USADA: {cena.get('busca_exata') or cena.get('busca_atmosfera') or ''}
+TÍTULOS/FONTES DAS OPÇÕES:
+{desc_opcoes}
+
+DESCARTAR (escolha=0) APENAS SE:
+- Houver marca d'água grande/óbvia no meio da imagem (Shutterstock, Getty, iStock, etc).
+- For um meme, print de rede social, infográfico ou texto gigante cobrindo a foto.
+- For totalmente fora do assunto da cena.
+
+Caso contrário, escolha a MELHOR e mais limpa imagem real (1 a {len(opcoes[:4])}).
+Retorne SOMENTE JSON: {{"escolha": 1, "motivo": "breve"}}
+"""
+    res = chamar_visao_mosaico(mosaico, prompt, cfg.get("modelo_visao", "google/gemini-3.1-flash-lite"))
+    escolha = int(res.get("escolha") or 0)
+    if 1 <= escolha <= len(opcoes[:4]):
+        return opcoes[escolha - 1]
+    return None
+
+
+def baixar_broll_pexels(query: str, destino: Path) -> bool:
+    if not PEXELS_API_KEY or not query:
+        return False
+    try:
+        r = requests.get(
+            "https://api.pexels.com/videos/search",
+            headers={"Authorization": PEXELS_API_KEY},
+            params={"query": query, "per_page": 5, "orientation": "landscape"},
+            timeout=15,
+        )
+        r.raise_for_status()
+        videos = r.json().get("videos", [])
+        if not videos:
+            return False
+        video = random.choice(videos[:3])
+        arquivos = video.get("video_files", [])
+        escolhido = sorted([a for a in arquivos if a.get("width", 0) >= 1280], key=lambda x: x.get("width", 9999))
+        link = escolhido[0]["link"] if escolhido else arquivos[0]["link"]
+        with requests.get(link, stream=True, timeout=30) as vr:
+            vr.raise_for_status()
+            with open(destino, "wb") as f:
+                for chunk in vr.iter_content(chunk_size=8192):
+                    f.write(chunk)
+        return destino.exists() and destino.stat().st_size > 20_000
+    except Exception:
+        return False
+
+
+def _serializar_candidatos(opcoes: list[dict]) -> list[dict]:
+    out = []
+    for o in opcoes:
+        p = o.get("path")
+        if not p:
+            continue
+        out.append({
+            "path": str(p),
+            "fonte": o.get("fonte", "Alternativa"),
+            "titulo": (o.get("titulo") or "")[:60],
+            "tipo": o.get("tipo", "video" if _eh_arquivo_video(p) else "imagem"),
+        })
+    return out
+
+
+def _decidir_turno_video(idx: int, cena: dict, ultimo_foi_vid: bool, qtd_img: int, qtd_vid: int, inicio_base: float) -> bool:
+    """
+    Regra de ritmo e proporção 50/50 (INDEPENDENTE do aviso inicial):
+      - idx == 0: SEMPRE IMG (nunca começar com vídeo).
+      - Nunca dois VID seguidos.
+      - No hook (primeiros 45s): permite até 2 IMG seguidas se a cena exigir foto real,
+        mas apenas se não quebrar o equilíbrio 50/50.
+      - Após o hook: alternância rígida IMG <-> VID.
+    """
+    if idx == 0:
+        return False
+    if ultimo_foi_vid:
+        return False
+
+    t_rel = float(cena.get("inicio", 0.0)) - inicio_base
+    no_hook = t_rel < 45.0
+    nivel = (cena.get("nivel") or "CONTEXTO").upper()
+
+    # No hook, só permite 2 IMG seguidas se for EXATO e não desequilibrar o 50/50
+    if no_hook and nivel == "EXATO" and (qtd_img - qtd_vid) <= 1:
+        return False
+
+    # Se tiver mais IMG que VID, prioriza VID para manter o 50/50
+    return True
+
+
+def preparar_projeto(nome_projeto: str, config_custom: dict | None = None, transcricao_cache=None, idioma_cache=None, ficha_cache=None, progress_cb: Callable | None = None) -> tuple[list[dict], dict]:
+    cfg = montar_config(config_custom)
+    validar_ambiente()
+    pasta_proj = PROJETOS_DIR / nome_projeto
+    audio_path, pasta_reais = pasta_proj / "narracao.mp3", pasta_proj / "01_REAIS"
+    pasta_output, pasta_temp = pasta_proj / "output", pasta_proj / "output" / "_temp"
+    for p in (pasta_reais, pasta_output, pasta_temp):
+        p.mkdir(parents=True, exist_ok=True)
+    if not audio_path.is_file():
+        raise FileNotFoundError(f"Narração não encontrada em {audio_path}")
+
+    arquivos_reais = sorted([f.name for f in pasta_reais.iterdir() if f.is_file() and f.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".mkv"}])
+    duracao_audio = obter_duracao_audio(audio_path)
+
+    _prog(progress_cb, 8, "Carregando transcrição...")
+    if transcricao_cache and idioma_cache:
+        transcricao, idioma = transcricao_cache, idioma_cache
+    elif transcricao_cache:
+        transcricao, idioma = transcricao_cache, "auto"
+    else:
+        transcricao, idioma = transcrever_audio(audio_path, cfg["modelo_whisper"], cfg["idioma_forcado"])
+
+    _prog(progress_cb, 18, "Montando Ficha Global & Mapa de Entidades...")
+    ficha = ficha_cache if ficha_cache else extrair_ficha_contexto(transcricao, idioma, cfg.get("modelo_openrouter", ""))
+    for k in ("nicho", "assunto", "estilo_visual", "instrucoes_editoriais", "evitar_imagens"):
+        if cfg.get(k):
+            ficha[k] = cfg[k]
+
+    transcricao = _limpar_cauda_whisper(transcricao)
+    atraso_voz = obter_atraso_voz_efetivo(cfg)
+    gerar_arquivo_srt(transcricao, pasta_output / "legendas.srt", atraso_offset=atraso_voz)
+    (pasta_output / "transcricao.json").write_text(json.dumps(transcricao, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    _prog(progress_cb, 26, "Planejando cenas com contexto global...")
+    plano = planejar_edicao_ia(transcricao, arquivos_reais, duracao_audio, idioma, ficha, cfg)
+
+    _garantir_continuidade_timeline(plano, cfg)
+
+    total = max(1, len(plano))
+    inicio_base = float(plano[0]["inicio"]) if plano else 0.0
+    urls_usadas: set[str] = set()
+    queries_usadas: set[str] = set()
+    hashes_contexto_usados: set[str] = set()
+    pixabay_ids_usados: set[str] = set()
+    pixabay_urls_usadas: set[str] = set()
+    pixabay_hashes_usados: set[str] = set()
+    midias_validas_projeto: list[Path] = [pasta_reais / n for n in arquivos_reais]
+    uso_reais = {nome: 0 for nome in arquivos_reais}
+    modo_tr = cfg.get("modo_transicao", "dinamico")
+    ultima_tr: str | None = None
+    ultimo_eixo_mov: str | None = None
+    ultima_dir_mov: str | None = None
+    ultimo_foi_vid = False
+    ultimo_anim_impacto = "zoom_out"
+    qtd_img, qtd_vid = 0, 0
+    DIRS_OVERLAY = ["left", "right", "top", "bottom"]
+    ultima_dir_overlay = ""
+    ultimo_kb_overlay = "zoom_out"
+
+    for idx, cena in enumerate(plano):
+        t_cena = time.time()
+        pct = 30 + int(((idx + 1) / total) * 65)
+        nivel = (cena.get("nivel") or "CONTEXTO").upper()
+        eh_turno_video = _decidir_turno_video(idx, cena, ultimo_foi_vid, qtd_img, qtd_vid, inicio_base)
+
+        _prog(progress_cb, pct, f"Cena {idx+1}/{total} — buscando {'vídeo adjacente (Pixabay)' if eh_turno_video else 'imagem'}...")
+        midia_path, origem, zoom_alt = None, "", 0
+        candidatos_cena: list[dict] = []
+        paths_vistos: set[str] = set()
+
+        if cena.get("texto_impacto") and cena.get("texto_tela"):
+            cena["texto_tela"] = None
+
+        if cena.get("texto_tela"):
+            ti, tf, t_fala = _encontrar_tempo_exato_palavra(
+                cena["texto_tela"], transcricao, atraso_voz, float(cena["inicio"]), float(cena["fim"]), eh_impacto=False
+            )
+            cena["txt_inicio"], cena["txt_fim"], cena["txt_alvo_fala"] = ti, tf, t_fala
+        elif cena.get("texto_impacto"):
+            ti, tf, t_fala = _encontrar_tempo_exato_palavra(
+                cena["texto_impacto"], transcricao, atraso_voz, float(cena["inicio"]), float(cena["fim"]), eh_impacto=True
+            )
+            cena["txt_inicio"], cena["txt_fim"], cena["txt_alvo_fala"] = ti, tf, t_fala
+
+        q_exata = _garantir_query_entidade(cena, ficha)
+        q_video = (cena.get("pexels_query") or cena.get("busca_atmosfera") or "documentary archive").strip()
+        q_atm = (cena.get("busca_atmosfera") or q_video).strip()
+
+        if q_exata.lower() in queries_usadas:
+            q_exata = q_atm if q_atm.lower() not in queries_usadas else f"{q_exata} scene {idx+1}"
+        queries_usadas.add(q_exata.lower())
+        cena["busca_exata"] = q_exata
+        query_usada_final = q_exata
+
+        # Arquivo real (na cena 0 nunca aceita vídeo para manter abertura obrigatória com IMG)
+        if nivel == "EXATO" and cena.get("arquivo") and (pasta_reais / cena["arquivo"]).is_file():
+            nome_r = cena["arquivo"]
+            cand_real = pasta_reais / nome_r
+            if idx == 0 and _eh_arquivo_video(cand_real):
+                cand_real = None
+            if cand_real is not None:
+                midia_path, origem = cand_real, "01_REAIS"
+                uso_reais[nome_r] = uso_reais.get(nome_r, 0) + 1
+                zoom_alt = 1 if uso_reais[nome_r] > 1 else 0
+                candidatos_cena.append({"path": str(midia_path), "fonte": origem, "titulo": nome_r, "tipo": "video" if _eh_arquivo_video(midia_path) else "imagem"})
+
+        if midia_path is None and eh_turno_video:
+            bd = pasta_temp / f"broll_{idx:03d}.mp4"
+            if baixar_broll_pixabay(q_video, bd, ids_usados=pixabay_ids_usados, urls_usadas=pixabay_urls_usadas, hashes_usados=pixabay_hashes_usados) or baixar_broll_pixabay(q_atm, bd, ids_usados=pixabay_ids_usados, urls_usadas=pixabay_urls_usadas, hashes_usados=pixabay_hashes_usados):
+                midia_path, origem = bd, "Pixabay (Vídeo)"
+                query_usada_final = q_video
+                candidatos_cena.append({"path": str(bd), "fonte": origem, "titulo": q_video[:60], "tipo": "video"})
+            elif cfg.get("usar_pexels", True) and baixar_broll_pexels(q_video, bd):
+                midia_path, origem = bd, "Pexels (Vídeo)"
+                query_usada_final = q_video
+                candidatos_cena.append({"path": str(bd), "fonte": origem, "titulo": q_video[:60], "tipo": "video"})
+
+        if midia_path is None:
+            tentativas = (q_exata,) if nivel == "EXATO" else (q_exata, q_atm)
+            for t_i, tentativa_q in enumerate(tentativas):
+                if not tentativa_q:
+                    continue
+                opcoes = coletar_opcoes_imagem(
+                    query=tentativa_q, pasta_temp=pasta_temp, prefixo=f"c{idx:03d}_t{t_i}",
+                    usar_wikimedia=bool(cfg["usar_wikimedia"]), usar_duckduckgo=bool(cfg["usar_duckduckgo"]),
+                    min_largura=int(cfg.get("min_largura_img", 750)), apenas_horizontal=bool(cfg.get("apenas_horizontal", False)),
+                    blacklist_extra=str(cfg.get("blacklist_dominios", "")), urls_usadas=urls_usadas, max_opcoes=4,
+                    idioma=idioma,
+                )
+                for cand in _serializar_candidatos(opcoes):
+                    if cand["path"] not in paths_vistos:
+                        paths_vistos.add(cand["path"])
+                        candidatos_cena.append(cand)
+                escolhida = verificar_escolha_com_visao(opcoes, cena, ficha, pasta_temp, idx, cfg, idioma=idioma)
+                if not escolhida and opcoes:
+                    escolhida = opcoes[0]
+                if escolhida:
+                    h = hash_arquivo(escolhida["path"])
+                    if h not in hashes_contexto_usados:
+                        midia_path, origem = escolhida["path"], f"{escolhida['fonte']} (Visão OK)"
+                        urls_usadas.add(escolhida["url"])
+                        hashes_contexto_usados.add(h)
+                        query_usada_final = tentativa_q
+                        break
+
+        if midia_path is None:
+            # Tentativa 3 do fallback em cascata: só usa vídeo se idx > 0 e anterior não foi vídeo
+            if idx > 0 and not ultimo_foi_vid:
+                bd = pasta_temp / f"broll_{idx:03d}.mp4"

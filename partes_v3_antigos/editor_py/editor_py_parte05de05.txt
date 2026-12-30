@@ -1,0 +1,28 @@
+### editor.py | PARTE 5/5 ###
+        if not chunk:
+            break
+        texto = chunk.decode("utf-8", errors="replace")
+        print(texto, end="", flush=True)
+        buffer += texto
+        while "\n" in buffer or "\r" in buffer:
+            idx_n = buffer.find("\n")
+            idx_r = buffer.find("\r")
+            if idx_n == -1:
+                idx = idx_r
+            elif idx_r == -1:
+                idx = idx_n
+            else:
+                idx = min(idx_n, idx_r)
+            linha = buffer[:idx]
+            buffer = buffer[idx + 1:]
+            _processar_linha(linha)
+
+    if buffer:
+        _processar_linha(buffer)
+
+    proc.wait()
+    if proc.returncode != 0:
+        raise RuntimeError(f"Remotion falhou com código {proc.returncode}")
+
+    _prog(progress_cb, 100, "Renderização concluída!")
+    return video_final
