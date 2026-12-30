@@ -1,9 +1,11 @@
 ======================================================================
 PROJETO: Projeto Bom
 ======================================================================
-Palavras: 635 | trechos: 71 | cenas novas: 69
-Duracao das cenas: media 4.35s | min 1.86s | max 34.08s
-Cortes novos no meio de palavra: 0 de 68
+Palavras: 635 | trechos: 71 | cenas novas: 73 (das quais 6 cobrem pausas da narracao)
+Duracao das cenas: media 4.11s | min 1.89s | max 5.88s
+Cenas fora de 2,0-6,2s: 1
+Cortes novos no meio de palavra: 0 de 72
+   cena 4: 16.42-18.31 (1.89s) | Grosso e desapareceu.
 Cortes do plano ATUAL no meio de palavra: 21 de 71
 
 --- Textos do plano atual reancorados pela FRASE INTEIRA ---

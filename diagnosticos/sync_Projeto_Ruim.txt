@@ -1,9 +1,10 @@
 ======================================================================
 PROJETO: Projeto Ruim
 ======================================================================
-Palavras: 320 | trechos: 34 | cenas novas: 32
-Duracao das cenas: media 4.08s | min 1.16s | max 5.81s
-Cortes novos no meio de palavra: 0 de 31
+Palavras: 320 | trechos: 34 | cenas novas: 31 (das quais 0 cobrem pausas da narracao)
+Duracao das cenas: media 4.21s | min 2.04s | max 5.81s
+Cenas fora de 2,0-6,2s: 0
+Cortes novos no meio de palavra: 0 de 30
 Cortes do plano ATUAL no meio de palavra: 19 de 23
 
 --- Textos do plano atual reancorados pela FRASE INTEIRA ---
