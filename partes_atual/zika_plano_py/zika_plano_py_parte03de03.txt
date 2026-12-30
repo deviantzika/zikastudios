@@ -1,7 +1,0 @@
-### zika_plano.py | PARTE 3/3 ###
-            "frase_ancora_card": c.get("frase_ancora_card"), "frase_ancora_impacto": c.get("frase_ancora_impacto"),
-            "silencio": bool(c.get("silencio")), "motor": "v2", "turno_video": bool(turnos[i]), "clima": c.get("clima"),
-        })
-        ult_video_q = saida[-1]["pexels_query"]
-    log(f"[Plano] {len(saida)} cenas | cards {len(postos_cards)} (descartados {descartes['cards']}) | impactos {len(postos_imp)} (descartados {descartes['impactos']})")
-    return saida
