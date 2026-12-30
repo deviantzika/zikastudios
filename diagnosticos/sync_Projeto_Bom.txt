@@ -1,0 +1,31 @@
+======================================================================
+PROJETO: Projeto Bom
+======================================================================
+Palavras: 635 | trechos: 71 | cenas novas: 69
+Duracao das cenas: media 4.35s | min 1.86s | max 34.08s
+Cortes novos no meio de palavra: 0 de 68
+Cortes do plano ATUAL no meio de palavra: 21 de 71
+
+--- Textos do plano atual reancorados pela FRASE INTEIRA ---
+cena tipo        atual     novo   delta  status     texto
+   1 CARD         4.58     4.58   +0.00  na_cena    Brasil · 1925
+   6 CARD        29.92    29.92   +0.00  na_cena    Cidade Z
+  13 IMPACTO      55.2    55.20   +0.00  na_cena    longas marchas
+  17 IMPACTO     77.26    77.26   +0.00  na_cena    mas havia um preço
+  19 IMPACTO     84.98    84.98   +0.00  na_cena    buscasse ajuda
+  23 IMPACTO     97.68    97.68   +0.00  na_cena    interromper a marcha
+  24 CARD       103.74   103.74   +0.00  na_cena    Nina
+  25 IMPACTO    108.78   108.78   +0.00  na_cena    temer um fracasso
+  33 IMPACTO    141.22   141.84   +0.62  na_cena    sem ter se tornado prova
+  34 CARD       143.96   143.96   +0.00  na_cena    1951 · Orlando Villas Boas · Calapalo
+  37 IMPACTO     153.9   153.90   +0.00  na_cena    morrido em um confronto
+  41 IMPACTO    173.86   173.86   +0.00  na_cena    Fawcett sobreviveu
+  45 IMPACTO    186.94   187.28   +0.34  na_cena    sem comprovação definitiva
+  49 IMPACTO    205.68   205.68   +0.00  na_cena    fantasia dourada
+  61 IMPACTO    258.94   258.94   +0.00  na_cena    doença, fome, violência
+  63 IMPACTO    271.28   271.28   +0.00  na_cena    vida secreta
+  65 IMPACTO    278.32   278.32   +0.00  na_cena    acampamento sem nome
+  69 IMPACTO    289.16   289.16   +0.00  na_cena    mulher à espera
+  71 IMPACTO    296.22   296.22   +0.00  na_cena    lugar na sua noite
+
+Resumo: 17 iguais ao atual (<=0,30s) | 2 corrigidos | 0 descartados (frase nao dita)

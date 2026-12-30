@@ -1,0 +1,33 @@
+======================================================================
+PROJETO: Projeto Novo
+======================================================================
+Palavras: 575 | trechos: 62 | cenas novas: 59
+Duracao das cenas: media 4.05s | min 0.93s | max 6.18s
+Cortes novos no meio de palavra: 0 de 58
+Cortes do plano ATUAL no meio de palavra: 34 de 58
+
+--- Textos do plano atual reancorados pela FRASE INTEIRA ---
+cena tipo        atual     novo   delta  status     texto
+   2 IMPACTO      8.32     8.32   +0.00  na_cena    testemunhas históricas queimar
+   3 CARD         None    14.56      --  na_cena    Île de la Cité
+   5 IMPACTO     20.62    20.62   +0.00  na_cena    sólida demais
+   7 IMPACTO     26.14    26.14   +0.00  na_cena    séculos, revoluções e guerras
+  15 IMPACTO     52.14    52.14   +0.00  na_cena    madeira seca e centenária
+  17 CARD         None    59.08      --  na_cena    Rio Sena, Paris
+  19 IMPACTO     65.48    65.48   -0.00  na_cena    operação comum
+  31 IMPACTO    113.22   113.22   +0.00  na_cena    chamas avançavam pelo alto
+  33 IMPACTO    121.72   121.72   +0.00  na_cena    15 horas
+  35 CARD        128.1   128.10   +0.00  na_cena    Paris
+  39 IMPACTO    144.84   144.84   +0.00  na_cena    como o fogo começou
+  40 CARD       154.44   154.44   +0.00  na_cena    Emmanuel Macron
+  41 IMPACTO    162.24   162.24   +0.00  proxima    tamanho da destruição
+  43 IMPACTO    171.82   171.82   +0.00  na_cena    700 milhões de euros
+  45 IMPACTO    180.62   180.62   +0.00  na_cena    materiais modernos
+  47 IMPACTO     187.8   187.80   +0.00  na_cena    pedra esculpida
+  49 CARD       196.14   196.14   +0.00  na_cena    Dezembro de 2024
+  50 CARD       202.14   202.14   +0.00  na_cena    Laurent Ulrich, arcebispo de Paris
+  52 CARD       209.82   209.82   +0.00  na_cena    Volodymyr Zelensky
+  53 IMPACTO    215.16   215.16   +0.00  na_cena    retorno oficial da catedral
+  56 CARD         None       --      --  DESCARTA   Rio Sena
+
+Resumo: 18 iguais ao atual (<=0,30s) | 2 corrigidos | 1 descartados (frase nao dita)

@@ -1,0 +1,20 @@
+======================================================================
+PROJETO: Projeto Ruim
+======================================================================
+Palavras: 320 | trechos: 34 | cenas novas: 32
+Duracao das cenas: media 4.08s | min 1.16s | max 5.81s
+Cortes novos no meio de palavra: 0 de 31
+Cortes do plano ATUAL no meio de palavra: 19 de 23
+
+--- Textos do plano atual reancorados pela FRASE INTEIRA ---
+cena tipo        atual     novo   delta  status     texto
+   1 CARD         3.18     3.18   +0.00  na_cena    15 de abril de 2019
+   2 CARD         10.6    10.60   +0.00  na_cena    Catedral de Notre-Dame
+   3 CARD         None    16.06      --  na_cena    Île de la Cité
+   6 IMPACTO      None    34.52      --  proxima    fumaça branca virou preta
+   9 IMPACTO     41.44    41.44   +0.00  na_cena    400 bombeiros entraram em ação
+  11 IMPACTO     51.06    51.06   +0.00  na_cena    cena mais dramática
+  13 CARD         None    70.50      --  proxima    Emmanuel Macron
+  19 CARD         None       --      --  DESCARTA   Líderes Mundiais
+
+Resumo: 4 iguais ao atual (<=0,30s) | 3 corrigidos | 1 descartados (frase nao dita)
