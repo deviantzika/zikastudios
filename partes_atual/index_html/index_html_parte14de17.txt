@@ -1,0 +1,268 @@
+### index.html | PARTE 14/17 ###
+        ativo.bg.style.filter = `blur(${(baseBlur + blurProg * 6).toFixed(1)}px) brightness(${brVal.toFixed(2)})`;
+      } else {
+        const rel = Math.max(0, t - cena.inicio);
+        if (!tocando && Math.abs((ativo.vid.currentTime || 0) - rel) > 0.15) ativo.vid.currentTime = rel;
+        if (tocando && ativo.vid.paused) ativo.vid.play().catch(() => { });
+        if (!tocando && !ativo.vid.paused) ativo.vid.pause();
+        const vidScale = (cenaIdx % 2 === 0 ? 1.00 + progC * 0.055 : 1.055 - progC * 0.055);
+        ativo.vid.style.transform = `scale(${vidScale.toFixed(4)})`;
+        const br = parseFloat(document.getElementById("ef-brilho").value) || 0;
+        const ct = parseFloat(document.getElementById("ef-contraste").value) || 1.03;
+        const st = lerFloat("ef-saturacao", 1.08);
+        const tp = parseFloat(document.getElementById("ef-temp").value) || 0;
+        const nt = lerFloat("ef-nitidez", 0.65);
+        const blurSliderImp = lerInt("ef-blur", 0);
+        const bgBrSliderImp = parseFloat(document.getElementById("ef-bg-brilho")?.value) || 0.78;
+        const blurVidPx = blurSliderImp * blurProg;
+        const dimVid = 1 - (1 - Math.max(0.25, bgBrSliderImp)) * blurProg;
+        const sharpenStr = (nt > 0.05 && blurVidPx <= 0.2) ? "url(#svg-sharpen) " : "";
+        ativo.vid.style.filter = `${sharpenStr}brightness(${((1 + (blurVidPx > 0.2 ? Math.max(-0.05, br) : br)) * dimVid).toFixed(3)}) contrast(${ct}) saturate(${st}) sepia(${Math.max(0, tp * 0.28).toFixed(2)}) hue-rotate(${(tp < 0 ? tp * 18 : 0).toFixed(1)}deg)${blurVidPx > 0.2 ? ` blur(${blurVidPx.toFixed(1)}px)` : ""}`;
+      }
+
+      // Sem blur/escurecimento fixo duplicado — quem manda são os sliders ef-blur e ef-bg-brilho no vídeo/fundo
+      const ovImpBg = document.getElementById("ov-impacto");
+      ovImpBg.style.background = "rgba(0,0,0,0)";
+      ovImpBg.style.backdropFilter = "blur(0px)";
+
+      const mbNode = document.getElementById("motion-blur-node");
+      if (emTransicao) {
+        const pLinear = Math.max(0, Math.min(1, tNaCena / trDur));
+        const p = easeOutExpo(pLinear);
+        const vel = Math.sin(pLinear * Math.PI);
+        // Camada anterior continua 100% viva durante a transição (vídeo rodando + zoom contínuo / imagem com Ken Burns)!
+        anterior.layer.style.zIndex = "1";
+        anterior.layer.style.opacity = "1";
+        anterior.layer.style.clipPath = "none";
+        anterior.layer.style.transform = "none";
+        anterior.layer.style.filter = "none";
+        if (prevCena) {
+          const durPrev = Math.max(0.5, prevCena.fim - prevCena.inicio);
+          const progPrev = Math.max(0, Math.min(1.25, (t - prevCena.inicio) / durPrev));
+          const prevIsVid = /\.(mp4|mov|mkv|webm)$/i.test(prevCena.midia_path || "");
+          if (prevIsVid) {
+            if (tocando && anterior.vid.paused && !anterior.vid.ended) {
+              anterior.vid.play().catch(() => { });
+            }
+            const prevIdx = cenaIdx - 1;
+            const prevVidScale = (prevIdx % 2 === 0 ? 1.00 + progPrev * 0.055 : 1.055 - progPrev * 0.055);
+            anterior.vid.style.transform = `scale(${prevVidScale.toFixed(4)})`;
+          } else {
+            anterior.img.style.transform = transformKenBurns(prevCena.anim_midia || "zoom_in", progPrev, kbPct);
+          }
+        }
+
+        ativo.layer.style.zIndex = "2";
+        const tName = (cena.transicao || "fade").toLowerCase();
+        const blurMax = 18;
+
+        if (tName === "wipeup") {
+          ativo.layer.style.opacity = "1"; ativo.layer.style.transform = "none";
+          ativo.layer.style.clipPath = `inset(${((1 - p) * 100).toFixed(2)}% 0 0 0)`;
+          if (mbNode) mbNode.setAttribute("stdDeviation", `0 ${(vel * blurMax * 0.55).toFixed(2)}`);
+          ativo.layer.style.filter = vel > 0.04 ? "url(#svg-motion-blur)" : "none";
+        } else if (tName === "wipedown") {
+          ativo.layer.style.opacity = "1"; ativo.layer.style.transform = "none";
+          ativo.layer.style.clipPath = `inset(0 0 ${((1 - p) * 100).toFixed(2)}% 0)`;
+          if (mbNode) mbNode.setAttribute("stdDeviation", `0 ${(vel * blurMax * 0.55).toFixed(2)}`);
+          ativo.layer.style.filter = vel > 0.04 ? "url(#svg-motion-blur)" : "none";
+        } else if (tName.includes("wipe")) {
+          ativo.layer.style.opacity = "1"; ativo.layer.style.transform = "none";
+          ativo.layer.style.clipPath = tName.includes("right")
+            ? `inset(0 0 0 ${((1 - p) * 100).toFixed(2)}%)`
+            : `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0)`;
+          if (mbNode) mbNode.setAttribute("stdDeviation", `${(vel * blurMax * 0.55).toFixed(2)} 0`);
+          ativo.layer.style.filter = vel > 0.04 ? "url(#svg-motion-blur)" : "none";
+        } else if (tName === "slideup") {
+          ativo.layer.style.opacity = "1"; ativo.layer.style.clipPath = "none";
+          ativo.layer.style.transform = `translateY(${((1 - p) * 100).toFixed(2)}%)`;
+          if (mbNode) mbNode.setAttribute("stdDeviation", `0 ${(vel * blurMax).toFixed(2)}`);
+          ativo.layer.style.filter = vel > 0.04 ? "url(#svg-motion-blur)" : "none";
+        } else if (tName === "slidedown") {
+          ativo.layer.style.opacity = "1"; ativo.layer.style.clipPath = "none";
+          ativo.layer.style.transform = `translateY(${(-(1 - p) * 100).toFixed(2)}%)`;
+          if (mbNode) mbNode.setAttribute("stdDeviation", `0 ${(vel * blurMax).toFixed(2)}`);
+          ativo.layer.style.filter = vel > 0.04 ? "url(#svg-motion-blur)" : "none";
+        } else if (tName.includes("slide") || tName.includes("smooth")) {
+          ativo.layer.style.opacity = "1"; ativo.layer.style.clipPath = "none";
+          const dir = tName.includes("right") ? -1 : 1;
+          ativo.layer.style.transform = `translateX(${((1 - p) * 100 * dir).toFixed(2)}%)`;
+          if (mbNode) mbNode.setAttribute("stdDeviation", `${(vel * blurMax).toFixed(2)} 0`);
+          ativo.layer.style.filter = vel > 0.04 ? "url(#svg-motion-blur)" : "none";
+        } else {
+          const pSoft = easeInOutCubic(pLinear);
+          ativo.layer.style.clipPath = "none"; ativo.layer.style.transform = "none";
+          ativo.layer.style.opacity = pSoft.toFixed(3);
+          ativo.layer.style.filter = "none";
+          if (mbNode) mbNode.setAttribute("stdDeviation", "0 0");
+        }
+      } else {
+        anterior.layer.style.zIndex = "1";
+        anterior.layer.style.opacity = "0";
+        if (!anterior.vid.paused) anterior.vid.pause();
+        ativo.layer.style.zIndex = "2";
+        ativo.layer.style.opacity = "1";
+        ativo.layer.style.clipPath = "none";
+        ativo.layer.style.transform = "none";
+        ativo.layer.style.filter = "none";
+        if (mbNode) mbNode.setAttribute("stdDeviation", "0 0");
+      }
+
+      const fi = 0.7, fo = 1.2;
+      let blackOp = 0;
+      if (t < fi) blackOp = 1 - (t / fi);
+      else if (avisoAtivoCfg && plano[0] && t >= plano[0].inicio && t < plano[0].inicio + fi) blackOp = 1 - ((t - plano[0].inicio) / fi);
+      else if (t > durTotal - fo) blackOp = Math.min(1, (t - (durTotal - fo)) / fo);
+      document.getElementById("fade-black").style.opacity = Math.max(0, Math.min(1, blackOp)).toFixed(3);
+
+      // Elementos gráficos da cena anterior acompanham a transição se terminarem colados no fim dela
+      const prevTemImpactoNoFim = !!(
+        emTransicao && prevCena && prevCena.texto_impacto &&
+        ((prevCena.txt_fim ?? prevCena.fim) >= prevCena.fim - 0.25)
+      );
+      const prevTemCardNoFim = false;
+
+      const ovImp = document.getElementById("ov-impacto");
+      const mostrarImp = temImpacto || prevTemImpactoNoFim;
+      ovImp.style.display = mostrarImp ? "flex" : "none";
+      if (mostrarImp) {
+        const impTxtEl = document.getElementById("ov-imp-txt");
+        if (temImpacto) {
+          renderizarTextoComDestaque(impTxtEl, cena.texto_impacto, cena.destaque_texto);
+          const tIniImp = cena.txt_inicio ?? cena.inicio;
+          const tFimImp = cena.txt_fim ?? cena.fim;
+          const pTxt = Math.max(0, Math.min(1, (t - tIniImp) / Math.max(0.5, tFimImp - tIniImp)));
+          const anim = cena.anim_texto || "zoom_in";
+          let sc = anim === "zoom_out" ? (1.12 - 0.12 * pTxt) : (0.90 + 0.14 * pTxt);
+          impTxtEl.style.transform = `scale(${sc.toFixed(3)})`;
+          impTxtEl.style.opacity = Math.min(1, pTxt * 6).toFixed(2);
+          impTxtEl.style.filter = "none";
+        } else if (prevTemImpactoNoFim) {
+          // Sai suavemente junto com a mídia anterior na transição (fade + blur + leve movimento)
+          const pTr = Math.max(0, Math.min(1, tNaCena / trDur));
+          const pOut = easeInOutCubic(pTr);
+          renderizarTextoComDestaque(impTxtEl, prevCena.texto_impacto, prevCena.destaque_texto);
+          const animPrev = prevCena.anim_texto || "zoom_in";
+          const scPrev = animPrev === "zoom_out" ? 1.0 : 1.04;
+          impTxtEl.style.transform = `scale(${scPrev.toFixed(3)})`;
+          impTxtEl.style.opacity = (1 - pOut).toFixed(3);
+          impTxtEl.style.filter = `blur(${(pOut * 8).toFixed(1)}px)`;
+          ovImpBg.style.background = "rgba(0,0,0,0)";
+          ovImpBg.style.backdropFilter = "blur(0px)";
+        }
+      }
+
+      const ovCard = document.getElementById("ov-card");
+      const cardAtivo = cenaCard || (prevTemCardNoFim ? prevCena : null);
+      if (cardAtivo) {
+        ovCard.style.display = "block";
+        ovCard.textContent = cardAtivo.texto_tela;
+        posicionarCardNoPreview(ovCard, cardAtivo.tipo_texto);
+        const tipoC = (cardAtivo.tipo_texto || "local").toLowerCase();
+        const baseTx = ovCard.style.transform || "";
+        const cIni = cardAtivo.txt_inicio ?? cardAtivo.inicio;
+        const cFim = cardAtivo.txt_fim ?? cardAtivo.fim;
+        const durIn = 0.42;
+        const durOutMid = 0.35;
+
+        if (prevTemCardNoFim && !cenaCard) {
+          // Card colado no fim da mídia anterior: acompanha a transição (fade + blur)
+          const pTr = Math.max(0, Math.min(1, tNaCena / trDur));
+          const pOut = easeInOutCubic(pTr);
+          ovCard.style.opacity = (1 - pOut).toFixed(3);
+          ovCard.style.filter = `blur(${(pOut * 8).toFixed(1)}px)`;
+        } else {
+          // Entrada SEMPRE com motion blur direcional (pessoa: baixo->cima; local/data: esquerda->direita)
+          const tIn = Math.max(0, t - cIni);
+          if (tIn < durIn) {
+            const pIn = easeOutExpo(Math.max(0, Math.min(1, tIn / durIn)));
+            const blurIn = (1 - pIn) * 9;
+            const offsetPct = (1 - pIn) * (tipoC === "pessoa" ? 45 : -35);
+            const moveTf = tipoC === "pessoa"
+              ? `translateY(${offsetPct.toFixed(2)}%)`
+              : `translateX(${offsetPct.toFixed(2)}%)`;
+            ovCard.style.transform = baseTx ? `${baseTx} ${moveTf}` : moveTf;
+            ovCard.style.opacity = Math.min(1, pIn * 1.4).toFixed(3);
+            ovCard.style.filter = blurIn > 0.2 ? `blur(${blurIn.toFixed(1)}px)` : "none";
+          } else {
+            // Encerra o card ~0.50s antes da transição (ou no próprio cFim, se terminar antes)
+            // com saída rápida alternando entre fade out e dissolver.
+            const limiteAntesTrans = cardAtivo.fim - 0.50;
+            const tFimEfetivo = Math.min(cFim, limiteAntesTrans);
+            const durSaida = 0.28;
+            const tAteFim = tFimEfetivo - t;
+            if (tAteFim <= 0) {
+              ovCard.style.display = "none";
+              ovCard.style.opacity = "0";
+              ovCard.style.filter = "none";
+            } else if (tAteFim < durSaida) {
+              const pOut = easeInOutCubic(Math.max(0, Math.min(1, 1 - (tAteFim / durSaida))));
+              const idxCard = plano.indexOf(cardAtivo);
+              const usarDissolver = (idxCard % 2) === 1;
+              ovCard.style.opacity = (1 - pOut).toFixed(3);
+              ovCard.style.filter = usarDissolver ? `blur(${(pOut * 6).toFixed(1)}px)` : "none";
+            } else {
+              ovCard.style.opacity = "1";
+              ovCard.style.filter = "none";
+            }
+          }
+        }
+      } else {
+        ovCard.style.display = "none";
+        ovCard.style.opacity = "1";
+        ovCard.style.filter = "none";
+      }
+
+      // Overlay Factual (PiP) sobre vídeo VID — PROIBIDO aparecer durante transição
+      const ovPip = document.getElementById("ov-pip");
+      const ovPipImg = document.getElementById("ov-pip-img");
+      const ov = (!avisoOn && !mostrarImp && !emTransicao && isVidAtivo && cena && t < cena.fim)
+        ? cena.imagem_overlay
+        : null;
+      const prevOvRaw = (prevCena && prevCena.imagem_overlay && prevCena.imagem_overlay.path) ? prevCena.imagem_overlay : null;
+      const prevOvFim = prevOvRaw ? Math.min(prevCena.fim, Number(prevOvRaw.inicio ?? prevCena.inicio) + Number(prevOvRaw.duracao || 2.0)) : 0;
+      const prevOvAtivoNoFim = prevOvRaw && ((prevCena.fim - prevOvFim) <= 0.65);
+      const prevOv = (!avisoOn && emTransicao && prevOvAtivoNoFim)
+        ? prevOvRaw
+        : null;
+
+      if (ov && ov.path) {
+        const tIniOv = Math.max(cena.inicio, Math.min(cena.fim - 0.6, Number(ov.inicio ?? cena.inicio)));
+        if (t >= tIniOv) {
+          const srcOv = "/api/arquivo?path=" + encodeURIComponent(ov.path);
+          if (ovPipImg.getAttribute("data-src") !== srcOv) {
+            ovPipImg.setAttribute("data-src", srcOv);
+            ovPipImg.src = srcOv;
+          }
+          const durIn = 0.45, durOut = 0.48;
+          const tIn = t - tIniOv;
+          const tFimOv = Math.min(cena.fim, tIniOv + Number(ov.duracao || 2.0));
+          const sobraTempo = (cena.fim - tFimOv) > 0.65;
+          const tFimEfetivo = sobraTempo ? tFimOv : cena.fim;
+          const tAteFim = tFimEfetivo - t;
+
+          let opOv = 1, blurBgFator = 1, distPct = 0, mbOv = 0;
+          if (tIn < durIn) {
+            // Entrada: desliza das laterais -> centro com motion blur
+            const p = easeOutExpo(Math.max(0, Math.min(1, tIn / durIn)));
+            distPct = 110 * (1 - p);
+            mbOv = (1 - p) * 14;
+            blurBgFator = easeInOutCubic(Math.max(0, Math.min(1, tIn / durIn)));
+            opOv = Math.min(1, p * 1.4);
+          } else if (tAteFim < durOut && tAteFim >= 0) {
+            // Saída invertida: centro -> laterais com motion blur mais suave
+            const pOut = easeInOutCubic(Math.max(0, Math.min(1, 1 - (tAteFim / durOut))));
+            distPct = 115 * pOut;
+            mbOv = pOut * 18;
+            blurBgFator = 1 - pOut;
+            opOv = 1 - pOut;
+          } else if (sobraTempo && tAteFim < 0) {
+            opOv = 0;
+            blurBgFator = 0;
+          }
+
+          if (opOv > 0.01) {
+            const pipBox = document.getElementById("ov-pip-box");
+            const pipLbl = document.getElementById("ov-pip-lbl");
+            const pipTam = parseInt(document.getElementById("pip-tamanho")?.value || "46", 10);
+            const pipLegOn = document.getElementById("pip-leg-on")?.checked !== false;

@@ -1,0 +1,298 @@
+### zika_midia.py | PARTE 2/3 ###
+                continue
+            s = (len(alvo & set(tokens(reg.get("titulo")))) - 0.75 * reg.get("usos", 0), -abs(reg.get("idx", 0) - idx))
+            if melhor_s is None or s > melhor_s:
+                melhor, melhor_s = p, s
+        if melhor is not None:
+            reg = estado.registro.setdefault(str(melhor), {"titulo": "", "usos": 0, "idxs": []})
+            reg["usos"] = reg.get("usos", 0) + 1
+            reg.setdefault("idxs", []).append(idx)
+    return melhor, ("Reuso (Mídia do Projeto)" if melhor is not None else "")
+
+
+def fallback_sem_imagem(cena, idx, estado, midias, eh_video, pasta_temp, ids_usados, urls_usadas, hashes_usados,
+                        ficha, cfg, visao, modo_noticia=False, log=print):
+    """Sem foto aprovada: primeiro tenta um video generico verificado (biblioteca/clima); so depois reaproveita foto."""
+    q = cena.get("pexels_query") or ""
+    r = escolher_video(cena, idx, q, "", pasta_temp / f"broll_{idx:03d}.mp4", estado, ids_usados, urls_usadas, hashes_usados,
+                       ficha, cfg, visao, evitar_pessoas=modo_noticia, log=log, limiar=2.0)
+    if r["path"] is not None:
+        log(f"[Mídia] cena {idx + 1}: sem foto aprovada; usando vídeo genérico ({r['origem']}).")
+        return r["path"], r["origem"]
+    return reuso_inteligente(cena, idx, estado, midias, eh_video)
+
+
+def _stem(t):
+    return t[:-1] if len(t) > 3 and t.endswith("s") else t
+
+
+def rel_tags(query, tags):
+    """Fracao (ponderada: a 1a palavra da busca pesa mais) das palavras da busca que aparecem nas tags."""
+    q = [_stem(t) for t in tokens(query) if t not in STOP and len(t) > 2]
+    tg = {_stem(t) for t in tokens(tags)}
+    if not q:
+        return 0.0
+    pesos = [1.5] + [1.0] * (len(q) - 1)
+    return sum(p for p, t in zip(pesos, q) if t in tg) / sum(pesos)
+
+
+def _baixar_thumb(url):
+    try:
+        r = requests.get(url, headers=mh.HEADERS_PADRAO, timeout=8)
+        r.raise_for_status()
+        return Image.open(io.BytesIO(r.content)).convert("RGB")
+    except Exception:
+        return None
+
+
+VIDEO_EXT = (".mp4", ".mov", ".mkv", ".webm")
+LISTA_NEGRA_VIDEO = {
+    "3d", "animation", "animated", "cgi", "cartoon", "abstract", "galaxy", "nebula", "neon", "render", "futuristic",
+    "cyber", "vfx", "fractal", "avatar", "robot", "scifi", "alien", "illustration", "drawing", "sketch", "logo",
+    "intro", "outro", "greenscreen", "wedding", "bride", "cooking", "kitchen", "bikini", "baby", "newborn", "birthday",
+    "cake", "makeup", "spa", "yoga", "cat", "dog", "puppy", "kitten",
+    "child", "children", "kid", "kids", "toy", "toys", "boy", "girl", "infant", "toddler", "doll", "lego", "miniature",
+    "figurine", "puppet", "playing", "playground", "nursery", "kindergarten", "teddy",
+}
+GEO_NEGRA = {
+    "moscow", "russia", "china", "beijing", "shanghai", "japan", "tokyo", "kyoto", "korea", "seoul", "india", "dubai", "egypt",
+    "africa", "brazil", "newyork", "manhattan", "london", "rome", "venice", "barcelona", "madrid", "lisbon", "berlin",
+    "amsterdam", "istanbul", "bangkok", "singapore", "hongkong", "sydney", "australia", "vegas", "hollywood", "paris",
+    "france", "eiffel", "louvre", "mexico", "canada", "usa", "america", "poland", "warsaw", "prague", "vienna",
+}
+_PEXELS_REQS = []
+_PEXELS_LOCK = threading.Lock()
+
+
+def _so_ingles(q):
+    return bool(q) and all(ord(c) < 128 for c in q)
+
+
+def _tags_ok(tags, permitidos=frozenset()):
+    """Rejeita tags de CGI/off-topic e lugares que a historia nao menciona (ex.: 'moscow' num video sobre Paris)."""
+    tk = set(tokens(tags))
+    if "new" in tk and "york" in tk:
+        tk.add("newyork")
+    if "hong" in tk and "kong" in tk:
+        tk.add("hongkong")
+    if "las" in tk and "vegas" in tk:
+        tk.add("vegas")
+    return not (tk & LISTA_NEGRA_VIDEO) and not ((tk & GEO_NEGRA) - set(permitidos)) and "green screen" not in norm(tags)
+
+
+def _candidatos_pexels(q, ids_usados, limite=10):
+    """Segunda fonte de B-roll (so se PEXELS_API_KEY existir no .env). Falhas nunca derrubam o fluxo."""
+    import os
+    import time
+    chave = (os.getenv("PEXELS_API_KEY") or "").strip()
+    if not chave or not q:
+        return []
+    with _PEXELS_LOCK:
+        agora = time.time()
+        _PEXELS_REQS[:] = [t for t in _PEXELS_REQS if agora - t < 3600.0]
+        if len(_PEXELS_REQS) >= 190:
+            return []
+        _PEXELS_REQS.append(agora)
+    try:
+        r = requests.get("https://api.pexels.com/videos/search", headers={"Authorization": chave},
+                         params={"query": q, "per_page": 15, "orientation": "landscape"}, timeout=15)
+        if r.status_code != 200:
+            return []
+        out = []
+        for v in r.json().get("videos", []):
+            vid = f"px{v.get('id')}"
+            if vid in ids_usados or float(v.get("duration") or 0) < 3.0:
+                continue
+            arqs = [f for f in v.get("video_files", []) if f.get("link") and (f.get("width") or 0) >= 1280]
+            arqs = sorted(arqs, key=lambda f: f.get("width") or 0) or [f for f in v.get("video_files", []) if f.get("link")]
+            if not arqs:
+                continue
+            slug = re.sub(r"-?\d+/?$", "", str(v.get("url") or "").rstrip("/").split("/")[-1])
+            tags = slug.replace("-", " ").strip()
+            out.append({"id": vid, "video_url": arqs[0]["link"], "thumb_url": v.get("image") or "", "tags_full": tags,
+                        "titulo": tags[:60], "fonte": "Pexels", "tipo": "pexels_remote"})
+            if len(out) >= limite:
+                break
+        return out
+    except Exception:
+        return []
+
+
+_CACHE_NOTAS = {}
+
+
+def _pontuar_miniaturas(thumbs, q, cena, assunto, cfg, visao, idx, pasta):
+    """Nota 0-5 para cada miniatura (5 = literal, 3 = ilustra bem, 2 = generica e inofensiva, 0 = errada/enganosa)."""
+    chave = (idx, q, tuple(str(c.get("id")) for c, _ in thumbs))
+    if chave in _CACHE_NOTAS:
+        return _CACHE_NOTAS[chave]
+    notas = _pontuar_miniaturas_ia(thumbs, q, cena, assunto, cfg, visao, idx, pasta)
+    _CACHE_NOTAS[chave] = notas
+    return notas
+
+
+def _pontuar_miniaturas_ia(thumbs, q, cena, assunto, cfg, visao, idx, pasta):
+    mos = pasta / f"mosaico_vid_{idx:03d}.jpg"
+    mh.criar_mosaico_candidatos([im for _, im in thumbs], mos)
+    desc = "\n".join(f"{i + 1}. tags: {c.get('tags_full') or c.get('titulo')}" for i, (c, _) in enumerate(thumbs))
+    prompt = (
+        f"Você é o Fiscal Visual de B-ROLL de um documentário factual sobre: {assunto}.\n"
+        f"CENA (fala do narrador): {cena.get('trecho_fala') or ''}\n"
+        f"BUSCA: {q}\n"
+        f"Mosaico numerado de miniaturas de vídeos de banco de imagens (1 a {len(thumbs)}):\n{desc}\n\n"
+        "Dê uma nota de 0 a 5 para CADA miniatura:\n"
+        "5 = mostra literalmente o que a busca/cena pede; 4 = muito próximo;\n"
+        "3 = ilustra bem o tema da cena (objeto, clima ou ação compatíveis) sem induzir a erro;\n"
+        "2 = genérico mas inofensivo e coerente com o tema (ex.: fumaça, fogo, cidade, rio, multidão, obra, igreja);\n"
+        "1 = fraco; 0 = ERRADO ou enganoso (animais, escritório, pessoas ou lugares sem relação, outro país ou monumento, "
+        "tela verde, texto grande, CGI/animação, cofrinho, brinquedo).\n"
+        'Retorne SOMENTE JSON: {"notas": [n1, n2, ...]} com uma nota por miniatura, na ordem.'
+    )
+    r = visao(mos, prompt, cfg.get("modelo_visao", "google/gemini-3.1-flash-lite")) or {}
+    notas = r.get("notas")
+    if isinstance(notas, list) and len(notas) >= len(thumbs):
+        try:
+            return [float(n) for n in notas[:len(thumbs)]]
+        except (TypeError, ValueError):
+            pass
+    try:
+        e = int(r.get("escolha") or 0)
+    except (TypeError, ValueError):
+        e = 0
+    if str(r.get("motivo") or "").startswith("sem_chave_visao"):
+        return [3.0] * len(thumbs)
+    return [4.0 if (i + 1) == e else 0.0 for i in range(len(thumbs))]
+
+
+def _thumbs_paralelo(lote):
+    from concurrent.futures import ThreadPoolExecutor
+    com = [c for c in lote if c.get("thumb_url")]
+    if not com:
+        return []
+    with ThreadPoolExecutor(max_workers=len(com)) as ex:
+        ims = list(ex.map(lambda c: _baixar_thumb(c["thumb_url"]), com))
+    return [(c, im) for c, im in zip(com, ims) if im is not None]
+
+
+def escolher_video(cena, idx, q_video, q_atm, destino, estado, ids_usados, urls_usadas, hashes_usados, ficha, cfg,
+                   visao, evitar_pessoas=False, log=print, limiar=3.0, queries_extra=None):
+    """B-roll: biblioteca local -> 1a busca na rede -> clima da cena (biblioteca) -> demais buscas.
+    Na rede, tags que batem forte dispensam o fiscal; senão ele avalia as miniaturas (nota 0-5)."""
+    res = {"path": None, "query": q_video, "origem": "", "candidatos": [], "nota": None}
+    assunto = (ficha or {}).get("assunto") or ""
+    prazo = time.time() + float(cfg.get("tempo_max_cena_seg", 45))
+    rungs = [q for q in _unicos([q_video] + list(queries_extra or []) + [cena.get("busca_generica_en")]) if _so_ingles(q)]
+    usar_bib = bool(cfg.get("usar_biblioteca", True))
+    permitidos = set(tokens(f"{assunto} {(ficha or {}).get('local') or ''} {q_video} {' '.join(queries_extra or [])}"))
+    permitidos |= {t.replace(" ", "") for t in permitidos}
+
+    def da_biblioteca(item, rotulo):
+        with estado.lock:
+            if item["id"] in ids_usados:
+                return False
+            ids_usados.add(item["id"])
+        if not BIB.copiar(item, destino):
+            with estado.lock:
+                ids_usados.discard(item["id"])
+            return False
+        res.update(path=destino, query=rotulo, origem="Biblioteca (Vídeo)", nota=3.0)
+        res["candidatos"].append({"path": str(destino), "fonte": "Biblioteca (Vídeo)", "titulo": (item.get("tags") or rotulo)[:60], "tipo": "video"})
+        log(f"[Vídeo OK] cena {idx + 1}: '{rotulo}' da biblioteca [id={item['id']}]")
+        return True
+
+    def da_rede(q):
+        with CRONO.medir("vídeo: busca no banco de stock"):
+            cands = mh.listar_candidatos_pixabay(q, limite=12, min_duracao=3.0, filtrar_abstratos=False,
+                                                 ids_usados=ids_usados, urls_usadas=urls_usadas, evitar_pessoas=evitar_pessoas)
+            cands = list(cands) + _candidatos_pexels(q, ids_usados)
+        cands = [c for c in cands if _tags_ok(c.get("tags_full") or c.get("titulo") or "", permitidos)]
+        cands.sort(key=lambda c: -rel_tags(q, c.get("tags_full") or c.get("titulo")))
+        for ini in range(0, min(len(cands), 8), 4):
+            if time.time() > prazo:
+                return False
+            lote = cands[ini:ini + 4]
+            fortes = [c for c in lote if rel_tags(q, c.get("tags_full") or c.get("titulo")) >= 0.67]
+            if fortes:
+                ordem = [(fortes[0], 3.5)]
+            else:
+                with CRONO.medir("vídeo: miniaturas"):
+                    thumbs = _thumbs_paralelo(lote)
+                if thumbs:
+                    with CRONO.medir("vídeo: fiscal visual"):
+                        notas = _pontuar_miniaturas(thumbs, q, cena, assunto, cfg, visao, idx, destino.parent)
+                    ordem = sorted(zip(thumbs, notas), key=lambda p: -p[1])
+                    ordem = [(c, n) for (c, _), n in ordem
+                             if n >= limiar and (n >= 3 or rel_tags(q, c.get("tags_full") or c.get("titulo")) > 0)]
+                else:
+                    ordem = []
+            if not ordem:
+                log(f"[Vídeo] cena {idx + 1}: '{q}' sem clipe com nota >= {limiar:g}.")
+            for c, nota in ordem:
+                vid_id = str(c.get("id") or "").strip()
+                with estado.lock:
+                    if (vid_id and vid_id in ids_usados) or c["video_url"] in urls_usadas:
+                        continue
+                    if vid_id:
+                        ids_usados.add(vid_id)
+                    urls_usadas.add(c["video_url"])
+                with CRONO.medir("vídeo: download do clipe"):
+                    ok = mh.baixar_pixabay_por_url(c["video_url"], destino)
+                if not ok:
+                    continue
+                h = mh.hash_arquivo(destino)
+                with estado.lock:
+                    dup = bool(h and h in hashes_usados)
+                    if h and not dup:
+                        hashes_usados.add(h)
+                if dup:
+                    destino.unlink(missing_ok=True)
+                    continue
+                fonte = f"{c.get('fonte', 'Pixabay')} (Vídeo)"
+                tags = c.get("tags_full") or c.get("titulo") or q
+                log(f"[Vídeo OK] cena {idx + 1}: '{q}' nota {nota:g} [id={vid_id}] ({tags[:50]})")
+                res.update(path=destino, query=q, origem=fonte, nota=nota)
+                res["candidatos"].append({"path": str(destino), "fonte": fonte, "titulo": tags[:60], "tipo": "video"})
+                if usar_bib and nota >= 3.0:
+                    BIB.registrar(vid_id, tags, c.get("fonte", "Pixabay"), c.get("duracao"), destino,
+                                  clima=cena.get("clima"), query=q)
+                return True
+        return False
+
+    if usar_bib:
+        for q in rungs:
+            item = BIB.buscar(q, ids_usados, permitidos=permitidos)
+            if item and da_biblioteca(item, q):
+                return res
+    for n, q in enumerate(rungs):
+        if n > 0 and time.time() > prazo:
+            log(f"[Vídeo] cena {idx + 1}: tempo máximo por cena atingido.")
+            break
+        if da_rede(q):
+            return res
+        if n == 0 and usar_bib and cena.get("clima"):
+            item = BIB.por_clima(cena["clima"], ids_usados, permitidos)
+            if item and da_biblioteca(item, f"clima:{cena['clima']}"):
+                return res
+    if usar_bib and cena.get("clima"):
+        item = BIB.por_clima(cena["clima"], ids_usados, permitidos)
+        if item and da_biblioteca(item, f"clima:{cena['clima']}"):
+            return res
+    return res
+
+
+def _eh_vid(c):
+    return str(c.get("midia_path") or "").lower().endswith(VIDEO_EXT)
+
+
+def _pedir_queries_amplas(plano, indices, ficha, cfg, chamar_ia, log):
+    itens = [{"i": i, "fala": (plano[i].get("trecho_fala") or "")[:170], "busca_atual": plano[i].get("pexels_query")} for i in indices]
+    prompt = (
+        f"Você escolhe B-ROLL em bancos de vídeo de stock (Pixabay/Pexels) para um documentário sobre: {(ficha or {}).get('assunto', '')}.\n"
+        "Para cada cena, dê 4 consultas em INGLÊS, de 1 a 3 palavras, da mais específica para a mais ampla. "
+        "Use só termos comuns em bancos de stock, sem nomes próprios de pessoas, lugares ou marcas. "
+        "A 4ª consulta deve ser MUITO ampla (ex.: 'smoke', 'fire', 'city', 'river', 'crowd', 'church', 'construction', 'night'). "
+        "Elas devem ilustrar o clima ou a ação da fala sem inventar fatos.\n"
+        f"CENAS: {itens}\n"
+        'Retorne SOMENTE JSON: {"cenas": [{"i": 0, "queries": ["...", "...", "...", "..."]}]}'
+    )
+    try:
