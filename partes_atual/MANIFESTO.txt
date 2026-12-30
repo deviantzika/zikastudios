@@ -1,0 +1,5 @@
+editor.py: 80338 caracteres, 6 parte(s), md5 51a72b2662
+media_hunter.py: 37575 caracteres, 3 parte(s), md5 651c0f1a75
+server.py: 20972 caracteres, 2 parte(s), md5 21f669ecca
+zika_plano.py: 24480 caracteres, 2 parte(s), md5 c9c06f9890
+zika_sync.py: 11672 caracteres, 1 parte(s), md5 31c4576687

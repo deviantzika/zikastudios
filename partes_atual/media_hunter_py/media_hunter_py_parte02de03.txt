@@ -1,0 +1,391 @@
+### media_hunter.py | PARTE 2/3 ###
+        oy = py + (th - thumb.height) // 2
+        canvas.paste(thumb, (ox, oy))
+        draw.rectangle([px + 8, py + 8, px + 56, py + 52], fill=(230, 0, 50))
+        draw.text((px + 22, py + 11), str(i + 1), font=font, fill=(255, 255, 255))
+    canvas.save(destino_jpg, "JPEG", quality=85)
+    return destino_jpg
+
+
+def _carregar_cache_pixabay() -> dict:
+    global _PIXABAY_CACHE_MEM
+    with _PIXABAY_CACHE_LOCK:
+        if _PIXABAY_CACHE_MEM is None:
+            dados: dict = {}
+            if CACHE_PIXABAY_PATH.exists():
+                try:
+                    lido = json.loads(CACHE_PIXABAY_PATH.read_text(encoding="utf-8"))
+                    if isinstance(lido, dict):
+                        dados = lido
+                except Exception as e:
+                    print(f"[Pixabay Cache ERRO] {e}")
+            _PIXABAY_CACHE_MEM = dados
+        return _PIXABAY_CACHE_MEM
+
+
+def _salvar_cache_pixabay(cache: dict):
+    with _PIXABAY_CACHE_LOCK:
+        try:
+            agora = time.time()
+            limpo = {k: v for k, v in list(cache.items()) if (agora - v.get("ts", 0)) < 86400}
+            tmp = CACHE_PIXABAY_PATH.with_name(CACHE_PIXABAY_PATH.name + ".tmp")
+            tmp.write_text(json.dumps(limpo, ensure_ascii=False), encoding="utf-8")
+            os.replace(tmp, CACHE_PIXABAY_PATH)
+        except Exception as e:
+            print(f"[Pixabay Cache ERRO ao salvar] {e}")
+
+
+def _respeitar_rate_limit_pixabay():
+    """Garante no maximo PIXABAY_LIMITE_REQ requisicoes por janela de 60 s, mesmo com varias threads."""
+    while True:
+        with _PIXABAY_LOCK:
+            agora = time.time()
+            _PIXABAY_REQS[:] = [t for t in _PIXABAY_REQS if agora - t < PIXABAY_JANELA_SEG]
+            espera_cd = _PIXABAY_COOLDOWN_ATE[0] - agora
+            if espera_cd <= 0 and len(_PIXABAY_REQS) < PIXABAY_LIMITE_REQ:
+                _PIXABAY_REQS.append(agora)
+                return
+            if espera_cd > 0:
+                espera = espera_cd
+            else:
+                espera = PIXABAY_JANELA_SEG - (agora - _PIXABAY_REQS[0]) + 0.5
+        time.sleep(max(0.2, min(espera, PIXABAY_JANELA_SEG + 5)))
+
+
+def _hit_tem_termo_abstrato(hit: dict, evitar_pessoas: bool = False) -> bool:
+    """Detecta vídeos CGI / 3D / animação / abstratos, fora de contexto ou pessoas (no Modo Notícia)."""
+    tags = (hit.get("tags") or "").lower()
+    if not tags:
+        return False
+    tokens = {t.strip() for t in re.split(r"[,;\s]+", tags) if t.strip()}
+    bloqueio = TERMOS_ABSTRATOS_PIXABAY | TERMOS_FORA_CONTEXTO_PIXABAY
+    if evitar_pessoas:
+        bloqueio = bloqueio | TERMOS_PESSOAS_PIXABAY
+    for termo in bloqueio:
+        if " " in termo:
+            if termo in tags:
+                return True
+        elif termo in tokens:
+            return True
+    return False
+
+
+def _buscar_hits_pixabay(query: str, per_page: int = 12, video_type: str = "film") -> list[dict]:
+    if not PIXABAY_API_KEY:
+        print("[Pixabay ERRO] PIXABAY_API_KEY está vazia no arquivo .env!")
+        return []
+    if not query:
+        return []
+    # A API do Pixabay aceita no maximo 100 caracteres em "q"
+    q_norm = re.sub(r"\s+", " ", query.strip().lower())[:100].strip()
+    if not q_norm:
+        return []
+    cache_key = f"{video_type}::{q_norm}"
+    cache = _carregar_cache_pixabay()
+    agora = time.time()
+    item = cache.get(cache_key)
+    if item and (agora - item.get("ts", 0)) < 86400:
+        return item.get("hits", [])
+    params = {
+        "key": PIXABAY_API_KEY,
+        "q": q_norm,
+        "per_page": per_page,
+        "safesearch": "true",
+    }
+    if video_type:
+        params["video_type"] = video_type
+    for tentativa in range(4):
+        _respeitar_rate_limit_pixabay()
+        try:
+            r = requests.get("https://pixabay.com/api/videos/", params=params, timeout=12)
+        except Exception as e:
+            print(f"[Pixabay ERRO] Query='{q_norm}' (tentativa {tentativa + 1}/4) -> {e}")
+            time.sleep(1.5 * (tentativa + 1))
+            continue
+        _registrar_limite_pixabay(r)
+        if r.status_code == 429:
+            espera = _espera_reset_pixabay(r, 20.0)
+            print(f"[Pixabay LIMITE] 429 recebido; aguardando {espera:.0f}s antes de tentar de novo ('{q_norm}')")
+            with _PIXABAY_LOCK:
+                _PIXABAY_COOLDOWN_ATE[0] = max(_PIXABAY_COOLDOWN_ATE[0], time.time() + espera)
+            continue
+        if r.status_code >= 500:
+            print(f"[Pixabay ERRO] HTTP {r.status_code} (tentativa {tentativa + 1}/4) para '{q_norm}'")
+            time.sleep(2.0 * (tentativa + 1))
+            continue
+        if r.status_code != 200:
+            print(f"[Pixabay ERRO] HTTP {r.status_code} para '{q_norm}': {r.text[:150]}")
+            return []
+        try:
+            hits = r.json().get("hits", [])
+        except Exception as e:
+            print(f"[Pixabay ERRO] resposta invalida para '{q_norm}': {e}")
+            return []
+        cache[cache_key] = {"ts": agora, "hits": hits}
+        _salvar_cache_pixabay(cache)
+        return hits
+    print(f"[Pixabay ERRO] desisti de '{q_norm}' depois de 4 tentativas.")
+    return []
+
+
+def listar_candidatos_pixabay(
+    query: str,
+    limite: int = 6,
+    min_duracao: float = 3.0,
+    filtrar_abstratos: bool = True,
+    ids_usados: set[str] | None = None,
+    urls_usadas: set[str] | None = None,
+    evitar_pessoas: bool = False,
+) -> list[dict]:
+    """
+    Busca em cascata (equilíbrio entre precisão e não faltar mídia):
+      1) video_type=film + filtro rigoroso contra termos abstratos/CGI/3D e fora de contexto
+      2) fallback: video_type=film sem o filtro de tags negativas
+    Respeita deduplicação real por ID e URL do Pixabay.
+    """
+    hits = _buscar_hits_pixabay(query, per_page=max(20, limite * 3), video_type="film")
+    if not hits:
+        return []
+
+    usados_id = ids_usados if ids_usados is not None else set()
+    usados_url = urls_usadas if urls_usadas is not None else set()
+
+    def _converter(lista_hits: list[dict], aplicar_filtro: bool) -> list[dict]:
+        out = []
+        for hit in lista_hits:
+            vid_id = str(hit.get("id") or "").strip()
+            if vid_id and vid_id in usados_id:
+                continue
+            if aplicar_filtro and _hit_tem_termo_abstrato(hit, evitar_pessoas=evitar_pessoas):
+                continue
+            dur = float(hit.get("duration") or 0)
+            if dur < min_duracao:
+                continue
+            vids = hit.get("videos") or {}
+            preview = vids.get("small") or vids.get("tiny") or vids.get("medium")
+            dl = vids.get("large") or vids.get("medium") or preview
+            url_prev = (preview or {}).get("url")
+            url_dl = (dl or {}).get("url")
+            if not url_dl or url_dl in usados_url:
+                continue
+            tags = (hit.get("tags") or query)[:60]
+            out.append({
+                "id": vid_id,
+                "video_url": url_dl,
+                "preview_url": url_prev or url_dl,
+                "fonte": "Pixabay",
+                "titulo": tags,
+                "duracao": int(dur),
+                "tipo": "pixabay_remote",
+            })
+            if len(out) >= limite:
+                break
+        return out
+
+    resultado = _converter(hits, aplicar_filtro=filtrar_abstratos)
+    if not resultado and filtrar_abstratos:
+        print(f"[Pixabay Fallback] Relaxando filtro de tags para '{query}' (mantendo video_type=film)")
+        resultado = _converter(hits, aplicar_filtro=False)
+    return resultado
+
+
+def baixar_pixabay_por_url(url_dl: str, destino_mp4: Path) -> bool:
+    if not url_dl:
+        return False
+    try:
+        with requests.get(url_dl, stream=True, timeout=25) as vr:
+            vr.raise_for_status()
+            with open(destino_mp4, "wb") as f:
+                for chunk in vr.iter_content(chunk_size=16384):
+                    f.write(chunk)
+        if destino_mp4.exists() and destino_mp4.stat().st_size > 20_000:
+            return True
+        destino_mp4.unlink(missing_ok=True)
+        return False
+    except Exception as e:
+        try:
+            destino_mp4.unlink(missing_ok=True)
+        except Exception:
+            pass
+        print(f"[Pixabay Download ERRO] {e}")
+        return False
+
+
+def baixar_broll_pixabay(
+    query: str,
+    destino_mp4: Path,
+    min_duracao: float = 3.0,
+    ids_usados: set[str] | None = None,
+    urls_usadas: set[str] | None = None,
+    hashes_usados: set[str] | None = None,
+    evitar_pessoas: bool = False,
+) -> bool:
+    cands = listar_candidatos_pixabay(
+        query,
+        limite=10,
+        min_duracao=min_duracao,
+        filtrar_abstratos=True,
+        ids_usados=ids_usados,
+        urls_usadas=urls_usadas,
+        evitar_pessoas=evitar_pessoas,
+    )
+    if not cands:
+        print(f"[Pixabay AVISO] 0 vídeos inéditos/adequados encontrados para '{query}'.")
+        return False
+    for c in cands:
+        vid_id = str(c.get("id") or "").strip()
+        url_dl = c["video_url"]
+        # Reserva o video antes de baixar: outra thread nao pega o mesmo (o download roda FORA do lock)
+        with _DEDUP_LOCK:
+            if (ids_usados is not None and vid_id and vid_id in ids_usados) or (urls_usadas is not None and url_dl in urls_usadas):
+                continue
+            if ids_usados is not None and vid_id:
+                ids_usados.add(vid_id)
+            if urls_usadas is not None:
+                urls_usadas.add(url_dl)
+        if not baixar_pixabay_por_url(url_dl, destino_mp4):
+            continue
+        h = hash_arquivo(destino_mp4)
+        with _DEDUP_LOCK:
+            duplicado = bool(hashes_usados is not None and h and h in hashes_usados)
+            if not duplicado and hashes_usados is not None and h:
+                hashes_usados.add(h)
+        if duplicado:
+            print(f"[Pixabay Dedup] Vídeo duplicado por hash ignorado ({vid_id or url_dl[:40]}), tentando próximo...")
+            try:
+                destino_mp4.unlink(missing_ok=True)
+            except Exception:
+                pass
+            continue
+        print(f"[Pixabay OK] Baixado inédito '{query}' [id={vid_id}] ({c['titulo']}) -> {destino_mp4.name}")
+        return True
+    return False
+
+
+def coletar_opcoes_imagem(
+    query: str,
+    pasta_temp: Path,
+    prefixo: str,
+    usar_wikimedia: bool = True,
+    usar_duckduckgo: bool = True,
+    min_largura: int = 750,
+    apenas_horizontal: bool = False,
+    blacklist_extra: str = "",
+    urls_usadas: set[str] | None = None,
+    max_opcoes: int = 4,
+    idioma: str = "auto",
+    modo_estrito: bool = False,
+) -> list[dict]:
+    extra_set = {d.strip().lower() for d in re.split(r"[,;\n]+", blacklist_extra or "") if d.strip()}
+    candidatos = []
+    if usar_wikimedia:
+        c_wiki = listar_candidatos_wikimedia(query, limite=10, blacklist_extra=extra_set, urls_usadas=urls_usadas)
+        print(f"[MediaHunter] Wikimedia '{query}' -> {len(c_wiki)} candidato(s)")
+        candidatos.extend(c_wiki)
+    if usar_duckduckgo:
+        c_ddg = listar_candidatos_duckduckgo(
+            query,
+            limite=14,
+            blacklist_extra=extra_set,
+            urls_usadas=urls_usadas,
+            idioma=idioma,
+            modo_estrito=modo_estrito,
+        )
+        print(f"[MediaHunter] DuckDuckGo '{query}' -> {len(c_ddg)} candidato(s)")
+        candidatos.extend(c_ddg)
+
+    aprovados = []
+    limite_buffer = max_opcoes if not modo_estrito else (max_opcoes + 2)
+    TAM_LOTE = 4  # baixa 4 candidatas ao mesmo tempo (mantem a ordem de relevancia)
+    for i_lote in range(0, len(candidatos), TAM_LOTE):
+        if len(aprovados) >= limite_buffer:
+            break
+        grupo = candidatos[i_lote:i_lote + TAM_LOTE]
+
+        def _baixar_um(cand):
+            try:
+                # Modo Normal: sempre tenta horizontal primeiro; só aceita vertical se não achar
+                img_h = baixar_imagem_bytes(
+                    cand["url"],
+                    min_largura=min_largura,
+                    preferir_horizontal=True,
+                    blacklist_extra=extra_set,
+                    permitir_vertical_fallback=False,
+                )
+                if img_h is None and not apenas_horizontal:
+                    img_h = baixar_imagem_bytes(
+                        cand["url"],
+                        min_largura=min_largura,
+                        preferir_horizontal=False,
+                        blacklist_extra=extra_set,
+                        permitir_vertical_fallback=True,
+                    )
+                return img_h
+            except Exception as e_dl:
+                print(f"[MediaHunter] falha ao baixar candidata: {e_dl}")
+                return None
+
+        with ThreadPoolExecutor(max_workers=len(grupo)) as pool_dl:
+            imagens_lote = list(pool_dl.map(_baixar_um, grupo))
+        for c, img in zip(grupo, imagens_lote):
+            if len(aprovados) >= limite_buffer:
+                break
+            if img is not None:
+                w, h = img.size
+                pixels = w * h
+                aprovados.append({
+                    **c,
+                    "image_obj": img,
+                    "largura": w,
+                    "altura": h,
+                    "pixels": pixels,
+                    "tipo": "imagem",
+                })
+
+    # Modo Normal: foca na relevância (score) e mantém a ordem de precisão
+    # Modo Notícia (estrito): mantém a ordenação (score, pixels) que você já estruturou
+    if modo_estrito:
+        aprovados.sort(key=lambda x: (x.get("score", 0), x.get("pixels", 0)), reverse=True)
+    else:
+        aprovados.sort(key=lambda x: x.get("score", 0), reverse=True)
+    aprovados = aprovados[:max_opcoes]
+
+    for i, item in enumerate(aprovados):
+        caminho = pasta_temp / f"{prefixo}_{i+1}.jpg"
+        item["image_obj"].save(caminho, "JPEG", quality=92)
+        item["path"] = caminho
+
+    if not aprovados:
+        print(f"[MediaHunter AVISO] Nenhuma imagem aprovada/baixada para query='{query}' (de {len(candidatos)} candidato(s)).")
+    return aprovados
+
+
+def buscar_alternativas_midia(
+    query: str,
+    pasta_temp: Path,
+    indice_clipe: int,
+    duracao_seg: float = 6.0,
+    usar_wikimedia: bool = True,
+    usar_duckduckgo: bool = True,
+    blacklist_extra: str = "",
+    modo: str = "fotos",
+    idioma: str = "auto",
+) -> list[dict]:
+    opcoes = []
+    if modo in ("fotos", "todos"):
+        imgs = coletar_opcoes_imagem(
+            query=query,
+            pasta_temp=pasta_temp,
+            prefixo=f"alt_{indice_clipe:03d}_{abs(hash(query))%9999}",
+            usar_wikimedia=usar_wikimedia,
+            usar_duckduckgo=usar_duckduckgo,
+            min_largura=700,
+            apenas_horizontal=False,
+            blacklist_extra=blacklist_extra,
+            max_opcoes=4,
+            idioma=idioma,
+        )
+        for im in imgs:
+            opcoes.append({
+                "path": str(im["path"]),
+                "fonte": im["fonte"],
