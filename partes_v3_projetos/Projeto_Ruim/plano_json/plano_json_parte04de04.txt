@@ -1,0 +1,243 @@
+### plano.json | PARTE 4/4 ###
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_018.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "politicians meeting",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  },
+  {
+    "inicio": 98,
+    "fim": 103,
+    "nivel": "EXATO",
+    "entidade_alvo": "Laurent Ulrich",
+    "arquivo": null,
+    "busca_exata": "Laurent Ulrich archbishop",
+    "busca_atmosfera": "religious ceremony",
+    "pexels_query": "church door entrance",
+    "trecho_fala": "e o arcebispo de Paris, Lorraine Ulrich, bateu três vezes na porta da Catedral para abri-la.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_out",
+    "txt_inicio": 98.15,
+    "txt_fim": 102.85,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c019_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "query_usada": "Laurent Ulrich archbishop",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c019_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Paris Archbishop Defends Record After Abuse Victims Oppose H",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  },
+  {
+    "inicio": 103,
+    "fim": 108,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "Catedral de Notre-Dame",
+    "arquivo": null,
+    "busca_exata": "solemnity",
+    "busca_atmosfera": "solemnity",
+    "pexels_query": "church altar candles",
+    "trecho_fala": "A missa de consagração do altar aconteceu no dia seguinte.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "smoothright",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_020.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "query_usada": "church altar candles",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_020.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "church altar candles",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4",
+    "txt_inicio": 103,
+    "txt_fim": 108
+  },
+  {
+    "inicio": 108,
+    "fim": 113,
+    "nivel": "EXATO",
+    "entidade_alvo": "Catedral de Notre-Dame",
+    "arquivo": null,
+    "busca_exata": "restoration success",
+    "busca_atmosfera": "restoration success",
+    "pexels_query": "cathedral spire sky",
+    "trecho_fala": "Hoje, a nova flecha volta a aparecer no horizonte de Paris,",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "txt_inicio": 108.15,
+    "txt_fim": 112.85,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c011_t0_3.jpg",
+    "origem": "Reuso (Mídia do Projeto)",
+    "zoom_alt": 1,
+    "query_usada": "restoration success",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c021_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "The Restoration Success Show - Podcast.co",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c021_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Ecological Restoration: 7 Powerful Success Stories in 2025",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c021_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Impact Stories: Family Restoration Success",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c021_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "PPT - Restoration of Ecosystems PowerPoint Presentation, fre",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c021_t0_5.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "PPT - Restoration of Ecosystems | Free Download - ID: 650770",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c021_t0_6.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Restoration ecology through the lens of coexistence theory: ",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  },
+  {
+    "inicio": 113,
+    "fim": 118,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "Catedral de Notre-Dame",
+    "arquivo": null,
+    "busca_exata": "tourism",
+    "busca_atmosfera": "tourism",
+    "pexels_query": "tourists walking cathedral",
+    "trecho_fala": "e a Catedral voltou a receber visitantes do mundo inteiro.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "wipeup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_022.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "query_usada": "tourists walking cathedral",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_022.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "tourists walking cathedral",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4",
+    "txt_inicio": 113,
+    "txt_fim": 118
+  },
+  {
+    "inicio": 118,
+    "fim": 133.96,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "Catedral de Notre-Dame",
+    "arquivo": null,
+    "busca_exata": "peaceful",
+    "busca_atmosfera": "peaceful",
+    "pexels_query": "cathedral sunset",
+    "trecho_fala": "A Catedral voltou a receber notificações de novos vídeos.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_br_tl",
+    "txt_inicio": 118.33,
+    "txt_fim": 122.53,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c023_t0_4.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "query_usada": "peaceful",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c023_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Calm Peaceful Wallpapers - Top Free Calm Peaceful Background",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c023_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Beautiful Peaceful Wallpapers - Top Free Beautiful Peaceful ",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c023_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Peaceful Nature Wallpapers - Top Free Peaceful Nature Backgr",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c023_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Peaceful Landscape Wallpapers - Top Free Peaceful Landscape ",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c023_t0_5.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Peaceful Nature Wallpapers - Top Free Peaceful Nature Backgr",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c023_t0_6.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Peaceful Nature Wallpapers - Top Free Peaceful Nature Backgr",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  }
+]

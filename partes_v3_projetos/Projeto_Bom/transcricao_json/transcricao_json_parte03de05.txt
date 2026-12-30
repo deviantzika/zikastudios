@@ -1,0 +1,869 @@
+### transcricao.json | PARTE 3/5 ###
+        "fim": 134.18
+      },
+      {
+        "p": "um",
+        "ini": 134.18,
+        "fim": 134.38
+      },
+      {
+        "p": "relato",
+        "ini": 134.38,
+        "fim": 134.78
+      },
+      {
+        "p": "repetido",
+        "ini": 134.78,
+        "fim": 135.38
+      },
+      {
+        "p": "muitas",
+        "ini": 135.38,
+        "fim": 135.78
+      },
+      {
+        "p": "vezes",
+        "ini": 135.78,
+        "fim": 136.2
+      },
+      {
+        "p": "pode",
+        "ini": 136.2,
+        "fim": 136.52
+      },
+      {
+        "p": "ganhar",
+        "ini": 136.52,
+        "fim": 136.8
+      },
+      {
+        "p": "aparência",
+        "ini": 136.8,
+        "fim": 137.28
+      },
+      {
+        "p": "de",
+        "ini": 137.28,
+        "fim": 137.44
+      },
+      {
+        "p": "certeza,",
+        "ini": 137.44,
+        "fim": 137.94
+      }
+    ]
+  },
+  {
+    "inicio": 138.22,
+    "fim": 140.1,
+    "texto": "sem ter se tornado prova.",
+    "words": [
+      {
+        "p": "sem",
+        "ini": 138.22,
+        "fim": 138.84
+      },
+      {
+        "p": "ter",
+        "ini": 138.84,
+        "fim": 139.08
+      },
+      {
+        "p": "se",
+        "ini": 139.08,
+        "fim": 139.2
+      },
+      {
+        "p": "tornado",
+        "ini": 139.2,
+        "fim": 139.56
+      },
+      {
+        "p": "prova.",
+        "ini": 139.56,
+        "fim": 140.1
+      }
+    ]
+  },
+  {
+    "inicio": 140.5,
+    "fim": 148.04,
+    "texto": "Em 1951, o sertanista Orlando Villas Boas obteve entre os Calapalo um relato importante.",
+    "words": [
+      {
+        "p": "Em",
+        "ini": 140.5,
+        "fim": 140.96
+      },
+      {
+        "p": "1951,",
+        "ini": 140.96,
+        "fim": 142.34
+      },
+      {
+        "p": "o",
+        "ini": 142.54,
+        "fim": 142.62
+      },
+      {
+        "p": "sertanista",
+        "ini": 142.62,
+        "fim": 143.24
+      },
+      {
+        "p": "Orlando",
+        "ini": 143.24,
+        "fim": 143.78
+      },
+      {
+        "p": "Villas",
+        "ini": 143.78,
+        "fim": 144.3
+      },
+      {
+        "p": "Boas",
+        "ini": 144.3,
+        "fim": 144.74
+      },
+      {
+        "p": "obteve",
+        "ini": 144.74,
+        "fim": 145.82
+      },
+      {
+        "p": "entre",
+        "ini": 145.82,
+        "fim": 146.0
+      },
+      {
+        "p": "os",
+        "ini": 146.0,
+        "fim": 146.24
+      },
+      {
+        "p": "Calapalo",
+        "ini": 146.24,
+        "fim": 146.82
+      },
+      {
+        "p": "um",
+        "ini": 146.82,
+        "fim": 147.06
+      },
+      {
+        "p": "relato",
+        "ini": 147.06,
+        "fim": 147.38
+      },
+      {
+        "p": "importante.",
+        "ini": 147.38,
+        "fim": 148.04
+      }
+    ]
+  },
+  {
+    "inicio": 148.3,
+    "fim": 152.4,
+    "texto": "Segundo essa versão, os três estrangeiros teriam morrido em um confronto,",
+    "words": [
+      {
+        "p": "Segundo",
+        "ini": 148.3,
+        "fim": 148.88
+      },
+      {
+        "p": "essa",
+        "ini": 148.88,
+        "fim": 149.02
+      },
+      {
+        "p": "versão,",
+        "ini": 149.02,
+        "fim": 149.38
+      },
+      {
+        "p": "os",
+        "ini": 149.66,
+        "fim": 149.76
+      },
+      {
+        "p": "três",
+        "ini": 149.76,
+        "fim": 149.96
+      },
+      {
+        "p": "estrangeiros",
+        "ini": 149.96,
+        "fim": 150.52
+      },
+      {
+        "p": "teriam",
+        "ini": 150.52,
+        "fim": 150.9
+      },
+      {
+        "p": "morrido",
+        "ini": 150.9,
+        "fim": 151.42
+      },
+      {
+        "p": "em",
+        "ini": 151.42,
+        "fim": 151.68
+      },
+      {
+        "p": "um",
+        "ini": 151.68,
+        "fim": 151.8
+      },
+      {
+        "p": "confronto,",
+        "ini": 151.8,
+        "fim": 152.4
+      }
+    ]
+  },
+  {
+    "inicio": 152.82,
+    "fim": 154.54,
+    "texto": "depois de tensões na região.",
+    "words": [
+      {
+        "p": "depois",
+        "ini": 152.82,
+        "fim": 153.44
+      },
+      {
+        "p": "de",
+        "ini": 153.44,
+        "fim": 153.6
+      },
+      {
+        "p": "tensões",
+        "ini": 153.6,
+        "fim": 154.08
+      },
+      {
+        "p": "na",
+        "ini": 154.08,
+        "fim": 154.2
+      },
+      {
+        "p": "região.",
+        "ini": 154.2,
+        "fim": 154.54
+      }
+    ]
+  },
+  {
+    "inicio": 154.98,
+    "fim": 160.02,
+    "texto": "Ossos apresentados como os de Fawcett seguiram para análise no Reino Unido.",
+    "words": [
+      {
+        "p": "Ossos",
+        "ini": 154.98,
+        "fim": 155.72
+      },
+      {
+        "p": "apresentados",
+        "ini": 155.72,
+        "fim": 156.42
+      },
+      {
+        "p": "como",
+        "ini": 156.42,
+        "fim": 156.76
+      },
+      {
+        "p": "os",
+        "ini": 156.76,
+        "fim": 156.9
+      },
+      {
+        "p": "de",
+        "ini": 156.9,
+        "fim": 157.0
+      },
+      {
+        "p": "Fawcett",
+        "ini": 157.0,
+        "fim": 157.52
+      },
+      {
+        "p": "seguiram",
+        "ini": 157.52,
+        "fim": 158.56
+      },
+      {
+        "p": "para",
+        "ini": 158.56,
+        "fim": 158.74
+      },
+      {
+        "p": "análise",
+        "ini": 158.74,
+        "fim": 159.26
+      },
+      {
+        "p": "no",
+        "ini": 159.26,
+        "fim": 159.4
+      },
+      {
+        "p": "Reino",
+        "ini": 159.4,
+        "fim": 159.64
+      },
+      {
+        "p": "Unido.",
+        "ini": 159.64,
+        "fim": 160.02
+      }
+    ]
+  },
+  {
+    "inicio": 160.02,
+    "fim": 164.54,
+    "texto": "O Instituto Real de Antropologia, porém, não confirmou que fossem dele.",
+    "words": [
+      {
+        "p": "O",
+        "ini": 160.02,
+        "fim": 160.96
+      },
+      {
+        "p": "Instituto",
+        "ini": 160.96,
+        "fim": 161.48
+      },
+      {
+        "p": "Real",
+        "ini": 161.48,
+        "fim": 161.72
+      },
+      {
+        "p": "de",
+        "ini": 161.72,
+        "fim": 161.88
+      },
+      {
+        "p": "Antropologia,",
+        "ini": 161.88,
+        "fim": 162.58
+      },
+      {
+        "p": "porém,",
+        "ini": 162.78,
+        "fim": 163.16
+      },
+      {
+        "p": "não",
+        "ini": 163.24,
+        "fim": 163.36
+      },
+      {
+        "p": "confirmou",
+        "ini": 163.36,
+        "fim": 163.8
+      },
+      {
+        "p": "que",
+        "ini": 163.8,
+        "fim": 163.94
+      },
+      {
+        "p": "fossem",
+        "ini": 163.94,
+        "fim": 164.32
+      },
+      {
+        "p": "dele.",
+        "ini": 164.32,
+        "fim": 164.54
+      }
+    ]
+  },
+  {
+    "inicio": 164.88,
+    "fim": 167.14,
+    "texto": "Esse resultado exige cuidado.",
+    "words": [
+      {
+        "p": "Esse",
+        "ini": 164.88,
+        "fim": 165.64
+      },
+      {
+        "p": "resultado",
+        "ini": 165.64,
+        "fim": 166.16
+      },
+      {
+        "p": "exige",
+        "ini": 166.16,
+        "fim": 166.64
+      },
+      {
+        "p": "cuidado.",
+        "ini": 166.64,
+        "fim": 167.14
+      }
+    ]
+  },
+  {
+    "inicio": 167.96,
+    "fim": 172.12,
+    "texto": "A falta de confirmação dos ossos não demonstra que Fawcett sobreviveu.",
+    "words": [
+      {
+        "p": "A",
+        "ini": 167.68,
+        "fim": 168.06
+      },
+      {
+        "p": "falta",
+        "ini": 168.06,
+        "fim": 168.42
+      },
+      {
+        "p": "de",
+        "ini": 168.42,
+        "fim": 168.62
+      },
+      {
+        "p": "confirmação",
+        "ini": 168.62,
+        "fim": 169.24
+      },
+      {
+        "p": "dos",
+        "ini": 169.24,
+        "fim": 169.46
+      },
+      {
+        "p": "ossos",
+        "ini": 169.46,
+        "fim": 169.92
+      },
+      {
+        "p": "não",
+        "ini": 169.92,
+        "fim": 170.16
+      },
+      {
+        "p": "demonstra",
+        "ini": 170.16,
+        "fim": 170.72
+      },
+      {
+        "p": "que",
+        "ini": 170.72,
+        "fim": 170.86
+      },
+      {
+        "p": "Fawcett",
+        "ini": 170.86,
+        "fim": 171.36
+      },
+      {
+        "p": "sobreviveu.",
+        "ini": 171.36,
+        "fim": 172.12
+      }
+    ]
+  },
+  {
+    "inicio": 172.32,
+    "fim": 176.98,
+    "texto": "Também não permite encerrar o caso nem apontar um povo indígena como culpado.",
+    "words": [
+      {
+        "p": "Também",
+        "ini": 172.32,
+        "fim": 172.86
+      },
+      {
+        "p": "não",
+        "ini": 172.86,
+        "fim": 173.0
+      },
+      {
+        "p": "permite",
+        "ini": 173.0,
+        "fim": 173.46
+      },
+      {
+        "p": "encerrar",
+        "ini": 173.46,
+        "fim": 173.92
+      },
+      {
+        "p": "o",
+        "ini": 173.92,
+        "fim": 174.06
+      },
+      {
+        "p": "caso",
+        "ini": 174.06,
+        "fim": 174.4
+      },
+      {
+        "p": "nem",
+        "ini": 174.4,
+        "fim": 174.8
+      },
+      {
+        "p": "apontar",
+        "ini": 174.8,
+        "fim": 175.26
+      },
+      {
+        "p": "um",
+        "ini": 175.26,
+        "fim": 175.38
+      },
+      {
+        "p": "povo",
+        "ini": 175.38,
+        "fim": 175.66
+      },
+      {
+        "p": "indígena",
+        "ini": 175.66,
+        "fim": 176.2
+      },
+      {
+        "p": "como",
+        "ini": 176.2,
+        "fim": 176.42
+      },
+      {
+        "p": "culpado.",
+        "ini": 176.42,
+        "fim": 176.98
+      }
+    ]
+  },
+  {
+    "inicio": 177.18,
+    "fim": 181.42,
+    "texto": "O relato registrado pelos Villas Boas é uma pista relevante,",
+    "words": [
+      {
+        "p": "O",
+        "ini": 177.18,
+        "fim": 177.48
+      },
+      {
+        "p": "relato",
+        "ini": 177.48,
+        "fim": 177.9
+      },
+      {
+        "p": "registrado",
+        "ini": 177.9,
+        "fim": 178.5
+      },
+      {
+        "p": "pelos",
+        "ini": 178.5,
+        "fim": 178.86
+      },
+      {
+        "p": "Villas",
+        "ini": 178.86,
+        "fim": 179.24
+      },
+      {
+        "p": "Boas",
+        "ini": 179.24,
+        "fim": 179.64
+      },
+      {
+        "p": "é",
+        "ini": 179.64,
+        "fim": 180.2
+      },
+      {
+        "p": "uma",
+        "ini": 180.2,
+        "fim": 180.38
+      },
+      {
+        "p": "pista",
+        "ini": 180.38,
+        "fim": 180.76
+      },
+      {
+        "p": "relevante,",
+        "ini": 180.76,
+        "fim": 181.42
+      }
+    ]
+  },
+  {
+    "inicio": 181.68,
+    "fim": 185.66,
+    "texto": "mas o destino do grupo continua sem comprovação definitiva.",
+    "words": [
+      {
+        "p": "mas",
+        "ini": 181.68,
+        "fim": 182.24
+      },
+      {
+        "p": "o",
+        "ini": 182.24,
+        "fim": 182.4
+      },
+      {
+        "p": "destino",
+        "ini": 182.4,
+        "fim": 182.9
+      },
+      {
+        "p": "do",
+        "ini": 182.9,
+        "fim": 183.04
+      },
+      {
+        "p": "grupo",
+        "ini": 183.04,
+        "fim": 183.36
+      },
+      {
+        "p": "continua",
+        "ini": 183.36,
+        "fim": 183.94
+      },
+      {
+        "p": "sem",
+        "ini": 183.94,
+        "fim": 184.28
+      },
+      {
+        "p": "comprovação",
+        "ini": 184.28,
+        "fim": 184.94
+      },
+      {
+        "p": "definitiva.",
+        "ini": 184.94,
+        "fim": 185.66
+      }
+    ]
+  },
+  {
+    "inicio": 186.34,
+    "fim": 192.7,
+    "texto": "Outra hipótese diz que Fawcett teria sido capturado e passado o resto da vida em uma aldeia.",
+    "words": [
+      {
+        "p": "Outra",
+        "ini": 186.34,
+        "fim": 186.94
+      },
+      {
+        "p": "hipótese",
+        "ini": 186.94,
+        "fim": 187.44
+      },
+      {
+        "p": "diz",
+        "ini": 187.44,
+        "fim": 187.64
+      },
+      {
+        "p": "que",
+        "ini": 187.64,
+        "fim": 187.8
+      },
+      {
+        "p": "Fawcett",
+        "ini": 187.8,
+        "fim": 188.3
+      },
+      {
+        "p": "teria",
+        "ini": 188.3,
+        "fim": 189.0
+      },
+      {
+        "p": "sido",
+        "ini": 189.0,
+        "fim": 189.34
+      },
+      {
+        "p": "capturado",
+        "ini": 189.34,
+        "fim": 189.96
+      },
+      {
+        "p": "e",
+        "ini": 189.96,
+        "fim": 190.22
+      },
+      {
+        "p": "passado",
+        "ini": 190.22,
+        "fim": 190.62
+      },
+      {
+        "p": "o",
+        "ini": 190.62,
+        "fim": 190.8
+      },
+      {
+        "p": "resto",
+        "ini": 190.8,
+        "fim": 191.14
+      },
+      {
+        "p": "da",
+        "ini": 191.14,
+        "fim": 191.3
+      },
+      {
+        "p": "vida",
+        "ini": 191.3,
+        "fim": 191.6
+      },
+      {
+        "p": "em",
+        "ini": 191.6,
+        "fim": 192.06
+      },
+      {
+        "p": "uma",
+        "ini": 192.06,
+        "fim": 192.24
+      },
+      {
+        "p": "aldeia.",
+        "ini": 192.24,
+        "fim": 192.7
+      }
+    ]
+  },
+  {
+    "inicio": 192.9,
+    "fim": 196.18,
+    "texto": "Há também quem afirme que ele fundou uma comunidade secreta.",
+    "words": [
+      {
+        "p": "Há",
+        "ini": 192.9,
+        "fim": 193.36
+      },
+      {
+        "p": "também",
+        "ini": 193.36,
+        "fim": 193.56
+      },
+      {
+        "p": "quem",
+        "ini": 193.56,
+        "fim": 193.74
+      },
+      {
+        "p": "afirme",
+        "ini": 193.74,
+        "fim": 194.2
+      },
+      {
+        "p": "que",
+        "ini": 194.2,
+        "fim": 194.4
+      },
+      {
+        "p": "ele",
+        "ini": 194.4,
+        "fim": 194.52
+      },
+      {
+        "p": "fundou",
+        "ini": 194.52,
+        "fim": 194.88
+      },
+      {
+        "p": "uma",
+        "ini": 194.88,
+        "fim": 195.06
+      },
+      {
+        "p": "comunidade",
+        "ini": 195.06,
+        "fim": 195.58
+      },
+      {
+        "p": "secreta.",
+        "ini": 195.58,
+        "fim": 196.18
+      }
+    ]
+  },
+  {
+    "inicio": 196.3,
+    "fim": 198.58,
+    "texto": "São histórias sem evidência que a sustente.",
+    "words": [
+      {
+        "p": "São",
+        "ini": 196.3,
+        "fim": 196.64
+      },
+      {
+        "p": "histórias",
+        "ini": 196.64,
+        "fim": 197.18
+      },
+      {
+        "p": "sem",
+        "ini": 197.18,
+        "fim": 197.4
+      },
+      {
+        "p": "evidência",
+        "ini": 197.4,
+        "fim": 197.88
+      },
+      {
+        "p": "que",
+        "ini": 197.88,
+        "fim": 198.02
+      },
+      {
+        "p": "a",
+        "ini": 198.02,
+        "fim": 198.14
+      },
+      {
+        "p": "sustente.",
+        "ini": 198.14,
+        "fim": 198.58
+      }
+    ]
+  },
+  {
+    "inicio": 198.82,
+    "fim": 203.68,
+    "texto": "E a cidade Zedaki, a realidade é mais interessante do que a fantasia dourada.",
+    "words": [
+      {
+        "p": "E",
+        "ini": 198.82,
+        "fim": 199.34
+      },
+      {
+        "p": "a",
+        "ini": 199.34,
+        "fim": 199.46
+      },
+      {
+        "p": "cidade",
+        "ini": 199.46,
+        "fim": 199.82
+      },
+      {

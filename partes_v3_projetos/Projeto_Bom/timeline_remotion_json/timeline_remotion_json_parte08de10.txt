@@ -1,0 +1,777 @@
+### timeline_remotion.json | PARTE 8/10 ###
+          "fim": 112.22
+        },
+        {
+          "p": "começo,",
+          "ini": 112.22,
+          "fim": 112.64
+        },
+        {
+          "p": "podia",
+          "ini": 113.06,
+          "fim": 113.54
+        },
+        {
+          "p": "ser",
+          "ini": 113.54,
+          "fim": 113.78
+        },
+        {
+          "p": "explicada",
+          "ini": 113.78,
+          "fim": 114.32
+        },
+        {
+          "p": "pela",
+          "ini": 114.32,
+          "fim": 114.54
+        },
+        {
+          "p": "própria",
+          "ini": 114.54,
+          "fim": 114.9
+        },
+        {
+          "p": "viagem.",
+          "ini": 114.9,
+          "fim": 115.36
+        }
+      ]
+    },
+    {
+      "inicio": 115.76,
+      "fim": 117.58,
+      "texto": "Só que os meses viraram anos.",
+      "words": [
+        {
+          "p": "Só",
+          "ini": 115.76,
+          "fim": 116.26
+        },
+        {
+          "p": "que",
+          "ini": 116.26,
+          "fim": 116.38
+        },
+        {
+          "p": "os",
+          "ini": 116.38,
+          "fim": 116.5
+        },
+        {
+          "p": "meses",
+          "ini": 116.5,
+          "fim": 116.8
+        },
+        {
+          "p": "viraram",
+          "ini": 116.8,
+          "fim": 117.22
+        },
+        {
+          "p": "anos.",
+          "ini": 117.22,
+          "fim": 117.58
+        }
+      ]
+    },
+    {
+      "inicio": 117.86,
+      "fim": 123.38,
+      "texto": "Nas décadas seguintes, mais de uma dezena de expedições tentaram refazer o caminho",
+      "words": [
+        {
+          "p": "Nas",
+          "ini": 117.86,
+          "fim": 118.18
+        },
+        {
+          "p": "décadas",
+          "ini": 118.18,
+          "fim": 118.62
+        },
+        {
+          "p": "seguintes,",
+          "ini": 118.62,
+          "fim": 119.12
+        },
+        {
+          "p": "mais",
+          "ini": 119.42,
+          "fim": 119.92
+        },
+        {
+          "p": "de",
+          "ini": 119.92,
+          "fim": 120.1
+        },
+        {
+          "p": "uma",
+          "ini": 120.1,
+          "fim": 120.24
+        },
+        {
+          "p": "dezena",
+          "ini": 120.24,
+          "fim": 120.68
+        },
+        {
+          "p": "de",
+          "ini": 120.68,
+          "fim": 120.78
+        },
+        {
+          "p": "expedições",
+          "ini": 120.78,
+          "fim": 121.5
+        },
+        {
+          "p": "tentaram",
+          "ini": 121.5,
+          "fim": 122.48
+        },
+        {
+          "p": "refazer",
+          "ini": 122.48,
+          "fim": 122.94
+        },
+        {
+          "p": "o",
+          "ini": 122.94,
+          "fim": 123.02
+        },
+        {
+          "p": "caminho",
+          "ini": 123.02,
+          "fim": 123.38
+        }
+      ]
+    },
+    {
+      "inicio": 123.38,
+      "fim": 126.2,
+      "texto": "e encontrar respostas na região do Alto Xingu.",
+      "words": [
+        {
+          "p": "e",
+          "ini": 123.38,
+          "fim": 123.8
+        },
+        {
+          "p": "encontrar",
+          "ini": 123.8,
+          "fim": 124.3
+        },
+        {
+          "p": "respostas",
+          "ini": 124.3,
+          "fim": 124.96
+        },
+        {
+          "p": "na",
+          "ini": 124.96,
+          "fim": 125.08
+        },
+        {
+          "p": "região",
+          "ini": 125.08,
+          "fim": 125.46
+        },
+        {
+          "p": "do",
+          "ini": 125.46,
+          "fim": 125.66
+        },
+        {
+          "p": "Alto",
+          "ini": 125.66,
+          "fim": 125.88
+        },
+        {
+          "p": "Xingu.",
+          "ini": 125.88,
+          "fim": 126.2
+        }
+      ]
+    },
+    {
+      "inicio": 126.6,
+      "fim": 130.76,
+      "texto": "Surgiram objetos, depoimentos e supostas aparições.",
+      "words": [
+        {
+          "p": "Surgiram",
+          "ini": 126.6,
+          "fim": 127.44
+        },
+        {
+          "p": "objetos,",
+          "ini": 127.44,
+          "fim": 128.0
+        },
+        {
+          "p": "depoimentos",
+          "ini": 128.5,
+          "fim": 129.06
+        },
+        {
+          "p": "e",
+          "ini": 129.06,
+          "fim": 129.54
+        },
+        {
+          "p": "supostas",
+          "ini": 129.54,
+          "fim": 130.14
+        },
+        {
+          "p": "aparições.",
+          "ini": 130.14,
+          "fim": 130.76
+        }
+      ]
+    },
+    {
+      "inicio": 130.76,
+      "fim": 137.94,
+      "texto": "Juntar essas peças era difícil, porque um relato repetido muitas vezes pode ganhar aparência de certeza,",
+      "words": [
+        {
+          "p": "Juntar",
+          "ini": 130.76,
+          "fim": 131.98
+        },
+        {
+          "p": "essas",
+          "ini": 131.98,
+          "fim": 132.16
+        },
+        {
+          "p": "peças",
+          "ini": 132.16,
+          "fim": 132.6
+        },
+        {
+          "p": "era",
+          "ini": 132.6,
+          "fim": 132.82
+        },
+        {
+          "p": "difícil,",
+          "ini": 132.82,
+          "fim": 133.3
+        },
+        {
+          "p": "porque",
+          "ini": 133.6,
+          "fim": 134.18
+        },
+        {
+          "p": "um",
+          "ini": 134.18,
+          "fim": 134.38
+        },
+        {
+          "p": "relato",
+          "ini": 134.38,
+          "fim": 134.78
+        },
+        {
+          "p": "repetido",
+          "ini": 134.78,
+          "fim": 135.38
+        },
+        {
+          "p": "muitas",
+          "ini": 135.38,
+          "fim": 135.78
+        },
+        {
+          "p": "vezes",
+          "ini": 135.78,
+          "fim": 136.2
+        },
+        {
+          "p": "pode",
+          "ini": 136.2,
+          "fim": 136.52
+        },
+        {
+          "p": "ganhar",
+          "ini": 136.52,
+          "fim": 136.8
+        },
+        {
+          "p": "aparência",
+          "ini": 136.8,
+          "fim": 137.28
+        },
+        {
+          "p": "de",
+          "ini": 137.28,
+          "fim": 137.44
+        },
+        {
+          "p": "certeza,",
+          "ini": 137.44,
+          "fim": 137.94
+        }
+      ]
+    },
+    {
+      "inicio": 138.22,
+      "fim": 140.1,
+      "texto": "sem ter se tornado prova.",
+      "words": [
+        {
+          "p": "sem",
+          "ini": 138.22,
+          "fim": 138.84
+        },
+        {
+          "p": "ter",
+          "ini": 138.84,
+          "fim": 139.08
+        },
+        {
+          "p": "se",
+          "ini": 139.08,
+          "fim": 139.2
+        },
+        {
+          "p": "tornado",
+          "ini": 139.2,
+          "fim": 139.56
+        },
+        {
+          "p": "prova.",
+          "ini": 139.56,
+          "fim": 140.1
+        }
+      ]
+    },
+    {
+      "inicio": 140.5,
+      "fim": 148.04,
+      "texto": "Em 1951, o sertanista Orlando Villas Boas obteve entre os Calapalo um relato importante.",
+      "words": [
+        {
+          "p": "Em",
+          "ini": 140.5,
+          "fim": 140.96
+        },
+        {
+          "p": "1951,",
+          "ini": 140.96,
+          "fim": 142.34
+        },
+        {
+          "p": "o",
+          "ini": 142.54,
+          "fim": 142.62
+        },
+        {
+          "p": "sertanista",
+          "ini": 142.62,
+          "fim": 143.24
+        },
+        {
+          "p": "Orlando",
+          "ini": 143.24,
+          "fim": 143.78
+        },
+        {
+          "p": "Villas",
+          "ini": 143.78,
+          "fim": 144.3
+        },
+        {
+          "p": "Boas",
+          "ini": 144.3,
+          "fim": 144.74
+        },
+        {
+          "p": "obteve",
+          "ini": 144.74,
+          "fim": 145.82
+        },
+        {
+          "p": "entre",
+          "ini": 145.82,
+          "fim": 146.0
+        },
+        {
+          "p": "os",
+          "ini": 146.0,
+          "fim": 146.24
+        },
+        {
+          "p": "Calapalo",
+          "ini": 146.24,
+          "fim": 146.82
+        },
+        {
+          "p": "um",
+          "ini": 146.82,
+          "fim": 147.06
+        },
+        {
+          "p": "relato",
+          "ini": 147.06,
+          "fim": 147.38
+        },
+        {
+          "p": "importante.",
+          "ini": 147.38,
+          "fim": 148.04
+        }
+      ]
+    },
+    {
+      "inicio": 148.3,
+      "fim": 152.4,
+      "texto": "Segundo essa versão, os três estrangeiros teriam morrido em um confronto,",
+      "words": [
+        {
+          "p": "Segundo",
+          "ini": 148.3,
+          "fim": 148.88
+        },
+        {
+          "p": "essa",
+          "ini": 148.88,
+          "fim": 149.02
+        },
+        {
+          "p": "versão,",
+          "ini": 149.02,
+          "fim": 149.38
+        },
+        {
+          "p": "os",
+          "ini": 149.66,
+          "fim": 149.76
+        },
+        {
+          "p": "três",
+          "ini": 149.76,
+          "fim": 149.96
+        },
+        {
+          "p": "estrangeiros",
+          "ini": 149.96,
+          "fim": 150.52
+        },
+        {
+          "p": "teriam",
+          "ini": 150.52,
+          "fim": 150.9
+        },
+        {
+          "p": "morrido",
+          "ini": 150.9,
+          "fim": 151.42
+        },
+        {
+          "p": "em",
+          "ini": 151.42,
+          "fim": 151.68
+        },
+        {
+          "p": "um",
+          "ini": 151.68,
+          "fim": 151.8
+        },
+        {
+          "p": "confronto,",
+          "ini": 151.8,
+          "fim": 152.4
+        }
+      ]
+    },
+    {
+      "inicio": 152.82,
+      "fim": 154.54,
+      "texto": "depois de tensões na região.",
+      "words": [
+        {
+          "p": "depois",
+          "ini": 152.82,
+          "fim": 153.44
+        },
+        {
+          "p": "de",
+          "ini": 153.44,
+          "fim": 153.6
+        },
+        {
+          "p": "tensões",
+          "ini": 153.6,
+          "fim": 154.08
+        },
+        {
+          "p": "na",
+          "ini": 154.08,
+          "fim": 154.2
+        },
+        {
+          "p": "região.",
+          "ini": 154.2,
+          "fim": 154.54
+        }
+      ]
+    },
+    {
+      "inicio": 154.98,
+      "fim": 160.02,
+      "texto": "Ossos apresentados como os de Fawcett seguiram para análise no Reino Unido.",
+      "words": [
+        {
+          "p": "Ossos",
+          "ini": 154.98,
+          "fim": 155.72
+        },
+        {
+          "p": "apresentados",
+          "ini": 155.72,
+          "fim": 156.42
+        },
+        {
+          "p": "como",
+          "ini": 156.42,
+          "fim": 156.76
+        },
+        {
+          "p": "os",
+          "ini": 156.76,
+          "fim": 156.9
+        },
+        {
+          "p": "de",
+          "ini": 156.9,
+          "fim": 157.0
+        },
+        {
+          "p": "Fawcett",
+          "ini": 157.0,
+          "fim": 157.52
+        },
+        {
+          "p": "seguiram",
+          "ini": 157.52,
+          "fim": 158.56
+        },
+        {
+          "p": "para",
+          "ini": 158.56,
+          "fim": 158.74
+        },
+        {
+          "p": "análise",
+          "ini": 158.74,
+          "fim": 159.26
+        },
+        {
+          "p": "no",
+          "ini": 159.26,
+          "fim": 159.4
+        },
+        {
+          "p": "Reino",
+          "ini": 159.4,
+          "fim": 159.64
+        },
+        {
+          "p": "Unido.",
+          "ini": 159.64,
+          "fim": 160.02
+        }
+      ]
+    },
+    {
+      "inicio": 160.02,
+      "fim": 164.54,
+      "texto": "O Instituto Real de Antropologia, porém, não confirmou que fossem dele.",
+      "words": [
+        {
+          "p": "O",
+          "ini": 160.02,
+          "fim": 160.96
+        },
+        {
+          "p": "Instituto",
+          "ini": 160.96,
+          "fim": 161.48
+        },
+        {
+          "p": "Real",
+          "ini": 161.48,
+          "fim": 161.72
+        },
+        {
+          "p": "de",
+          "ini": 161.72,
+          "fim": 161.88
+        },
+        {
+          "p": "Antropologia,",
+          "ini": 161.88,
+          "fim": 162.58
+        },
+        {
+          "p": "porém,",
+          "ini": 162.78,
+          "fim": 163.16
+        },
+        {
+          "p": "não",
+          "ini": 163.24,
+          "fim": 163.36
+        },
+        {
+          "p": "confirmou",
+          "ini": 163.36,
+          "fim": 163.8
+        },
+        {
+          "p": "que",
+          "ini": 163.8,
+          "fim": 163.94
+        },
+        {
+          "p": "fossem",
+          "ini": 163.94,
+          "fim": 164.32
+        },
+        {
+          "p": "dele.",
+          "ini": 164.32,
+          "fim": 164.54
+        }
+      ]
+    },
+    {
+      "inicio": 164.88,
+      "fim": 167.14,
+      "texto": "Esse resultado exige cuidado.",
+      "words": [
+        {
+          "p": "Esse",
+          "ini": 164.88,
+          "fim": 165.64
+        },
+        {
+          "p": "resultado",
+          "ini": 165.64,
+          "fim": 166.16
+        },
+        {
+          "p": "exige",
+          "ini": 166.16,
+          "fim": 166.64
+        },
+        {
+          "p": "cuidado.",
+          "ini": 166.64,
+          "fim": 167.14
+        }
+      ]
+    },
+    {
+      "inicio": 167.96,
+      "fim": 172.12,
+      "texto": "A falta de confirmação dos ossos não demonstra que Fawcett sobreviveu.",
+      "words": [
+        {
+          "p": "A",
+          "ini": 167.68,
+          "fim": 168.06
+        },
+        {
+          "p": "falta",
+          "ini": 168.06,
+          "fim": 168.42
+        },
+        {
+          "p": "de",
+          "ini": 168.42,
+          "fim": 168.62
+        },
+        {
+          "p": "confirmação",
+          "ini": 168.62,
+          "fim": 169.24
+        },
+        {
+          "p": "dos",
+          "ini": 169.24,
+          "fim": 169.46
+        },
+        {
+          "p": "ossos",
+          "ini": 169.46,
+          "fim": 169.92
+        },
+        {
+          "p": "não",
+          "ini": 169.92,
+          "fim": 170.16
+        },
+        {
+          "p": "demonstra",
+          "ini": 170.16,
+          "fim": 170.72
+        },
+        {
+          "p": "que",
+          "ini": 170.72,
+          "fim": 170.86
+        },
+        {
+          "p": "Fawcett",
+          "ini": 170.86,
+          "fim": 171.36
+        },
+        {
+          "p": "sobreviveu.",
+          "ini": 171.36,
+          "fim": 172.12
+        }
+      ]
+    },
+    {
+      "inicio": 172.32,
+      "fim": 176.98,
+      "texto": "Também não permite encerrar o caso nem apontar um povo indígena como culpado.",
+      "words": [
+        {
+          "p": "Também",
+          "ini": 172.32,
+          "fim": 172.86
+        },
+        {
+          "p": "não",
+          "ini": 172.86,
+          "fim": 173.0
+        },
+        {
+          "p": "permite",
+          "ini": 173.0,
+          "fim": 173.46
+        },
+        {
+          "p": "encerrar",
+          "ini": 173.46,
+          "fim": 173.92
+        },
+        {
+          "p": "o",
+          "ini": 173.92,
+          "fim": 174.06
+        },
+        {
+          "p": "caso",
+          "ini": 174.06,
+          "fim": 174.4
+        },
+        {

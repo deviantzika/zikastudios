@@ -1,0 +1,77 @@
+### ficha.json | PARTE 1/1 ###
+{
+  "assunto": "Incêndio e reconstrução da Catedral de Notre-Dame",
+  "objeto_principal": "Catedral de Notre-Dame",
+  "local": "Île de la Cité, Paris, França",
+  "epoca_ou_data": "15 de abril de 2019 a 7 de dezembro de 2024",
+  "orgao_ou_fonte": "Arquidiocese de Paris",
+  "idioma_nativo": "Português-BR",
+  "pais_contexto": "França",
+  "nicho": "Documentário / Notícias Arqueológicas",
+  "estilo_visual": "Cinematográfico, sério e factual",
+  "instrucoes_editoriais": "Utilizar imagens reais do incêndio contrastando com a restauração final. Manter um tom respeitoso e focado na resiliência arquitetônica.",
+  "evitar_imagens": "Marcas d'água de emissoras, textos sobrepostos, montagens digitais, modelos 3D genéricos, fotos de outras catedrais.",
+  "mapa_entidades": [
+    {
+      "nome": "Catedral de Notre-Dame",
+      "tipo": "local",
+      "termos_referencia": [
+        "Catedral",
+        "símbolo"
+      ],
+      "ancora": "Paris",
+      "query_padrao": "Catedral de Notre-Dame Paris incêndio",
+      "query_fallback": "Notre-Dame Paris"
+    },
+    {
+      "nome": "Emmanuel Macron",
+      "tipo": "pessoa",
+      "termos_referencia": [
+        "presidente"
+      ],
+      "ancora": "França",
+      "query_padrao": "Emmanuel Macron Notre-Dame reconstrução",
+      "query_fallback": "Emmanuel Macron"
+    },
+    {
+      "nome": "Laurent Ulrich",
+      "tipo": "pessoa",
+      "termos_referencia": [
+        "arcebispo de Paris"
+      ],
+      "ancora": "Arcebispo",
+      "query_padrao": "Arcebispo Laurent Ulrich Notre-Dame",
+      "query_fallback": "Laurent Ulrich"
+    },
+    {
+      "nome": "Donald Trump",
+      "tipo": "pessoa",
+      "termos_referencia": [
+        "líder mundial"
+      ],
+      "ancora": "Político",
+      "query_padrao": "Donald Trump Notre-Dame reabertura",
+      "query_fallback": "Donald Trump"
+    },
+    {
+      "nome": "Volodymyr Zelensky",
+      "tipo": "pessoa",
+      "termos_referencia": [
+        "líder mundial"
+      ],
+      "ancora": "Político",
+      "query_padrao": "Volodymyr Zelensky Notre-Dame reabertura",
+      "query_fallback": "Volodymyr Zelensky"
+    },
+    {
+      "nome": "Île de la Cité",
+      "tipo": "local",
+      "termos_referencia": [
+        "ilha"
+      ],
+      "ancora": "Paris",
+      "query_padrao": "Île de la Cité Paris",
+      "query_fallback": "Île de la Cité"
+    }
+  ]
+}

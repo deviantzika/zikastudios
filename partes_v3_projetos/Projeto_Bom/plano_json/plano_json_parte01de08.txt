@@ -1,0 +1,426 @@
+### plano.json | PARTE 1/8 ###
+[
+  {
+    "inicio": 3.0,
+    "fim": 8.8,
+    "nivel": "EXATO",
+    "entidade_alvo": "Percy Harrison Fawcett",
+    "arquivo": null,
+    "busca_exata": "Percy Harrison Fawcett coronel",
+    "busca_atmosfera": "selva fechada, luz difusa, clima investigativo",
+    "pexels_query": "jungle river boat",
+    "trecho_fala": "O coronel que entrou na selva do Brasil em 1925 e nunca mais voltou.",
+    "texto_tela": "Brasil · 1925",
+    "tipo_texto": "data",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 4.43,
+    "txt_fim": 8.3,
+    "txt_alvo_fala": 4.58,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c000_t0_2.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "slideleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "query_usada": "Percy Harrison Fawcett coronel",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c000_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Coronel Percy Harrison Fawcett - Serra do Roncador",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c000_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "O enigma de Percy Fawcett: cidade perdida, mapas secretos e ",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c000_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Fawcett, quem foi? História sobre a Cidade Perdida Z",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4",
+    "sfx_eventos": []
+  },
+  {
+    "inicio": 8.8,
+    "fim": 14.0,
+    "nivel": "EXATO",
+    "entidade_alvo": "Cuiabá",
+    "arquivo": null,
+    "busca_exata": "Percy Harrison Fawcett Cuiabá 1925",
+    "busca_atmosfera": "mapa antigo sobre mesa, expedição em preparação",
+    "pexels_query": "old map table",
+    "trecho_fala": "Em 1925, o coronel britânico Percy Harrison Fawcett partiu de Cuiabá",
+    "texto_tela": null,
+    "tipo_texto": "local",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 14.53,
+    "txt_fim": 14.0,
+    "txt_alvo_fala": 14.68,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c001_t0_3.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "Percy Harrison Fawcett Cuiabá 1925",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c001_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Harrison Fawcett N(1867-1925) British Archaeologist An",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c001_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "O Enigmático Coronel Percy Fawcett - Serra do Roncador",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c001_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Fawcett and the Famed Lost City of Z",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c001_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Fawcett Cité Z | Percy Fawcett Cité Ancienne – YJFFCU",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 14.0,
+    "fim": 18.04,
+    "nivel": "EXATO",
+    "entidade_alvo": "Mato Grosso",
+    "arquivo": null,
+    "busca_exata": "Mato Grosso interior expedição 1925",
+    "busca_atmosfera": "trilha de terra vermelha entrando na mata",
+    "pexels_query": "forest trail mud",
+    "trecho_fala": "rumo ao interior do Mato Grosso e desapareceu.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 16.03,
+    "txt_fim": 18.04,
+    "txt_alvo_fala": 16.18,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_002.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipeup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "forest trail mud",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_002.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "forest trail mud",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 18.04,
+    "fim": 23.16,
+    "nivel": "EXATO",
+    "entidade_alvo": "Dead Horse Camp",
+    "arquivo": null,
+    "busca_exata": "Dead Horse Camp Fawcett",
+    "busca_atmosfera": "acampamento improvisado na floresta, clima sóbrio",
+    "pexels_query": "wooden camp tent",
+    "trecho_fala": "Seu último paradeiro confirmado é um acampamento chamado Dead Horse Camp,",
+    "texto_tela": null,
+    "tipo_texto": "local",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 21.97,
+    "txt_fim": 23.16,
+    "txt_alvo_fala": 22.12,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c003_t0_2.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "query_usada": "Dead Horse Camp Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c003_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Meet Colonel Percy Fawcett, the British explorer who disappe",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c003_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "8 Things You Need to Know About the Famous Traveler Percy Fa",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c003_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "8 Things You Need to Know About the Famous Traveler Percy Fa",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 23.16,
+    "fim": 28.12,
+    "nivel": "EXATO",
+    "entidade_alvo": "29 de maio de 1925",
+    "arquivo": null,
+    "busca_exata": "carta Fawcett 29 de maio 1925",
+    "busca_atmosfera": "carta manuscrita antiga sobre mesa de madeira",
+    "pexels_query": "old letter paper",
+    "trecho_fala": "o acampamento do cavalo morto de onde escreveu a esposa em 29 de maio.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 26.97,
+    "txt_fim": 28.12,
+    "txt_alvo_fala": 27.12,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_004.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "smoothleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "old letter paper",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_004.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "old letter paper",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 28.12,
+    "fim": 31.64,
+    "nivel": "EXATO",
+    "entidade_alvo": "Cidade Z",
+    "arquivo": null,
+    "busca_exata": "cidade Z Fawcett",
+    "busca_atmosfera": "ruínas antigas tomadas pela vegetação",
+    "pexels_query": "ancient stone ruins",
+    "trecho_fala": "Fawcett procurava uma cidade antiga que chamava de Z.",
+    "texto_tela": "Cidade Z",
+    "tipo_texto": "local",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 29.77,
+    "txt_fim": 31.14,
+    "txt_alvo_fala": 29.92,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c005_t0_2.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "cidade Z Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c005_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "O que aconteceu com Percy Fawcett? O explorador que foi em b",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c005_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Fawcett Histoire Vraie _ La Cité perdue de Z : Une exp",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c005_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "La ciudad perdida de Z y la misteriosa desaparición de Percy",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c005_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "La storia di Percy Fawcett e della città perduta di Z - Isad",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 31.64,
+    "fim": 36.0,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "imaginação popular",
+    "arquivo": null,
+    "busca_exata": "imaginação popular cidade Z ouro",
+    "busca_atmosfera": "arquivo de jornais antigos, fantasia dourada evitada",
+    "pexels_query": "old newspaper archive",
+    "trecho_fala": "A imaginação popular encheu essa cidade de ouro e até hoje muita gente confunde o sumiço do homem",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_006.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "query_usada": "old newspaper archive",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_006.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "old newspaper archive",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 36.0,
+    "fim": 41.08,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "tesouro não comprovado",
+    "arquivo": null,
+    "busca_exata": "tesouro Fawcett nunca comprovado",
+    "busca_atmosfera": "documentos e recortes sem prova conclusiva",
+    "pexels_query": "archive paper stack",
+    "trecho_fala": "com a prova de um tesouro, que ninguém jamais comprovou.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 39.69,
+    "txt_fim": 40.93,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c007_t0_3.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_out",
+    "query_usada": "tesouro Fawcett nunca comprovado",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c007_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "O Desaparecimento Nunca Resolvido de Percy Fawcett na Amazôn",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c007_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Nunca mais jogue isto: garrafas usadas viram um tesouro para",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c007_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Quem a procura, nunca mais volta: conheça a história da mist",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c007_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "5 Maiores Tesouros Encontrados que chocaram o Mundo 🌍 ️ - Yo",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 41.08,
+    "fim": 44.48,
+    "nivel": "EXATO",
+    "entidade_alvo": "Percy Harrison Fawcett",
+    "arquivo": null,
+    "busca_exata": "Percy Harrison Fawcett explorador",
+    "busca_atmosfera": "retrato antigo de explorador, sobriedade documental",
+    "pexels_query": "old portrait photograph",
+    "trecho_fala": "Fawcett não era um aventureiro de primeira viagem.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 41.08,
+    "txt_fim": 44.48,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_008.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "old portrait photograph",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_008.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "old portrait photograph",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 44.48,
+    "fim": 48.8,
+    "nivel": "EXATO",
+    "entidade_alvo": "América do Sul",
+    "arquivo": null,
+    "busca_exata": "mapeamento América do Sul Fawcett",
+    "busca_atmosfera": "bússola e mapa histórico sobre mesa",
+    "pexels_query": "vintage compass map",
+    "trecho_fala": "Militar e explorador, havia feito trabalhos de mapeamento na América do Sul",
+    "texto_tela": null,
+    "tipo_texto": "local",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 47.87,
+    "txt_fim": 48.8,
+    "txt_alvo_fala": 48.02,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c009_t0_2.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "query_usada": "mapeamento América do Sul Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c009_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Mapeamento expõe as estruturas mais antigas da América do Su",
+        "tipo": "imagem"
+      },
+      {

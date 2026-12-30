@@ -1,0 +1,45 @@
+========================================================================
+PROJETO: Projeto Ruim
+========================================================================
+Modelo de roteiro : google/gemini-3.1-flash-lite
+Modelo do fiscal  : openai/gpt-6-luna   (fiscal ligado: True)
+Modo noticia: False | DuckDuckGo: True | Wikimedia: False | min largura: 750
+Cena min/max: 3 / 5 | transicao: 0.45s
+
+--- 1) Atraso da voz e inicio da primeira cena ---
+Aviso inicial ativo: True | titulo vazio: False | texto vazio: False
+atraso_voz esperado: 3.0s | atraso gravado no timeline_remotion.json: 3.0
+inicio da cena 1: 3s
+
+--- 2) Duracao e encadeamento das cenas ---
+Cenas: 24 | duracao media 5.46s | mediana 5.00s | min 2.81s | max 15.96s
+Cenas fora de 3-5s (com tolerancia): 3 [9, 11, 24]
+Buracos/sobreposicoes entre cenas: 0 []
+
+Palavras com tempo na transcricao: 320
+
+--- 3) Cortes de cena caem no meio de uma palavra? ---
+Cortes no meio de palavra: 17 de 23 (74%) | distancia mediana ao limite de palavra: 0.10s
+
+--- 4) Cards e textos de impacto: hora em que aparecem x hora em que a palavra e dita ---
+cena tipo     txt_inicio palavra dita  erro(s)  texto
+   1 CARD           3.03         3.18    -0.00  15 de abril de 2019
+   2 CARD          10.45        10.60    +0.00  Catedral de Notre-Dame
+   3 CARD             13           --       --  Île de la Cité  [sem ancora]
+   6 IMPACTO       28.15        34.52    -6.22  fumaça branca virou preta  [sem ancora]
+   9 IMPACTO       41.34        41.44    +0.05  400 bombeiros entraram em ação
+  11 IMPACTO       50.96        51.06    +0.05  cena mais dramática
+  13 CARD             63        70.50    -7.35  Emmanuel Macron  [sem ancora]
+  19 CARD             93       108.58   -15.43  Líderes Mundiais  [sem ancora]
+
+Total: 8 | sem ancora na fala (txt_alvo_fala vazio): 4 | palavra repetida (varias ocorrencias): 2
+Erro absoluto medio: 4.16s | mediana: 0.05s | maior: 15.43s
+Dentro de 0,30s: 57% | acima de 1,0s: 3
+  1o terco (inicio): erro medio 1.57s (4 textos)
+  2o terco (meio): erro medio 3.70s (2 textos)
+  3o terco (fim): erro medio 15.43s (1 textos)
+Textos que comecam FORA da propria cena: 0 []
+
+--- 5) Origem das midias ---
+Pixabay: 11, DuckDuckGo: 7, Reuso: 6
+Escolhidas pelo fiscal visual: 7 | reuso/sem midia propria: 6

@@ -1,0 +1,870 @@
+### transcricao.json | PARTE 2/2 ###
+    "inicio": 65.82,
+    "fim": 70.6,
+    "texto": "Naquela mesma noite, o presidente Emmanuel Macron prometeu reconstruir Notre-Dame.",
+    "words": [
+      {
+        "p": "Naquela",
+        "ini": 65.82,
+        "fim": 66.12
+      },
+      {
+        "p": "mesma",
+        "ini": 66.12,
+        "fim": 66.52
+      },
+      {
+        "p": "noite,",
+        "ini": 66.52,
+        "fim": 66.88
+      },
+      {
+        "p": "o",
+        "ini": 67.0,
+        "fim": 67.1
+      },
+      {
+        "p": "presidente",
+        "ini": 67.1,
+        "fim": 67.5
+      },
+      {
+        "p": "Emmanuel",
+        "ini": 67.5,
+        "fim": 68.04
+      },
+      {
+        "p": "Macron",
+        "ini": 68.04,
+        "fim": 68.6
+      },
+      {
+        "p": "prometeu",
+        "ini": 68.6,
+        "fim": 69.14
+      },
+      {
+        "p": "reconstruir",
+        "ini": 69.14,
+        "fim": 69.84
+      },
+      {
+        "p": "Notre",
+        "ini": 69.84,
+        "fim": 70.22
+      },
+      {
+        "p": "-Dame.",
+        "ini": 70.22,
+        "fim": 70.6
+      }
+    ]
+  },
+  {
+    "inicio": 70.94,
+    "fim": 78.48,
+    "texto": "Os bombeiros salvaram a estrutura principal e as equipes tentaram proteger obras de arte e objetos religiosos.",
+    "words": [
+      {
+        "p": "Os",
+        "ini": 70.94,
+        "fim": 71.26
+      },
+      {
+        "p": "bombeiros",
+        "ini": 71.26,
+        "fim": 71.7
+      },
+      {
+        "p": "salvaram",
+        "ini": 71.7,
+        "fim": 72.38
+      },
+      {
+        "p": "a",
+        "ini": 72.38,
+        "fim": 72.58
+      },
+      {
+        "p": "estrutura",
+        "ini": 72.58,
+        "fim": 73.12
+      },
+      {
+        "p": "principal",
+        "ini": 73.12,
+        "fim": 73.68
+      },
+      {
+        "p": "e",
+        "ini": 73.68,
+        "fim": 74.14
+      },
+      {
+        "p": "as",
+        "ini": 74.14,
+        "fim": 74.28
+      },
+      {
+        "p": "equipes",
+        "ini": 74.28,
+        "fim": 74.74
+      },
+      {
+        "p": "tentaram",
+        "ini": 74.74,
+        "fim": 75.28
+      },
+      {
+        "p": "proteger",
+        "ini": 75.28,
+        "fim": 75.86
+      },
+      {
+        "p": "obras",
+        "ini": 75.86,
+        "fim": 76.24
+      },
+      {
+        "p": "de",
+        "ini": 76.24,
+        "fim": 76.46
+      },
+      {
+        "p": "arte",
+        "ini": 76.46,
+        "fim": 76.88
+      },
+      {
+        "p": "e",
+        "ini": 76.88,
+        "fim": 77.08
+      },
+      {
+        "p": "objetos",
+        "ini": 77.08,
+        "fim": 77.62
+      },
+      {
+        "p": "religiosos.",
+        "ini": 77.62,
+        "fim": 78.48
+      }
+    ]
+  },
+  {
+    "inicio": 78.64,
+    "fim": 83.5,
+    "texto": "O fogo só foi controlado de madrugada e o trabalho durou cerca de 15 horas.",
+    "words": [
+      {
+        "p": "O",
+        "ini": 78.64,
+        "fim": 79.04
+      },
+      {
+        "p": "fogo",
+        "ini": 79.04,
+        "fim": 79.4
+      },
+      {
+        "p": "só",
+        "ini": 79.4,
+        "fim": 79.58
+      },
+      {
+        "p": "foi",
+        "ini": 79.58,
+        "fim": 79.8
+      },
+      {
+        "p": "controlado",
+        "ini": 79.8,
+        "fim": 80.42
+      },
+      {
+        "p": "de",
+        "ini": 80.42,
+        "fim": 80.58
+      },
+      {
+        "p": "madrugada",
+        "ini": 80.58,
+        "fim": 81.22
+      },
+      {
+        "p": "e",
+        "ini": 81.22,
+        "fim": 81.38
+      },
+      {
+        "p": "o",
+        "ini": 81.38,
+        "fim": 81.48
+      },
+      {
+        "p": "trabalho",
+        "ini": 81.48,
+        "fim": 81.86
+      },
+      {
+        "p": "durou",
+        "ini": 81.86,
+        "fim": 82.22
+      },
+      {
+        "p": "cerca",
+        "ini": 82.22,
+        "fim": 82.56
+      },
+      {
+        "p": "de",
+        "ini": 82.56,
+        "fim": 82.74
+      },
+      {
+        "p": "15",
+        "ini": 82.74,
+        "fim": 83.06
+      },
+      {
+        "p": "horas.",
+        "ini": 83.06,
+        "fim": 83.5
+      }
+    ]
+  },
+  {
+    "inicio": 83.5,
+    "fim": 89.04,
+    "texto": "As primeiras investigações apontaram para um acidente durante as obras de renovação.",
+    "words": [
+      {
+        "p": "As",
+        "ini": 83.5,
+        "fim": 84.24
+      },
+      {
+        "p": "primeiras",
+        "ini": 84.24,
+        "fim": 84.78
+      },
+      {
+        "p": "investigações",
+        "ini": 84.78,
+        "fim": 85.58
+      },
+      {
+        "p": "apontaram",
+        "ini": 85.58,
+        "fim": 86.22
+      },
+      {
+        "p": "para",
+        "ini": 86.22,
+        "fim": 86.46
+      },
+      {
+        "p": "um",
+        "ini": 86.46,
+        "fim": 86.6
+      },
+      {
+        "p": "acidente",
+        "ini": 86.6,
+        "fim": 87.16
+      },
+      {
+        "p": "durante",
+        "ini": 87.16,
+        "fim": 87.48
+      },
+      {
+        "p": "as",
+        "ini": 87.48,
+        "fim": 87.86
+      },
+      {
+        "p": "obras",
+        "ini": 87.86,
+        "fim": 88.18
+      },
+      {
+        "p": "de",
+        "ini": 88.18,
+        "fim": 88.36
+      },
+      {
+        "p": "renovação.",
+        "ini": 88.36,
+        "fim": 89.04
+      }
+    ]
+  },
+  {
+    "inicio": 89.28,
+    "fim": 97.44,
+    "texto": "Depois vieram as doações de pessoas e empresas, que financiaram uma reconstrução de cerca de 700 milhões de euros.",
+    "words": [
+      {
+        "p": "Depois",
+        "ini": 89.28,
+        "fim": 90.0
+      },
+      {
+        "p": "vieram",
+        "ini": 90.0,
+        "fim": 90.56
+      },
+      {
+        "p": "as",
+        "ini": 90.56,
+        "fim": 90.74
+      },
+      {
+        "p": "doações",
+        "ini": 90.74,
+        "fim": 91.24
+      },
+      {
+        "p": "de",
+        "ini": 91.24,
+        "fim": 91.42
+      },
+      {
+        "p": "pessoas",
+        "ini": 91.42,
+        "fim": 91.84
+      },
+      {
+        "p": "e",
+        "ini": 91.84,
+        "fim": 92.04
+      },
+      {
+        "p": "empresas,",
+        "ini": 92.04,
+        "fim": 92.58
+      },
+      {
+        "p": "que",
+        "ini": 92.78,
+        "fim": 93.08
+      },
+      {
+        "p": "financiaram",
+        "ini": 93.08,
+        "fim": 93.86
+      },
+      {
+        "p": "uma",
+        "ini": 93.86,
+        "fim": 94.12
+      },
+      {
+        "p": "reconstrução",
+        "ini": 94.12,
+        "fim": 94.94
+      },
+      {
+        "p": "de",
+        "ini": 94.94,
+        "fim": 95.14
+      },
+      {
+        "p": "cerca",
+        "ini": 95.14,
+        "fim": 95.54
+      },
+      {
+        "p": "de",
+        "ini": 95.54,
+        "fim": 95.76
+      },
+      {
+        "p": "700",
+        "ini": 95.76,
+        "fim": 96.24
+      },
+      {
+        "p": "milhões",
+        "ini": 96.24,
+        "fim": 96.82
+      },
+      {
+        "p": "de",
+        "ini": 96.82,
+        "fim": 97.12
+      },
+      {
+        "p": "euros.",
+        "ini": 97.12,
+        "fim": 97.44
+      }
+    ]
+  },
+  {
+    "inicio": 98.06,
+    "fim": 103.2,
+    "texto": "Cinco anos depois, em 7 de dezembro de 2024, Notre-Dame reabriu.",
+    "words": [
+      {
+        "p": "Cinco",
+        "ini": 98.06,
+        "fim": 98.4
+      },
+      {
+        "p": "anos",
+        "ini": 98.4,
+        "fim": 98.6
+      },
+      {
+        "p": "depois,",
+        "ini": 98.6,
+        "fim": 98.96
+      },
+      {
+        "p": "em",
+        "ini": 99.2,
+        "fim": 99.32
+      },
+      {
+        "p": "7",
+        "ini": 99.32,
+        "fim": 99.68
+      },
+      {
+        "p": "de",
+        "ini": 99.68,
+        "fim": 99.88
+      },
+      {
+        "p": "dezembro",
+        "ini": 99.88,
+        "fim": 100.42
+      },
+      {
+        "p": "de",
+        "ini": 100.42,
+        "fim": 100.58
+      },
+      {
+        "p": "2024,",
+        "ini": 100.58,
+        "fim": 101.46
+      },
+      {
+        "p": "Notre",
+        "ini": 102.04,
+        "fim": 102.28
+      },
+      {
+        "p": "-Dame",
+        "ini": 102.28,
+        "fim": 102.62
+      },
+      {
+        "p": "reabriu.",
+        "ini": 102.62,
+        "fim": 103.2
+      }
+    ]
+  },
+  {
+    "inicio": 103.54,
+    "fim": 110.18,
+    "texto": "Macron recebeu mais de 20 líderes mundiais, entre eles Donald Trump e Volodymyr Zelensky,",
+    "words": [
+      {
+        "p": "Macron",
+        "ini": 103.54,
+        "fim": 104.26
+      },
+      {
+        "p": "recebeu",
+        "ini": 104.26,
+        "fim": 104.76
+      },
+      {
+        "p": "mais",
+        "ini": 104.76,
+        "fim": 105.06
+      },
+      {
+        "p": "de",
+        "ini": 105.06,
+        "fim": 105.24
+      },
+      {
+        "p": "20",
+        "ini": 105.24,
+        "fim": 105.58
+      },
+      {
+        "p": "líderes",
+        "ini": 105.58,
+        "fim": 106.14
+      },
+      {
+        "p": "mundiais,",
+        "ini": 106.14,
+        "fim": 106.78
+      },
+      {
+        "p": "entre",
+        "ini": 107.1,
+        "fim": 107.4
+      },
+      {
+        "p": "eles",
+        "ini": 107.4,
+        "fim": 107.7
+      },
+      {
+        "p": "Donald",
+        "ini": 107.7,
+        "fim": 108.06
+      },
+      {
+        "p": "Trump",
+        "ini": 108.06,
+        "fim": 108.56
+      },
+      {
+        "p": "e",
+        "ini": 108.56,
+        "fim": 108.92
+      },
+      {
+        "p": "Volodymyr",
+        "ini": 108.92,
+        "fim": 109.58
+      },
+      {
+        "p": "Zelensky,",
+        "ini": 109.58,
+        "fim": 110.18
+      }
+    ]
+  },
+  {
+    "inicio": 110.18,
+    "fim": 116.78,
+    "texto": "e o arcebispo de Paris, Lorraine Ulrich, bateu três vezes na porta da Catedral para abri-la.",
+    "words": [
+      {
+        "p": "e",
+        "ini": 110.18,
+        "fim": 110.6
+      },
+      {
+        "p": "o",
+        "ini": 110.6,
+        "fim": 110.72
+      },
+      {
+        "p": "arcebispo",
+        "ini": 110.72,
+        "fim": 111.38
+      },
+      {
+        "p": "de",
+        "ini": 111.38,
+        "fim": 111.5
+      },
+      {
+        "p": "Paris,",
+        "ini": 111.5,
+        "fim": 111.88
+      },
+      {
+        "p": "Lorraine",
+        "ini": 112.06,
+        "fim": 112.62
+      },
+      {
+        "p": "Ulrich,",
+        "ini": 112.62,
+        "fim": 113.18
+      },
+      {
+        "p": "bateu",
+        "ini": 113.56,
+        "fim": 113.9
+      },
+      {
+        "p": "três",
+        "ini": 113.9,
+        "fim": 114.26
+      },
+      {
+        "p": "vezes",
+        "ini": 114.26,
+        "fim": 114.7
+      },
+      {
+        "p": "na",
+        "ini": 114.7,
+        "fim": 114.9
+      },
+      {
+        "p": "porta",
+        "ini": 114.9,
+        "fim": 115.28
+      },
+      {
+        "p": "da",
+        "ini": 115.28,
+        "fim": 115.48
+      },
+      {
+        "p": "Catedral",
+        "ini": 115.48,
+        "fim": 116.0
+      },
+      {
+        "p": "para",
+        "ini": 116.0,
+        "fim": 116.32
+      },
+      {
+        "p": "abri",
+        "ini": 116.32,
+        "fim": 116.6
+      },
+      {
+        "p": "-la.",
+        "ini": 116.6,
+        "fim": 116.78
+      }
+    ]
+  },
+  {
+    "inicio": 117.02,
+    "fim": 120.36,
+    "texto": "A missa de consagração do altar aconteceu no dia seguinte.",
+    "words": [
+      {
+        "p": "A",
+        "ini": 117.02,
+        "fim": 117.34
+      },
+      {
+        "p": "missa",
+        "ini": 117.34,
+        "fim": 117.66
+      },
+      {
+        "p": "de",
+        "ini": 117.66,
+        "fim": 117.78
+      },
+      {
+        "p": "consagração",
+        "ini": 117.78,
+        "fim": 118.48
+      },
+      {
+        "p": "do",
+        "ini": 118.48,
+        "fim": 118.64
+      },
+      {
+        "p": "altar",
+        "ini": 118.64,
+        "fim": 118.92
+      },
+      {
+        "p": "aconteceu",
+        "ini": 118.92,
+        "fim": 119.54
+      },
+      {
+        "p": "no",
+        "ini": 119.54,
+        "fim": 119.78
+      },
+      {
+        "p": "dia",
+        "ini": 119.78,
+        "fim": 119.92
+      },
+      {
+        "p": "seguinte.",
+        "ini": 119.92,
+        "fim": 120.36
+      }
+    ]
+  },
+  {
+    "inicio": 120.8,
+    "fim": 124.52,
+    "texto": "Hoje, a nova flecha volta a aparecer no horizonte de Paris,",
+    "words": [
+      {
+        "p": "Hoje,",
+        "ini": 120.8,
+        "fim": 121.34
+      },
+      {
+        "p": "a",
+        "ini": 121.42,
+        "fim": 121.5
+      },
+      {
+        "p": "nova",
+        "ini": 121.5,
+        "fim": 121.72
+      },
+      {
+        "p": "flecha",
+        "ini": 121.72,
+        "fim": 122.18
+      },
+      {
+        "p": "volta",
+        "ini": 122.18,
+        "fim": 122.68
+      },
+      {
+        "p": "a",
+        "ini": 122.68,
+        "fim": 122.84
+      },
+      {
+        "p": "aparecer",
+        "ini": 122.84,
+        "fim": 123.28
+      },
+      {
+        "p": "no",
+        "ini": 123.28,
+        "fim": 123.56
+      },
+      {
+        "p": "horizonte",
+        "ini": 123.56,
+        "fim": 124.08
+      },
+      {
+        "p": "de",
+        "ini": 124.08,
+        "fim": 124.22
+      },
+      {
+        "p": "Paris,",
+        "ini": 124.22,
+        "fim": 124.52
+      }
+    ]
+  },
+  {
+    "inicio": 124.52,
+    "fim": 128.48,
+    "texto": "e a Catedral voltou a receber visitantes do mundo inteiro.",
+    "words": [
+      {
+        "p": "e",
+        "ini": 124.52,
+        "fim": 125.16
+      },
+      {
+        "p": "a",
+        "ini": 125.16,
+        "fim": 125.3
+      },
+      {
+        "p": "Catedral",
+        "ini": 125.3,
+        "fim": 125.78
+      },
+      {
+        "p": "voltou",
+        "ini": 125.78,
+        "fim": 126.38
+      },
+      {
+        "p": "a",
+        "ini": 126.38,
+        "fim": 126.5
+      },
+      {
+        "p": "receber",
+        "ini": 126.5,
+        "fim": 126.92
+      },
+      {
+        "p": "visitantes",
+        "ini": 126.92,
+        "fim": 127.68
+      },
+      {
+        "p": "do",
+        "ini": 127.68,
+        "fim": 127.86
+      },
+      {
+        "p": "mundo",
+        "ini": 127.86,
+        "fim": 128.08
+      },
+      {
+        "p": "inteiro.",
+        "ini": 128.08,
+        "fim": 128.48
+      }
+    ]
+  },
+  {
+    "inicio": 128.48,
+    "fim": 128.64,
+    "texto": "A Catedral voltou a receber notificações de novos vídeos.",
+    "words": [
+      {
+        "p": "A",
+        "ini": 128.48,
+        "fim": 128.48
+      },
+      {
+        "p": "Catedral",
+        "ini": 128.48,
+        "fim": 128.48
+      },
+      {
+        "p": "voltou",
+        "ini": 128.48,
+        "fim": 128.48
+      },
+      {
+        "p": "a",
+        "ini": 128.48,
+        "fim": 128.48
+      },
+      {
+        "p": "receber",
+        "ini": 128.48,
+        "fim": 128.48
+      },
+      {
+        "p": "notificações",
+        "ini": 128.48,
+        "fim": 128.54
+      },
+      {
+        "p": "de",
+        "ini": 128.54,
+        "fim": 128.54
+      },
+      {
+        "p": "novos",
+        "ini": 128.54,
+        "fim": 128.64
+      },
+      {
+        "p": "vídeos.",
+        "ini": 128.64,
+        "fim": 128.64
+      }
+    ]
+  }
+]

@@ -1,0 +1,359 @@
+### sfx_manager.py | PARTE 1/1 ###
+import array
+import json
+import math
+import random
+import subprocess
+from pathlib import Path
+
+BASE_DIR = Path(r"C:\ZikaStudios")
+FFMPEG_EXE = BASE_DIR / "ffmpeg" / "bin" / "ffmpeg.exe"
+FFMPEG_BIN = str(FFMPEG_EXE) if FFMPEG_EXE.exists() else "ffmpeg"
+PASTA_SFX = BASE_DIR / "sfx"
+CACHE_PEAKS = PASTA_SFX / "peaks.json"
+
+# Lê EXCLUSIVAMENTE estas 4 subpastas (ignora qualquer arquivo na raiz, como bell.mp3)
+CATEGORIAS = (
+    "transicao_suave",
+    "transicao_movimento",
+    "card",
+    "impacto",
+)
+
+EXTENSOES_VALIDAS = {".wav", ".mp3", ".ogg", ".flac", ".m4a"}
+
+# Mapeamento das transições do editor para as categorias de SFX
+TRANSICOES_SUAVES = {"fade", "dissolve", "crossfade"}
+TRANSICOES_MOVIMENTO = {
+    "slideleft", "slideright", "slideup", "slidedown",
+    "smoothleft", "smoothright", "smoothup", "smoothdown",
+    "wipeleft", "wiperight", "wipeup", "wipedown",
+    "slide", "smooth", "wipe",
+}
+
+SFX_PIP_PERMITIDOS = {"impacto3.wav", "impacto4.wav", "impacto7.wav"}
+
+# Volumes padrão independentes por categoria (0.0 a 1.0)
+VOLUMES_PADRAO = {
+    "transicao_suave": 0.18,
+    "transicao_movimento": 0.22,
+    "card": 0.20,
+    "impacto": 0.28,
+}
+
+# Fades automáticos por categoria (segundos)
+# Impacto: sem fade in (mantém o ataque/soco) e apenas fade out leve
+FADES_PADRAO = {
+    "transicao_suave":     {"fade_in": 0.04, "fade_out": 0.08},
+    "transicao_movimento": {"fade_in": 0.03, "fade_out": 0.07},
+    "card":                {"fade_in": 0.02, "fade_out": 0.06},
+    "impacto":             {"fade_in": 0.00, "fade_out": 0.12},
+}
+
+# Alvo de normalização perceptual (RMS em dBFS) + teto de segurança (limiter)
+ALVO_RMS_DB = -16.0
+ALVO_RMS_LINEAR = 10.0 ** (ALVO_RMS_DB / 20.0)
+TETO_PICO_DB = -1.0
+TETO_PICO_LINEAR = 10.0 ** (TETO_PICO_DB / 20.0)
+
+
+def _analisar_audio_ffmpeg(caminho_audio: Path, sample_rate: int = 16000) -> dict:
+    """
+    Lê o áudio como PCM 16-bit mono via FFmpeg e calcula:
+      - peak_sec: instante do pico de energia (janela RMS de 10ms)
+      - dur_sec: duração total
+      - max_amp: amplitude máxima absoluta (0.0 a 1.0)
+      - norm_gain: multiplicador linear para nivelar o RMS ativo em ALVO_RMS_DB
+    """
+    cmd = [
+        FFMPEG_BIN, "-v", "error", "-i", str(caminho_audio),
+        "-ac", "1", "-ar", str(sample_rate),
+        "-f", "s16le", "-",
+    ]
+    try:
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=20)
+    except subprocess.TimeoutExpired:
+        print(f"[SFX] Aviso: timeout ao analisar '{caminho_audio.name}' com FFmpeg.")
+        return {"peak_sec": 0.0, "dur_sec": 0.0, "max_amp": 0.0, "norm_gain": 1.0}
+    raw = proc.stdout
+    if not raw or len(raw) < 4:
+        err_msg = proc.stderr.decode("utf-8", errors="replace").strip()
+        if err_msg:
+            print(f"[SFX] Aviso: falha ao ler '{caminho_audio.name}': {err_msg[:200]}")
+        return {"peak_sec": 0.0, "dur_sec": 0.0, "max_amp": 0.0, "norm_gain": 1.0}
+
+    samples = array.array("h")
+    samples.frombytes(raw[: len(raw) - (len(raw) % 2)])
+    n = len(samples)
+    dur_sec = n / float(sample_rate)
+
+    # Normalização perceptual por RMS (energia ativa) + teto de segurança (limiter)
+    limiar_silencio = 328  # ~ -40 dBFS
+    ativos = [s / 32768.0 for s in samples if abs(s) >= limiar_silencio]
+    max_abs = max((abs(s) for s in samples), default=0)
+    max_amp = max_abs / 32768.0
+
+    if ativos:
+        rms = math.sqrt(sum(a * a for a in ativos) / float(len(ativos)))
+    else:
+        rms = math.sqrt(sum((s / 32768.0) ** 2 for s in samples) / float(max(1, n)))
+
+    if rms > 0.001 and max_amp > 0.001:
+        ganho_rms = ALVO_RMS_LINEAR / rms
+        ganho_teto = TETO_PICO_LINEAR / max_amp  # limiter para não estourar o pico
+        norm_gain = min(4.0, max(0.25, min(ganho_rms, ganho_teto)))
+    else:
+        norm_gain = 1.0
+
+    # Janela deslizante de 10ms para achar o centro real de energia (alinhamento)
+    win = max(1, int(sample_rate * 0.01))
+    melhor_energia = -1.0
+    melhor_idx = 0
+
+    for i in range(0, n, max(1, win // 2)):
+        fim = min(n, i + win)
+        if fim <= i:
+            break
+        bloco = samples[i:fim]
+        energia = sum(s * s for s in bloco) / float(len(bloco))
+        if energia > melhor_energia:
+            melhor_energia = energia
+            melhor_idx = i + (fim - i) // 2
+
+    peak_sec = melhor_idx / float(sample_rate)
+    return {
+        "peak_sec": round(peak_sec, 4),
+        "dur_sec": round(dur_sec, 4),
+        "max_amp": round(max_amp, 4),
+        "rms": round(rms, 4),
+        "norm_gain": round(norm_gain, 4),
+        "norm_mode": "rms_v1",
+        "mtime": caminho_audio.stat().st_mtime,
+    }
+
+
+class SFXManager:
+    def __init__(self, pasta_sfx: Path = PASTA_SFX):
+        self.pasta_sfx = Path(pasta_sfx)
+        self.cache_path = self.pasta_sfx / "peaks.json"
+        self.arquivos: dict[str, list[Path]] = {cat: [] for cat in CATEGORIAS}
+        self.peaks: dict[str, dict] = {}
+        self._historico: dict[str, list[str]] = {cat: [] for cat in CATEGORIAS}
+        self.recarregar()
+
+    def _carregar_cache(self) -> dict:
+        if self.cache_path.exists():
+            try:
+                return json.loads(self.cache_path.read_text(encoding="utf-8"))
+            except Exception:
+                return {}
+        return {}
+
+    def _salvar_cache(self):
+        try:
+            self.cache_path.write_text(
+                json.dumps(self.peaks, indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
+        except Exception as e:
+            print(f"[SFX] Aviso: não foi possível salvar peaks.json: {e}")
+
+    def recarregar(self):
+        """Varre apenas as 4 subpastas permitidas e atualiza o peaks.json quando necessário."""
+        cache_antigo = self._carregar_cache()
+        novo_cache = {}
+        alterou = False
+
+        for cat in CATEGORIAS:
+            sub = self.pasta_sfx / cat
+            if not sub.exists() or not sub.is_dir():
+                self.arquivos[cat] = []
+                continue
+
+            lista = sorted(
+                [p for p in sub.iterdir() if p.is_file() and p.suffix.lower() in EXTENSOES_VALIDAS]
+            )
+            self.arquivos[cat] = lista
+
+            for arq in lista:
+                chave = f"{cat}/{arq.name}"
+                mtime = arq.stat().st_mtime
+                dado_cache = cache_antigo.get(chave)
+                if dado_cache and dado_cache.get("mtime") == mtime and dado_cache.get("norm_mode") == "rms_v1":
+                    novo_cache[chave] = dado_cache
+                else:
+                    info = _analisar_audio_ffmpeg(arq)
+                    novo_cache[chave] = info
+                    alterou = True
+
+        self.peaks = novo_cache
+        if alterou or set(novo_cache.keys()) != set(cache_antigo.keys()) or not self.cache_path.exists():
+            self._salvar_cache()
+
+    def sortear(self, categoria: str, volumes_cfg: dict | None = None) -> dict | None:
+        """
+        Sorteia um SFX da categoria sem repetir o último usado (e evita os últimos 2
+        quando a categoria tiver 4 ou mais arquivos).
+        """
+        lista = self.arquivos.get(categoria, [])
+        if not lista:
+            return None
+
+        hist = self._historico.setdefault(categoria, [])
+        janela = 2 if len(lista) >= 4 else 1
+        candidatos = [p for p in lista if p.name not in hist[-janela:]]
+        if not candidatos:
+            candidatos = list(lista)
+
+        escolhido = random.choice(candidatos)
+        hist.append(escolhido.name)
+        if len(hist) > 10:
+            hist.pop(0)
+
+        chave = f"{categoria}/{escolhido.name}"
+        info = self.peaks.get(chave, {"peak_sec": 0.0, "dur_sec": 0.0, "norm_gain": 1.0})
+        fades = FADES_PADRAO.get(categoria, {"fade_in": 0.03, "fade_out": 0.08})
+
+        vol_cat = (volumes_cfg or {}).get(categoria, VOLUMES_PADRAO.get(categoria, 0.20))
+        norm_gain = float(info.get("norm_gain", 1.0))
+
+        return {
+            "categoria": categoria,
+            "arquivo": str(escolhido),
+            "chave": chave,
+            "peak_sec": float(info.get("peak_sec", 0.0)),
+            "dur_sec": float(info.get("dur_sec", 0.0)),
+            "norm_gain": norm_gain,
+            "volume": round(float(vol_cat), 3),
+            "volume_final": round(min(1.0, float(vol_cat) * norm_gain), 4),
+            "fade_in_sec": fades["fade_in"],
+            "fade_out_sec": fades["fade_out"],
+        }
+
+    def categoria_da_transicao(self, tipo_transicao: str) -> str:
+        t = (tipo_transicao or "fade").strip().lower()
+        if t in TRANSICOES_MOVIMENTO:
+            return "transicao_movimento"
+        return "transicao_suave"
+
+    def gerar_eventos_sfx(
+        self,
+        plano: list[dict],
+        dur_transicao_padrao: float = 0.40,
+        volumes_cfg: dict | None = None,
+    ) -> list[dict]:
+        """
+        Recebe o plano de cenas do ZikaStudios e devolve a lista de eventos SFX
+        com normalização, fades por categoria e pico alinhado ao centro exato.
+        """
+        eventos = []
+        self._historico = {cat: [] for cat in CATEGORIAS}
+
+        for i, cena in enumerate(plano):
+            c_ini = float(cena.get("inicio", 0.0))
+
+            # 1) Transição (a partir da 2ª cena)
+            if i > 0:
+                tr_tipo = (cena.get("transicao") or "fade").strip().lower()
+                if tr_tipo not in ("none", "corte", "cut"):
+                    tr_dur = float(cena.get("transicao_dur", dur_transicao_padrao))
+                    cat = self.categoria_da_transicao(tr_tipo)
+                    sfx = self.sortear(cat, volumes_cfg)
+                    if sfx:
+                        fator_alvo = 0.25 if cat == "transicao_movimento" else 0.50
+                        t_alvo = c_ini + (tr_dur * fator_alvo)
+                        start_sec = max(0.0, t_alvo - sfx["peak_sec"])
+                        eventos.append({
+                            **sfx,
+                            "tipo_evento": "transicao",
+                            "alvo_sec": round(t_alvo, 3),
+                            "start_sec": round(start_sec, 3),
+                        })
+
+            # 2) Card factual (Data / Local / Pessoa)
+            if cena.get("texto_tela"):
+                txt_ini = float(cena.get("txt_inicio", c_ini))
+                sfx = self.sortear("card", volumes_cfg)
+                if sfx:
+                    start_sec = max(0.0, txt_ini - sfx["peak_sec"])
+                    eventos.append({
+                        **sfx,
+                        "tipo_evento": "card",
+                        "alvo_sec": round(txt_ini, 3),
+                        "start_sec": round(start_sec, 3),
+                    })
+
+            # 3) Texto de impacto (Webdoc) — sem fade in, só fade out leve
+            if cena.get("texto_impacto"):
+                imp_ini = float(cena.get("txt_inicio", c_ini))
+                sfx = self.sortear("impacto", volumes_cfg)
+                if sfx:
+                    start_sec = max(0.0, imp_ini - sfx["peak_sec"])
+                    eventos.append({
+                        **sfx,
+                        "tipo_evento": "impacto",
+                        "alvo_sec": round(imp_ini, 3),
+                        "start_sec": round(start_sec, 3),
+                    })
+
+            # 4) Overlay Factual / PiP (apenas impacto3, impacto4 e impacto7)
+            ov = cena.get("imagem_overlay")
+            if isinstance(ov, dict) and ov.get("path"):
+                pip_ini = max(c_ini, float(ov.get("inicio", c_ini)))
+                cands_pip = [
+                    p for p in self.arquivos.get("impacto", [])
+                    if p.name.lower() in SFX_PIP_PERMITIDOS
+                ]
+                if cands_pip:
+                    hist = self._historico.setdefault("pip", [])
+                    opcoes = [p for p in cands_pip if p.name not in hist[-1:]] or cands_pip
+                    escolhido = random.choice(opcoes)
+                    hist.append(escolhido.name)
+
+                    chave = f"impacto/{escolhido.name}"
+                    info = self.peaks.get(chave, {"peak_sec": 0.0, "dur_sec": 0.0, "norm_gain": 1.0})
+                    fades = FADES_PADRAO.get("impacto", {"fade_in": 0.00, "fade_out": 0.12})
+                    peak_sec = float(info.get("peak_sec", 0.0))
+                    dur_sec = float(info.get("dur_sec", 0.0))
+                    norm_gain = float(info.get("norm_gain", 1.0))
+                    vol_imp = float(
+                        (volumes_cfg or {}).get("impacto", VOLUMES_PADRAO.get("impacto", 0.28))
+                    )
+                    start_sec = max(0.0, pip_ini - peak_sec)
+
+                    eventos.append({
+                        "categoria": "impacto",
+                        "arquivo": str(escolhido),
+                        "chave": chave,
+                        "peak_sec": peak_sec,
+                        "dur_sec": dur_sec,
+                        "norm_gain": norm_gain,
+                        "volume": round(vol_imp, 3),
+                        "volume_final": round(min(1.0, vol_imp * norm_gain), 4),
+                        "fade_in_sec": fades["fade_in"],
+                        "fade_out_sec": fades["fade_out"],
+                        "tipo_evento": "pip",
+                        "alvo_sec": round(pip_ini, 3),
+                        "start_sec": round(start_sec, 3),
+                    })
+        eventos.sort(key=lambda e: e["start_sec"])
+        return eventos
+
+
+if __name__ == "__main__":
+    mgr = SFXManager()
+    print("=== ZikaStudios SFX Manager (com Normalização + Fades) ===")
+    total = 0
+    for cat in CATEGORIAS:
+        qtd = len(mgr.arquivos[cat])
+        total += qtd
+        f = FADES_PADRAO[cat]
+        print(f"  - {cat:20s}: {qtd:2d} arquivo(s) | vol padrão {int(VOLUMES_PADRAO[cat]*100)}% | fade in {f['fade_in']}s / out {f['fade_out']}s")
+    print(f"Total mapeado: {total} arquivo(s) (raiz/bell.mp3 ignorados)")
+    print(f"Cache de picos salvo em: {mgr.cache_path}")
+    print("\nAmostra (pico + ganho de normalização):")
+    for chave, info in list(mgr.peaks.items())[:8]:
+        print(
+            f"  {chave:38s} | pico {info['peak_sec']:.3f}s | dur {info['dur_sec']:.3f}s "
+            f"| ganho x{info['norm_gain']:.2f}"
+        )

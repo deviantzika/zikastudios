@@ -1,0 +1,190 @@
+### media_hunter.py | PARTE 3/3 ###
+                "titulo": (im.get("titulo") or "")[:60],
+                "tipo": "imagem",
+            })
+    if modo in ("pixabay", "videos", "todos"):
+        opcoes.extend(listar_candidatos_pixabay(query, limite=6, min_duracao=3.0, filtrar_abstratos=True))
+    return opcoes
+
+# ==============================================================================
+# EXTRATOR DIRETO DE LINKS — MODO NOTÍCIA (PRECISÃO MÁXIMA)
+# ==============================================================================
+_RE_IMG_LIXO_NOTICIA = re.compile(
+    r"(?:^|[/_.\-?&=])(?:logo|icon|avatar|sprite|badge|button|banner|ads?|promo|pixel|tracking|spacer|placeholder|favicon)(?:$|[/_.\-?&=\d])",
+    re.IGNORECASE,
+)
+
+
+def _extrair_credito_texto(texto: str) -> str:
+    """Tenta detectar crédito/autoria de foto dentro de legendas ou textos adjacentes."""
+    t = re.sub(r"\s+", " ", (texto or "")).strip()
+    if not t:
+        return ""
+    m = re.search(
+        r"(?:foto|photo|cr[eé]dito|credit|imagem|image|fot\.?|source|fonte|reprodu[çc][aã]o)\s*[:\-–]\s*([^|•\n]{2,80})",
+        t,
+        re.IGNORECASE,
+    )
+    if m:
+        return m.group(1).strip(" .;-–")
+    return ""
+
+
+def _extrair_candidatos_html_noticia(html: str, url_base: str) -> list[dict]:
+    """Extrai URLs de imagens reais de uma página de notícia com alt, legenda e crédito."""
+    candidatos: list[dict] = []
+    urls_vistas: set[str] = set()
+    dominio = urlparse(url_base).netloc.replace("www.", "").strip()
+
+    def _add(src_raw: str, alt: str = "", legenda: str = "", credito: str = ""):
+        if not src_raw:
+            return
+        src = urljoin(url_base, src_raw.strip())
+        if not src.startswith(("http://", "https://")):
+            return
+        if src in urls_vistas:
+            return
+        if _RE_IMG_LIXO_NOTICIA.search(src):
+            return
+        if not url_eh_segura(src):
+            return
+        urls_vistas.add(src)
+        cred_final = credito or _extrair_credito_texto(legenda) or _extrair_credito_texto(alt) or dominio
+        candidatos.append({
+            "url": src,
+            "alt": re.sub(r"\s+", " ", alt).strip()[:220],
+            "legenda": re.sub(r"\s+", " ", legenda).strip()[:260],
+            "credito": re.sub(r"\s+", " ", cred_final).strip()[:120],
+            "fonte_url": url_base,
+            "dominio": dominio,
+        })
+
+    # 1. Meta tags principais (og:image / twitter:image)
+    for m in re.finditer(r"<meta\b[^>]*>", html, re.IGNORECASE):
+        tag = m.group(0)
+        if re.search(r'(?:property|name)\s*=\s*["\'](?:og:image|twitter:image)["\']', tag, re.IGNORECASE):
+            mc = re.search(r'content\s*=\s*["\']([^"\']+)["\']', tag, re.IGNORECASE)
+            if mc:
+                _add(mc.group(1), alt="", legenda="Imagem principal da matéria", credito=dominio)
+
+    # 2. Blocos <figure> ... <figcaption>
+    for m in re.finditer(r"<figure\b[^>]*>(.*?)</figure>", html, re.IGNORECASE | re.DOTALL):
+        bloco = m.group(1)
+        cap_m = re.search(r"<figcaption\b[^>]*>(.*?)</figcaption>", bloco, re.IGNORECASE | re.DOTALL)
+        legenda = re.sub(r"<[^>]+>", " ", cap_m.group(1)).strip() if cap_m else ""
+        for im in re.finditer(r"<img\b[^>]*>", bloco, re.IGNORECASE):
+            itag = im.group(0)
+            src_m = re.search(r'(?:data-src|data-original|src)\s*=\s*["\']([^"\']+)["\']', itag, re.IGNORECASE)
+            alt_m = re.search(r'alt\s*=\s*["\']([^"\']*)["\']', itag, re.IGNORECASE)
+            if src_m:
+                _add(src_m.group(1), alt=alt_m.group(1) if alt_m else "", legenda=legenda)
+
+    # 3. Tags <img> restantes
+    for im in re.finditer(r"<img\b[^>]*>", html, re.IGNORECASE):
+        itag = im.group(0)
+        src_m = re.search(r'(?:data-src|data-original|src)\s*=\s*["\']([^"\']+)["\']', itag, re.IGNORECASE)
+        alt_m = re.search(r'alt\s*=\s*["\']([^"\']*)["\']', itag, re.IGNORECASE)
+        if src_m:
+            _add(src_m.group(1), alt=alt_m.group(1) if alt_m else "")
+
+    return candidatos
+
+
+def extrair_imagens_de_urls(
+    urls: list[str],
+    pasta_destino: Path,
+    min_largura: int = 600,
+    max_por_url: int = 12,
+) -> dict:
+    """
+    Baixa páginas de notícia e salva imagens reais de alta qualidade com metadados e crédito.
+    Retorna: {"imagens": [...], "avisos": [...], "total": int}
+    """
+    pasta_destino.mkdir(parents=True, exist_ok=True)
+    headers_nav = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+    }
+
+    imagens_salvas: list[dict] = []
+    avisos: list[str] = []
+    falhas: list[dict] = []
+    hashes_vistos: set[str] = set()
+    urls_vistas: set[str] = set()
+    contador = 0
+
+    for raw_url in urls:
+        u = (raw_url or "").strip()
+        if not u or not u.startswith(("http://", "https://")):
+            continue
+        try:
+            r = requests.get(u, headers=headers_nav, timeout=15)
+            if r.status_code != 200:
+                msg = f"HTTP {r.status_code}"
+                avisos.append(f"Não foi possível abrir ({r.status_code}): {u}")
+                falhas.append({"url": u, "motivo": msg})
+                continue
+            html = r.text or ""
+            cands = _extrair_candidatos_html_noticia(html, u)
+            salvas_nesta = 0
+            for c in cands:
+                if salvas_nesta >= max_por_url:
+                    break
+                if c["url"] in urls_vistas:
+                    continue
+                img = baixar_imagem_bytes(
+                    c["url"],
+                    min_largura=min_largura,
+                    preferir_horizontal=False,
+                    permitir_vertical_fallback=True,
+                )
+                if img is None:
+                    continue
+                contador += 1
+                nome_arq = f"noticia_{contador:03d}.jpg"
+                caminho = pasta_destino / nome_arq
+                img.save(caminho, "JPEG", quality=92)
+                h = hash_arquivo(caminho)
+                if h and h in hashes_vistos:
+                    caminho.unlink(missing_ok=True)
+                    contador -= 1
+                    continue
+                if h:
+                    hashes_vistos.add(h)
+                urls_vistas.add(c["url"])
+                w, h_px = img.size
+                imagens_salvas.append({
+                    "id": f"noticia_{contador:03d}",
+                    "arquivo": nome_arq,
+                    "path": str(caminho),
+                    "url": c["url"],
+                    "url_origem": c["fonte_url"],
+                    "fonte_url": c["fonte_url"],
+                    "dominio": c["dominio"],
+                    "alt": c["alt"],
+                    "legenda": c["legenda"],
+                    "credito": c["credito"],
+                    "largura": w,
+                    "altura": h_px,
+                    "aprovada": True,
+                })
+                salvas_nesta += 1
+            if salvas_nesta == 0:
+                msg = "Nenhuma imagem de alta resolução encontrada"
+                avisos.append(f"{msg} em: {u}")
+                falhas.append({"url": u, "motivo": msg})
+        except Exception as e:
+            msg = str(e)[:120]
+            avisos.append(f"Erro ao ler {u}: {msg}")
+            falhas.append({"url": u, "motivo": msg})
+
+    return {
+        "imagens": imagens_salvas,
+        "avisos": avisos,
+        "falhas": falhas,
+        "total": len(imagens_salvas),
+    }

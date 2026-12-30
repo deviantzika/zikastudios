@@ -1,0 +1,426 @@
+### plano.json | PARTE 2/8 ###
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c009_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Mapa Da América Do Sul Físico - Ref: 220 - Geomapas",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 48.8,
+    "fim": 52.68,
+    "nivel": "EXATO",
+    "entidade_alvo": "Real Sociedade Geográfica",
+    "arquivo": null,
+    "busca_exata": "Real Sociedade Geográfica Londres Fawcett",
+    "busca_atmosfera": "sala de arquivo e mapas, instituição histórica",
+    "pexels_query": "library archive room",
+    "trecho_fala": "e recebido o reconhecimento da Real Sociedade Geográfica, em Londres.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 50.61,
+    "txt_fim": 52.68,
+    "txt_alvo_fala": 50.76,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_010.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "library archive room",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_010.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "library archive room",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 52.68,
+    "fim": 54.95,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "experiência de Fawcett",
+    "arquivo": null,
+    "busca_exata": "experiência de Fawcett",
+    "busca_atmosfera": "canoa atravessando rio estreito na floresta",
+    "pexels_query": "river crossing canoe",
+    "trecho_fala": "Conhecia rios, fronteiras e longas marchas.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 55.05,
+    "txt_fim": 55.95,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c011_t0_4.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "experiência de Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c011_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Dr Fawcett's Experiment by R.Ferrers Broad. Join me by the f",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c011_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Livro A expedição fawcett",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c011_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Interactive breastfeeding theory: fawcettʼs pragmatic adequa",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c011_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Fawcett, o eterno explorador em busca da Cidade Perdid",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 54.95,
+    "fim": 60.88,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "retorno esperado",
+    "arquivo": null,
+    "busca_exata": "experiência Fawcett retorno",
+    "busca_atmosfera": "equipamento de expedição em primeiro plano",
+    "pexels_query": "expedition backpack boots",
+    "trecho_fala": "Essa experiência ajuda a explicar por que tanta gente acreditou que ele voltaria.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "longas marchas",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_012.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "smoothleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "query_usada": "expedition backpack boots",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_012.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "expedition backpack boots",
+        "tipo": "video"
+      }
+    ],
+    "txt_alvo_fala": 55.2,
+    "txt_inicio": 55.1,
+    "txt_fim": 60.73,
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 60.88,
+    "fim": 65.0,
+    "nivel": "EXATO",
+    "entidade_alvo": "Jack Fawcett",
+    "arquivo": null,
+    "busca_exata": "Jack Fawcett expedição 1925",
+    "busca_atmosfera": "retrato antigo de pai e filho, tom documental",
+    "pexels_query": "father son portrait",
+    "trecho_fala": "Para a jornada decisiva, escolheu um grupo mínimo, seu filho mais velho, Jack,",
+    "texto_tela": null,
+    "tipo_texto": "pessoa",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 66.13,
+    "txt_fim": 65.0,
+    "txt_alvo_fala": 66.28,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c013_t0_3.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "Jack Fawcett expedição 1925",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c013_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Livro A expedição fawcett",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c013_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "EXPEDITION FAWCETT 1925-2019 : UNE ENQUETE TRES HIGH-TECH - ",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c013_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Seguindo os passos da História: Percy Fawcett e a cidade per",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c013_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "10 Facts About Percy Fawcett and the Lost City of Z | Histor",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 65.0,
+    "fim": 70.86,
+    "nivel": "EXATO",
+    "entidade_alvo": "Raleigh Grimmel",
+    "arquivo": null,
+    "busca_exata": "Raleigh Grimmel expedição Fawcett",
+    "busca_atmosfera": "jovem em retrato antigo, atmosfera sóbria",
+    "pexels_query": "young man portrait",
+    "trecho_fala": "e Raleigh Grimmel, amigo do rapaz, apenas três homens.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 67.27,
+    "txt_fim": 70.86,
+    "txt_alvo_fala": 67.42,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_014.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "young man portrait",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_014.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "young man portrait",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 70.86,
+    "fim": 75.0,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "equipe pequena",
+    "arquivo": null,
+    "busca_exata": "equipe pequena expedição Fawcett",
+    "busca_atmosfera": "pequeno acampamento noturno na floresta",
+    "pexels_query": "campfire smoke night",
+    "trecho_fala": "Uma equipe pequena poderia avançar com mais agilidade e parecer menos ameaçadora",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c015_t0_3.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "query_usada": "equipe pequena expedição Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c015_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "A Expedição do Coronel Fawcett | PDF",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c015_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Fawcett and the Famed Lost City of Z",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c015_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Aventuras Percy Fawcett completam 95 anos, mantendo a lenda ",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c015_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Fawcett, quem foi? História sobre a Cidade Perdida Z",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 75.0,
+    "fim": 78.52,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "preço da equipe pequena",
+    "arquivo": null,
+    "busca_exata": "povos da região preço expedição",
+    "busca_atmosfera": "trilha estreita e botas em terreno úmido",
+    "pexels_query": "jungle path boots",
+    "trecho_fala": "aos povos da região, mas havia um preço.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "mas havia um preço",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 77.11,
+    "txt_fim": 78.37,
+    "txt_alvo_fala": 77.26,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_016.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "jungle path boots",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_016.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "jungle path boots",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 78.52,
+    "fim": 82.0,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "risco de doença",
+    "arquivo": null,
+    "busca_exata": "risco de doença",
+    "busca_atmosfera": "termômetro e suprimentos médicos em acampamento",
+    "pexels_query": "medical thermometer camp",
+    "trecho_fala": "Se um deles adoecesse ou se ferisse,",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c017_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "risco de doença",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c017_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Atividade física e fatores de risco para doenças crônicas nã",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c017_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Veja quais atividades trazem mais riscos de contágio da doen",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c017_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Pegar covid eleva risco de doença cardíaca em 63%, diz estud",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c017_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Secretaria de Saúde adota sistema de classificação de risco ",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 82.0,
+    "fim": 85.78,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "falta de ajuda",
+    "arquivo": null,
+    "busca_exata": "falta de ajuda",
+    "busca_atmosfera": "rede vazia na floresta, ausência de socorro",
+    "pexels_query": "empty hammock jungle",
+    "trecho_fala": "quase não haveria quem carregasse, caçasse ou buscasse ajuda.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "buscasse ajuda",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 84.83,
+    "txt_fim": 85.63,
+    "txt_alvo_fala": 84.98,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_018.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slidedown",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_in",
+    "query_usada": "empty hammock jungle",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_018.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "empty hammock jungle",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 85.78,
+    "fim": 89.6,
+    "nivel": "EXATO",
+    "entidade_alvo": "1925",
+    "arquivo": null,
+    "busca_exata": "1925 Mato Grosso expedição",
+    "busca_atmosfera": "calendário antigo e mapa, contexto de época",
+    "pexels_query": "vintage calendar paper",
+    "trecho_fala": "Pense no que significava estar ali em 1925.",
+    "texto_tela": null,
+    "tipo_texto": "data",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 88.33,
+    "txt_fim": 89.6,
+    "txt_alvo_fala": 88.48,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c019_t0_4.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "1925 Mato Grosso expedição",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c019_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Expedição que DESAPARECEU de forma MISTERIOSA no Mato Grosso",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c019_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "1925: Militares fazem levante em Mato Grosso, mas são contid",

@@ -1,0 +1,8 @@
+editor.py: 82688 caracteres, 6 parte(s), md5 c2abfdc361
+media_hunter.py: 37575 caracteres, 3 parte(s), md5 651c0f1a75
+server.py: 20972 caracteres, 2 parte(s), md5 21f669ecca
+sfx_manager.py: 14279 caracteres, 1 parte(s), md5 88ac829797
+index.html: 250813 caracteres, 17 parte(s), md5 895fcf69ff
+ZikaVideo.tsx: 36139 caracteres, 3 parte(s), md5 03d44292de
+Root.tsx: 1172 caracteres, 1 parte(s), md5 206c8d92d3
+package.json: 799 caracteres, 1 parte(s), md5 f7fb601b64

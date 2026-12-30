@@ -1,0 +1,895 @@
+### transcricao.json | PARTE 1/2 ###
+[
+  {
+    "inicio": 0.0,
+    "fim": 6.36,
+    "texto": "Em 15 de abril de 2019, uma segunda-feira, Paris viu um de seus maiores símbolos pegar fogo.",
+    "words": [
+      {
+        "p": "Em",
+        "ini": 0.0,
+        "fim": 0.18
+      },
+      {
+        "p": "15",
+        "ini": 0.18,
+        "fim": 0.46
+      },
+      {
+        "p": "de",
+        "ini": 0.46,
+        "fim": 0.64
+      },
+      {
+        "p": "abril",
+        "ini": 0.64,
+        "fim": 0.88
+      },
+      {
+        "p": "de",
+        "ini": 0.88,
+        "fim": 1.04
+      },
+      {
+        "p": "2019,",
+        "ini": 1.04,
+        "fim": 1.84
+      },
+      {
+        "p": "uma",
+        "ini": 2.14,
+        "fim": 2.28
+      },
+      {
+        "p": "segunda",
+        "ini": 2.28,
+        "fim": 2.62
+      },
+      {
+        "p": "-feira,",
+        "ini": 2.62,
+        "fim": 3.06
+      },
+      {
+        "p": "Paris",
+        "ini": 3.4,
+        "fim": 3.66
+      },
+      {
+        "p": "viu",
+        "ini": 3.66,
+        "fim": 3.98
+      },
+      {
+        "p": "um",
+        "ini": 3.98,
+        "fim": 4.2
+      },
+      {
+        "p": "de",
+        "ini": 4.2,
+        "fim": 4.3
+      },
+      {
+        "p": "seus",
+        "ini": 4.3,
+        "fim": 4.54
+      },
+      {
+        "p": "maiores",
+        "ini": 4.54,
+        "fim": 5.06
+      },
+      {
+        "p": "símbolos",
+        "ini": 5.06,
+        "fim": 5.62
+      },
+      {
+        "p": "pegar",
+        "ini": 5.62,
+        "fim": 5.92
+      },
+      {
+        "p": "fogo.",
+        "ini": 5.92,
+        "fim": 6.36
+      }
+    ]
+  },
+  {
+    "inicio": 7.0,
+    "fim": 15.96,
+    "texto": "A Catedral de Notre-Dame, com mais de 850 anos de história, fica na Ile de la Cité, uma ilha no meio do rio Sena.",
+    "words": [
+      {
+        "p": "A",
+        "ini": 7.0,
+        "fim": 7.6
+      },
+      {
+        "p": "Catedral",
+        "ini": 7.6,
+        "fim": 8.18
+      },
+      {
+        "p": "de",
+        "ini": 8.18,
+        "fim": 8.38
+      },
+      {
+        "p": "Notre",
+        "ini": 8.38,
+        "fim": 8.68
+      },
+      {
+        "p": "-Dame,",
+        "ini": 8.68,
+        "fim": 9.1
+      },
+      {
+        "p": "com",
+        "ini": 9.28,
+        "fim": 9.58
+      },
+      {
+        "p": "mais",
+        "ini": 9.58,
+        "fim": 9.82
+      },
+      {
+        "p": "de",
+        "ini": 9.82,
+        "fim": 9.98
+      },
+      {
+        "p": "850",
+        "ini": 9.98,
+        "fim": 10.84
+      },
+      {
+        "p": "anos",
+        "ini": 10.84,
+        "fim": 11.64
+      },
+      {
+        "p": "de",
+        "ini": 11.64,
+        "fim": 11.84
+      },
+      {
+        "p": "história,",
+        "ini": 11.84,
+        "fim": 12.2
+      },
+      {
+        "p": "fica",
+        "ini": 12.58,
+        "fim": 12.84
+      },
+      {
+        "p": "na",
+        "ini": 12.84,
+        "fim": 13.06
+      },
+      {
+        "p": "Ile",
+        "ini": 13.06,
+        "fim": 13.38
+      },
+      {
+        "p": "de",
+        "ini": 13.38,
+        "fim": 13.46
+      },
+      {
+        "p": "la",
+        "ini": 13.46,
+        "fim": 13.64
+      },
+      {
+        "p": "Cité,",
+        "ini": 13.64,
+        "fim": 13.94
+      },
+      {
+        "p": "uma",
+        "ini": 14.18,
+        "fim": 14.46
+      },
+      {
+        "p": "ilha",
+        "ini": 14.46,
+        "fim": 14.7
+      },
+      {
+        "p": "no",
+        "ini": 14.7,
+        "fim": 14.84
+      },
+      {
+        "p": "meio",
+        "ini": 14.84,
+        "fim": 15.1
+      },
+      {
+        "p": "do",
+        "ini": 15.1,
+        "fim": 15.28
+      },
+      {
+        "p": "rio",
+        "ini": 15.28,
+        "fim": 15.52
+      },
+      {
+        "p": "Sena.",
+        "ini": 15.52,
+        "fim": 15.96
+      }
+    ]
+  },
+  {
+    "inicio": 16.42,
+    "fim": 22.82,
+    "texto": "Ela estava quase fechando para os turistas quando as chamas surgiram no sótão, sob o telhado de madeira.",
+    "words": [
+      {
+        "p": "Ela",
+        "ini": 16.42,
+        "fim": 17.02
+      },
+      {
+        "p": "estava",
+        "ini": 17.02,
+        "fim": 17.32
+      },
+      {
+        "p": "quase",
+        "ini": 17.32,
+        "fim": 17.66
+      },
+      {
+        "p": "fechando",
+        "ini": 17.66,
+        "fim": 18.18
+      },
+      {
+        "p": "para",
+        "ini": 18.18,
+        "fim": 18.42
+      },
+      {
+        "p": "os",
+        "ini": 18.42,
+        "fim": 18.6
+      },
+      {
+        "p": "turistas",
+        "ini": 18.6,
+        "fim": 19.08
+      },
+      {
+        "p": "quando",
+        "ini": 19.08,
+        "fim": 19.44
+      },
+      {
+        "p": "as",
+        "ini": 19.44,
+        "fim": 19.68
+      },
+      {
+        "p": "chamas",
+        "ini": 19.68,
+        "fim": 19.96
+      },
+      {
+        "p": "surgiram",
+        "ini": 19.96,
+        "fim": 20.48
+      },
+      {
+        "p": "no",
+        "ini": 20.48,
+        "fim": 20.68
+      },
+      {
+        "p": "sótão,",
+        "ini": 20.68,
+        "fim": 21.14
+      },
+      {
+        "p": "sob",
+        "ini": 21.32,
+        "fim": 21.66
+      },
+      {
+        "p": "o",
+        "ini": 21.66,
+        "fim": 21.82
+      },
+      {
+        "p": "telhado",
+        "ini": 21.82,
+        "fim": 22.2
+      },
+      {
+        "p": "de",
+        "ini": 22.2,
+        "fim": 22.36
+      },
+      {
+        "p": "madeira.",
+        "ini": 22.36,
+        "fim": 22.82
+      }
+    ]
+  },
+  {
+    "inicio": 22.98,
+    "fim": 29.92,
+    "texto": "O alarme soou por volta das 18h50, no horário de Paris, quando eram 13h50 em Brasília.",
+    "words": [
+      {
+        "p": "O",
+        "ini": 22.98,
+        "fim": 23.4
+      },
+      {
+        "p": "alarme",
+        "ini": 23.4,
+        "fim": 23.78
+      },
+      {
+        "p": "soou",
+        "ini": 23.78,
+        "fim": 24.1
+      },
+      {
+        "p": "por",
+        "ini": 24.1,
+        "fim": 24.32
+      },
+      {
+        "p": "volta",
+        "ini": 24.32,
+        "fim": 24.68
+      },
+      {
+        "p": "das",
+        "ini": 24.68,
+        "fim": 24.9
+      },
+      {
+        "p": "18h50,",
+        "ini": 24.9,
+        "fim": 25.96
+      },
+      {
+        "p": "no",
+        "ini": 26.42,
+        "fim": 26.74
+      },
+      {
+        "p": "horário",
+        "ini": 26.74,
+        "fim": 27.08
+      },
+      {
+        "p": "de",
+        "ini": 27.08,
+        "fim": 27.22
+      },
+      {
+        "p": "Paris,",
+        "ini": 27.22,
+        "fim": 27.58
+      },
+      {
+        "p": "quando",
+        "ini": 27.8,
+        "fim": 28.1
+      },
+      {
+        "p": "eram",
+        "ini": 28.1,
+        "fim": 28.34
+      },
+      {
+        "p": "13h50",
+        "ini": 28.34,
+        "fim": 29.24
+      },
+      {
+        "p": "em",
+        "ini": 29.24,
+        "fim": 29.44
+      },
+      {
+        "p": "Brasília.",
+        "ini": 29.44,
+        "fim": 29.92
+      }
+    ]
+  },
+  {
+    "inicio": 30.0,
+    "fim": 33.1,
+    "texto": "Em poucos minutos, a fumaça branca virou preta.",
+    "words": [
+      {
+        "p": "Em",
+        "ini": 30.0,
+        "fim": 30.6
+      },
+      {
+        "p": "poucos",
+        "ini": 30.6,
+        "fim": 30.94
+      },
+      {
+        "p": "minutos,",
+        "ini": 30.94,
+        "fim": 31.32
+      },
+      {
+        "p": "a",
+        "ini": 31.5,
+        "fim": 31.52
+      },
+      {
+        "p": "fumaça",
+        "ini": 31.52,
+        "fim": 31.94
+      },
+      {
+        "p": "branca",
+        "ini": 31.94,
+        "fim": 32.34
+      },
+      {
+        "p": "virou",
+        "ini": 32.34,
+        "fim": 32.66
+      },
+      {
+        "p": "preta.",
+        "ini": 32.66,
+        "fim": 33.1
+      }
+    ]
+  },
+  {
+    "inicio": 33.2,
+    "fim": 38.04,
+    "texto": "A polícia esvaziou toda a ilha e uma multidão assistiu das margens do Sena.",
+    "words": [
+      {
+        "p": "A",
+        "ini": 33.2,
+        "fim": 33.66
+      },
+      {
+        "p": "polícia",
+        "ini": 33.66,
+        "fim": 34.02
+      },
+      {
+        "p": "esvaziou",
+        "ini": 34.02,
+        "fim": 34.64
+      },
+      {
+        "p": "toda",
+        "ini": 34.64,
+        "fim": 34.92
+      },
+      {
+        "p": "a",
+        "ini": 34.92,
+        "fim": 35.08
+      },
+      {
+        "p": "ilha",
+        "ini": 35.08,
+        "fim": 35.44
+      },
+      {
+        "p": "e",
+        "ini": 35.44,
+        "fim": 35.58
+      },
+      {
+        "p": "uma",
+        "ini": 35.58,
+        "fim": 35.74
+      },
+      {
+        "p": "multidão",
+        "ini": 35.74,
+        "fim": 36.24
+      },
+      {
+        "p": "assistiu",
+        "ini": 36.24,
+        "fim": 36.74
+      },
+      {
+        "p": "das",
+        "ini": 36.74,
+        "fim": 36.96
+      },
+      {
+        "p": "margens",
+        "ini": 36.96,
+        "fim": 37.48
+      },
+      {
+        "p": "do",
+        "ini": 37.48,
+        "fim": 37.66
+      },
+      {
+        "p": "Sena.",
+        "ini": 37.66,
+        "fim": 38.04
+      }
+    ]
+  },
+  {
+    "inicio": 38.44,
+    "fim": 46.98,
+    "texto": "400 bombeiros entraram em ação, mas não era possível atacar o fogo pelo ar, porque a água poderia derrubar a estrutura inteira.",
+    "words": [
+      {
+        "p": "400",
+        "ini": 38.44,
+        "fim": 38.92
+      },
+      {
+        "p": "bombeiros",
+        "ini": 38.92,
+        "fim": 39.64
+      },
+      {
+        "p": "entraram",
+        "ini": 39.64,
+        "fim": 40.26
+      },
+      {
+        "p": "em",
+        "ini": 40.26,
+        "fim": 40.42
+      },
+      {
+        "p": "ação,",
+        "ini": 40.42,
+        "fim": 40.82
+      },
+      {
+        "p": "mas",
+        "ini": 41.02,
+        "fim": 41.42
+      },
+      {
+        "p": "não",
+        "ini": 41.42,
+        "fim": 41.58
+      },
+      {
+        "p": "era",
+        "ini": 41.58,
+        "fim": 41.78
+      },
+      {
+        "p": "possível",
+        "ini": 41.78,
+        "fim": 42.3
+      },
+      {
+        "p": "atacar",
+        "ini": 42.3,
+        "fim": 42.86
+      },
+      {
+        "p": "o",
+        "ini": 42.86,
+        "fim": 42.98
+      },
+      {
+        "p": "fogo",
+        "ini": 42.98,
+        "fim": 43.36
+      },
+      {
+        "p": "pelo",
+        "ini": 43.36,
+        "fim": 43.6
+      },
+      {
+        "p": "ar,",
+        "ini": 43.6,
+        "fim": 43.86
+      },
+      {
+        "p": "porque",
+        "ini": 44.02,
+        "fim": 44.4
+      },
+      {
+        "p": "a",
+        "ini": 44.4,
+        "fim": 44.56
+      },
+      {
+        "p": "água",
+        "ini": 44.56,
+        "fim": 44.88
+      },
+      {
+        "p": "poderia",
+        "ini": 44.88,
+        "fim": 45.28
+      },
+      {
+        "p": "derrubar",
+        "ini": 45.28,
+        "fim": 45.84
+      },
+      {
+        "p": "a",
+        "ini": 45.84,
+        "fim": 45.98
+      },
+      {
+        "p": "estrutura",
+        "ini": 45.98,
+        "fim": 46.52
+      },
+      {
+        "p": "inteira.",
+        "ini": 46.52,
+        "fim": 46.98
+      }
+    ]
+  },
+  {
+    "inicio": 47.18,
+    "fim": 49.44,
+    "texto": "Então veio a cena mais dramática.",
+    "words": [
+      {
+        "p": "Então",
+        "ini": 47.18,
+        "fim": 47.64
+      },
+      {
+        "p": "veio",
+        "ini": 47.64,
+        "fim": 47.9
+      },
+      {
+        "p": "a",
+        "ini": 47.9,
+        "fim": 48.06
+      },
+      {
+        "p": "cena",
+        "ini": 48.06,
+        "fim": 48.34
+      },
+      {
+        "p": "mais",
+        "ini": 48.34,
+        "fim": 48.74
+      },
+      {
+        "p": "dramática.",
+        "ini": 48.74,
+        "fim": 49.44
+      }
+    ]
+  },
+  {
+    "inicio": 49.64,
+    "fim": 56.4,
+    "texto": "A flecha de 93 metros, instalada no século XIX, tombou e desabou dentro da Catedral.",
+    "words": [
+      {
+        "p": "A",
+        "ini": 49.64,
+        "fim": 49.96
+      },
+      {
+        "p": "flecha",
+        "ini": 49.96,
+        "fim": 50.38
+      },
+      {
+        "p": "de",
+        "ini": 50.38,
+        "fim": 50.54
+      },
+      {
+        "p": "93",
+        "ini": 50.54,
+        "fim": 51.18
+      },
+      {
+        "p": "metros,",
+        "ini": 51.18,
+        "fim": 51.78
+      },
+      {
+        "p": "instalada",
+        "ini": 51.94,
+        "fim": 52.5
+      },
+      {
+        "p": "no",
+        "ini": 52.5,
+        "fim": 52.68
+      },
+      {
+        "p": "século",
+        "ini": 52.68,
+        "fim": 53.04
+      },
+      {
+        "p": "XIX,",
+        "ini": 53.04,
+        "fim": 53.68
+      },
+      {
+        "p": "tombou",
+        "ini": 53.92,
+        "fim": 54.5
+      },
+      {
+        "p": "e",
+        "ini": 54.5,
+        "fim": 54.7
+      },
+      {
+        "p": "desabou",
+        "ini": 54.7,
+        "fim": 55.24
+      },
+      {
+        "p": "dentro",
+        "ini": 55.24,
+        "fim": 55.62
+      },
+      {
+        "p": "da",
+        "ini": 55.62,
+        "fim": 55.84
+      },
+      {
+        "p": "Catedral.",
+        "ini": 55.84,
+        "fim": 56.4
+      }
+    ]
+  },
+  {
+    "inicio": 56.4,
+    "fim": 62.6,
+    "texto": "Parte do telhado caiu junto e as imagens foram transmitidas ao vivo para o mundo inteiro.",
+    "words": [
+      {
+        "p": "Parte",
+        "ini": 56.4,
+        "fim": 57.32
+      },
+      {
+        "p": "do",
+        "ini": 57.32,
+        "fim": 57.52
+      },
+      {
+        "p": "telhado",
+        "ini": 57.52,
+        "fim": 58.04
+      },
+      {
+        "p": "caiu",
+        "ini": 58.04,
+        "fim": 58.46
+      },
+      {
+        "p": "junto",
+        "ini": 58.46,
+        "fim": 58.88
+      },
+      {
+        "p": "e",
+        "ini": 58.88,
+        "fim": 59.36
+      },
+      {
+        "p": "as",
+        "ini": 59.36,
+        "fim": 59.52
+      },
+      {
+        "p": "imagens",
+        "ini": 59.52,
+        "fim": 59.98
+      },
+      {
+        "p": "foram",
+        "ini": 59.98,
+        "fim": 60.28
+      },
+      {
+        "p": "transmitidas",
+        "ini": 60.28,
+        "fim": 61.06
+      },
+      {
+        "p": "ao",
+        "ini": 61.06,
+        "fim": 61.28
+      },
+      {
+        "p": "vivo",
+        "ini": 61.28,
+        "fim": 61.54
+      },
+      {
+        "p": "para",
+        "ini": 61.54,
+        "fim": 61.78
+      },
+      {
+        "p": "o",
+        "ini": 61.78,
+        "fim": 61.92
+      },
+      {
+        "p": "mundo",
+        "ini": 61.92,
+        "fim": 62.14
+      },
+      {
+        "p": "inteiro.",
+        "ini": 62.14,
+        "fim": 62.6
+      }
+    ]
+  },
+  {
+    "inicio": 62.82,
+    "fim": 65.38,
+    "texto": "Um bombeiro ficou gravemente ferido.",
+    "words": [
+      {
+        "p": "Um",
+        "ini": 62.82,
+        "fim": 63.28
+      },
+      {
+        "p": "bombeiro",
+        "ini": 63.28,
+        "fim": 63.74
+      },
+      {
+        "p": "ficou",
+        "ini": 63.74,
+        "fim": 64.1
+      },
+      {
+        "p": "gravemente",
+        "ini": 64.1,
+        "fim": 64.82
+      },
+      {
+        "p": "ferido.",
+        "ini": 64.82,
+        "fim": 65.38
+      }
+    ]
+  },
+  {

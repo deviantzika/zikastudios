@@ -1,0 +1,565 @@
+### timeline_remotion.json | PARTE 10/10 ###
+          "fim": 259.66
+        },
+        {
+          "p": "desses",
+          "ini": 259.66,
+          "fim": 259.96
+        },
+        {
+          "p": "perigos.",
+          "ini": 259.96,
+          "fim": 260.5
+        }
+      ]
+    },
+    {
+      "inicio": 260.7,
+      "fim": 264.02,
+      "texto": "Ela continua sendo uma hipótese, mas não depende.",
+      "words": [
+        {
+          "p": "Ela",
+          "ini": 260.7,
+          "fim": 261.06
+        },
+        {
+          "p": "continua",
+          "ini": 261.06,
+          "fim": 261.44
+        },
+        {
+          "p": "sendo",
+          "ini": 261.44,
+          "fim": 261.72
+        },
+        {
+          "p": "uma",
+          "ini": 261.72,
+          "fim": 261.88
+        },
+        {
+          "p": "hipótese,",
+          "ini": 261.88,
+          "fim": 262.48
+        },
+        {
+          "p": "mas",
+          "ini": 262.66,
+          "fim": 263.2
+        },
+        {
+          "p": "não",
+          "ini": 263.2,
+          "fim": 263.44
+        },
+        {
+          "p": "depende.",
+          "ini": 263.44,
+          "fim": 264.02
+        }
+      ]
+    },
+    {
+      "inicio": 265.06,
+      "fim": 266.52,
+      "texto": "De impérios escondidos.",
+      "words": [
+        {
+          "p": "De",
+          "ini": 264.86,
+          "fim": 265.24
+        },
+        {
+          "p": "impérios",
+          "ini": 265.24,
+          "fim": 265.84
+        },
+        {
+          "p": "escondidos.",
+          "ini": 265.84,
+          "fim": 266.52
+        }
+      ]
+    },
+    {
+      "inicio": 266.82,
+      "fim": 269.06,
+      "texto": "Nem de décadas de vida secreta.",
+      "words": [
+        {
+          "p": "Nem",
+          "ini": 266.82,
+          "fim": 267.42
+        },
+        {
+          "p": "de",
+          "ini": 267.42,
+          "fim": 267.62
+        },
+        {
+          "p": "décadas",
+          "ini": 267.62,
+          "fim": 268.1
+        },
+        {
+          "p": "de",
+          "ini": 268.1,
+          "fim": 268.28
+        },
+        {
+          "p": "vida",
+          "ini": 268.28,
+          "fim": 268.48
+        },
+        {
+          "p": "secreta.",
+          "ini": 268.48,
+          "fim": 269.06
+        }
+      ]
+    },
+    {
+      "inicio": 269.86,
+      "fim": 272.22,
+      "texto": "Da sua poltrona vale fazer uma pergunta.",
+      "words": [
+        {
+          "p": "Da",
+          "ini": 269.86,
+          "fim": 270.4
+        },
+        {
+          "p": "sua",
+          "ini": 270.4,
+          "fim": 270.58
+        },
+        {
+          "p": "poltrona",
+          "ini": 270.58,
+          "fim": 271.08
+        },
+        {
+          "p": "vale",
+          "ini": 271.08,
+          "fim": 271.3
+        },
+        {
+          "p": "fazer",
+          "ini": 271.3,
+          "fim": 271.58
+        },
+        {
+          "p": "uma",
+          "ini": 271.58,
+          "fim": 271.74
+        },
+        {
+          "p": "pergunta.",
+          "ini": 271.74,
+          "fim": 272.22
+        }
+      ]
+    },
+    {
+      "inicio": 272.62,
+      "fim": 276.6,
+      "texto": "Se a resposta fosse uma febre em um acampamento sem nome,",
+      "words": [
+        {
+          "p": "Se",
+          "ini": 272.62,
+          "fim": 273.22
+        },
+        {
+          "p": "a",
+          "ini": 273.22,
+          "fim": 273.34
+        },
+        {
+          "p": "resposta",
+          "ini": 273.34,
+          "fim": 273.82
+        },
+        {
+          "p": "fosse",
+          "ini": 273.82,
+          "fim": 274.14
+        },
+        {
+          "p": "uma",
+          "ini": 274.14,
+          "fim": 274.36
+        },
+        {
+          "p": "febre",
+          "ini": 274.36,
+          "fim": 274.82
+        },
+        {
+          "p": "em",
+          "ini": 274.82,
+          "fim": 275.16
+        },
+        {
+          "p": "um",
+          "ini": 275.16,
+          "fim": 275.32
+        },
+        {
+          "p": "acampamento",
+          "ini": 275.32,
+          "fim": 275.98
+        },
+        {
+          "p": "sem",
+          "ini": 275.98,
+          "fim": 276.24
+        },
+        {
+          "p": "nome,",
+          "ini": 276.24,
+          "fim": 276.6
+        }
+      ]
+    },
+    {
+      "inicio": 276.6,
+      "fim": 280.3,
+      "texto": "essa história ainda seria contada com o mesmo entusiasmo?",
+      "words": [
+        {
+          "p": "essa",
+          "ini": 276.6,
+          "fim": 277.5
+        },
+        {
+          "p": "história",
+          "ini": 277.5,
+          "fim": 277.98
+        },
+        {
+          "p": "ainda",
+          "ini": 277.98,
+          "fim": 278.3
+        },
+        {
+          "p": "seria",
+          "ini": 278.3,
+          "fim": 278.58
+        },
+        {
+          "p": "contada",
+          "ini": 278.58,
+          "fim": 279.08
+        },
+        {
+          "p": "com",
+          "ini": 279.08,
+          "fim": 279.28
+        },
+        {
+          "p": "o",
+          "ini": 279.28,
+          "fim": 279.4
+        },
+        {
+          "p": "mesmo",
+          "ini": 279.4,
+          "fim": 279.64
+        },
+        {
+          "p": "entusiasmo?",
+          "ini": 279.64,
+          "fim": 280.3
+        }
+      ]
+    },
+    {
+      "inicio": 280.42,
+      "fim": 284.22,
+      "texto": "Talvez o ouro de Fawcett tenha brilhado sobretudo nas manchetes.",
+      "words": [
+        {
+          "p": "Talvez",
+          "ini": 280.42,
+          "fim": 280.9
+        },
+        {
+          "p": "o",
+          "ini": 280.9,
+          "fim": 281.08
+        },
+        {
+          "p": "ouro",
+          "ini": 281.08,
+          "fim": 281.38
+        },
+        {
+          "p": "de",
+          "ini": 281.38,
+          "fim": 281.52
+        },
+        {
+          "p": "Fawcett",
+          "ini": 281.52,
+          "fim": 282.02
+        },
+        {
+          "p": "tenha",
+          "ini": 282.02,
+          "fim": 282.36
+        },
+        {
+          "p": "brilhado",
+          "ini": 282.36,
+          "fim": 282.84
+        },
+        {
+          "p": "sobretudo",
+          "ini": 282.84,
+          "fim": 283.46
+        },
+        {
+          "p": "nas",
+          "ini": 283.46,
+          "fim": 283.64
+        },
+        {
+          "p": "manchetes.",
+          "ini": 283.64,
+          "fim": 284.22
+        }
+      ]
+    },
+    {
+      "inicio": 284.44,
+      "fim": 287.64,
+      "texto": "Por trás delas havia uma mulher à espera de notícias.",
+      "words": [
+        {
+          "p": "Por",
+          "ini": 284.44,
+          "fim": 284.98
+        },
+        {
+          "p": "trás",
+          "ini": 284.98,
+          "fim": 285.26
+        },
+        {
+          "p": "delas",
+          "ini": 285.26,
+          "fim": 285.62
+        },
+        {
+          "p": "havia",
+          "ini": 285.62,
+          "fim": 285.9
+        },
+        {
+          "p": "uma",
+          "ini": 285.9,
+          "fim": 286.16
+        },
+        {
+          "p": "mulher",
+          "ini": 286.16,
+          "fim": 286.48
+        },
+        {
+          "p": "à",
+          "ini": 286.48,
+          "fim": 286.64
+        },
+        {
+          "p": "espera",
+          "ini": 286.64,
+          "fim": 286.98
+        },
+        {
+          "p": "de",
+          "ini": 286.98,
+          "fim": 287.1
+        },
+        {
+          "p": "notícias.",
+          "ini": 287.1,
+          "fim": 287.64
+        }
+      ]
+    },
+    {
+      "inicio": 287.86,
+      "fim": 291.08,
+      "texto": "Um pai, um filho e um amigo que não voltaram.",
+      "words": [
+        {
+          "p": "Um",
+          "ini": 287.86,
+          "fim": 288.1
+        },
+        {
+          "p": "pai,",
+          "ini": 288.1,
+          "fim": 288.42
+        },
+        {
+          "p": "um",
+          "ini": 288.64,
+          "fim": 289.02
+        },
+        {
+          "p": "filho",
+          "ini": 289.02,
+          "fim": 289.42
+        },
+        {
+          "p": "e",
+          "ini": 289.42,
+          "fim": 289.74
+        },
+        {
+          "p": "um",
+          "ini": 289.74,
+          "fim": 289.88
+        },
+        {
+          "p": "amigo",
+          "ini": 289.88,
+          "fim": 290.22
+        },
+        {
+          "p": "que",
+          "ini": 290.22,
+          "fim": 290.4
+        },
+        {
+          "p": "não",
+          "ini": 290.4,
+          "fim": 290.6
+        },
+        {
+          "p": "voltaram.",
+          "ini": 290.6,
+          "fim": 291.08
+        }
+      ]
+    },
+    {
+      "inicio": 291.34,
+      "fim": 294.16,
+      "texto": "Se outra história assim merece um lugar na sua noite,",
+      "words": [
+        {
+          "p": "Se",
+          "ini": 291.34,
+          "fim": 291.68
+        },
+        {
+          "p": "outra",
+          "ini": 291.68,
+          "fim": 291.98
+        },
+        {
+          "p": "história",
+          "ini": 291.98,
+          "fim": 292.36
+        },
+        {
+          "p": "assim",
+          "ini": 292.36,
+          "fim": 292.66
+        },
+        {
+          "p": "merece",
+          "ini": 292.66,
+          "fim": 293.1
+        },
+        {
+          "p": "um",
+          "ini": 293.1,
+          "fim": 293.22
+        },
+        {
+          "p": "lugar",
+          "ini": 293.22,
+          "fim": 293.46
+        },
+        {
+          "p": "na",
+          "ini": 293.46,
+          "fim": 293.62
+        },
+        {
+          "p": "sua",
+          "ini": 293.62,
+          "fim": 293.78
+        },
+        {
+          "p": "noite,",
+          "ini": 293.78,
+          "fim": 294.16
+        }
+      ]
+    },
+    {
+      "inicio": 294.44,
+      "fim": 298.14,
+      "texto": "o próximo arquivo pode começar aí mesmo, na sua tela.",
+      "words": [
+        {
+          "p": "o",
+          "ini": 294.44,
+          "fim": 294.96
+        },
+        {
+          "p": "próximo",
+          "ini": 294.96,
+          "fim": 295.32
+        },
+        {
+          "p": "arquivo",
+          "ini": 295.32,
+          "fim": 295.74
+        },
+        {
+          "p": "pode",
+          "ini": 295.74,
+          "fim": 296.1
+        },
+        {
+          "p": "começar",
+          "ini": 296.1,
+          "fim": 296.54
+        },
+        {
+          "p": "aí",
+          "ini": 296.54,
+          "fim": 296.74
+        },
+        {
+          "p": "mesmo,",
+          "ini": 296.74,
+          "fim": 297.1
+        },
+        {
+          "p": "na",
+          "ini": 297.26,
+          "fim": 297.56
+        },
+        {
+          "p": "sua",
+          "ini": 297.56,
+          "fim": 297.8
+        },
+        {
+          "p": "tela.",
+          "ini": 297.8,
+          "fim": 298.14
+        }
+      ]
+    }
+  ],
+  "aviso_bg_video": ""
+}

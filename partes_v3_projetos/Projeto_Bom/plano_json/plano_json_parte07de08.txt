@@ -1,0 +1,427 @@
+### plano.json | PARTE 7/8 ###
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_060.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "medical bottle camp",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 263.5,
+    "fim": 267.02,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "hipótese",
+    "arquivo": null,
+    "busca_exata": "hipótese expedição Fawcett",
+    "busca_atmosfera": "caderno e lápis, formulação de hipótese",
+    "pexels_query": "notebook pencil desk",
+    "trecho_fala": "Ela continua sendo uma hipótese, mas não depende.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c061_t0_3.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "hipótese expedição Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c061_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Brian Fawcett (Comp.) - A Expedição Fawcett (1b) | PDF",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c061_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "A Expedição do Coronel Fawcett | PDF",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c061_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Fawcett’s last journey",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 267.02,
+    "fim": 272.06,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "impérios e vida secreta",
+    "arquivo": null,
+    "busca_exata": "impérios escondidos vida secreta",
+    "busca_atmosfera": "trilha oculta na mata, sem fantasia",
+    "pexels_query": "hidden forest trail",
+    "trecho_fala": "De impérios escondidos. Nem de décadas de vida secreta.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "vida secreta",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 271.13,
+    "txt_fim": 271.91,
+    "txt_alvo_fala": 271.28,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_062.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipedown",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_left",
+    "query_usada": "hidden forest trail",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_062.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "hidden forest trail",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 272.06,
+    "fim": 275.22,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "pergunta da poltrona",
+    "arquivo": null,
+    "busca_exata": "poltrona pergunta Fawcett",
+    "busca_atmosfera": "poltrona vazia em sala silenciosa",
+    "pexels_query": "empty armchair room",
+    "trecho_fala": "Da sua poltrona vale fazer uma pergunta.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c063_t0_4.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "query_usada": "poltrona pergunta Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c063_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Kit 02 Poltronas Decorativas Base Em Madeira Juliet D02 Cora",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c063_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Kit 2 Poltronas Decorativas para Sala de Estar Capitonê Lapa",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c063_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Poltrona Gabriela Decorativa Pés Metálico Industrial Dourada",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c063_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Poltrona em Tubos de Aço Carbono Pintado, Possui Braços com ",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 275.22,
+    "fim": 279.6,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "febre em acampamento",
+    "arquivo": null,
+    "busca_exata": "febre acampamento sem nome",
+    "busca_atmosfera": "fumaça de acampamento na floresta, sem nome",
+    "pexels_query": "campfire smoke jungle",
+    "trecho_fala": "Se a resposta fosse uma febre em um acampamento sem nome,",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "acampamento sem nome",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 278.17,
+    "txt_fim": 279.45,
+    "txt_alvo_fala": 278.32,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_064.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "smoothleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "campfire smoke jungle",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_064.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "campfire smoke jungle",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 279.6,
+    "fim": 283.3,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "entusiasmo da história",
+    "arquivo": null,
+    "busca_exata": "história entusiasmo Fawcett",
+    "busca_atmosfera": "manchetes antigas de jornal, tom crítico",
+    "pexels_query": "old newspaper headlines",
+    "trecho_fala": "essa história ainda seria contada com o mesmo entusiasmo?",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c065_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "história entusiasmo Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c065_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Coronel Fawcett - a Verdadeira História do Indiana Jones | L",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c065_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Millicent Fawcett: La Líder Del Movimiento Sufragista En Ing",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c065_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Livro A expedição fawcett",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c065_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Exploración Fawcett. Adaptada de sus manuscritos, cartas y m",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 283.3,
+    "fim": 287.22,
+    "nivel": "EXATO",
+    "entidade_alvo": "Percy Harrison Fawcett",
+    "arquivo": null,
+    "busca_exata": "pilha de jornais antigos, brilho sem fantasia",
+    "busca_atmosfera": "pilha de jornais antigos, brilho sem fantasia",
+    "pexels_query": "newspaper archive stack",
+    "trecho_fala": "Talvez o ouro de Fawcett tenha brilhado sobretudo nas manchetes.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 283.3,
+    "txt_fim": 287.22,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_066.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipeup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "query_usada": "newspaper archive stack",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_066.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "newspaper archive stack",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 287.22,
+    "fim": 289.02,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "mulher à espera",
+    "arquivo": null,
+    "busca_exata": "mulher espera notícias Fawcett",
+    "busca_atmosfera": "mulher à janela esperando notícias",
+    "pexels_query": "woman waiting window",
+    "trecho_fala": "Por trás delas havia uma mulher à espera de notícias.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 289.01,
+    "txt_fim": 290.49,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c067_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "mulher espera notícias Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c067_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Vídeo: Mulher espera há quase 4 anos por cirurgia na rede pú",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c067_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Vídeo: Outubro rosa: mulheres enfrentam longa espera por con",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c067_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Em Brasília, Marcha das Mulheres Negras espera reunir 1 mi d",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c067_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Millicent Fawcett será a primeira mulher a ter uma estátua n",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 289.02,
+    "fim": 294.08,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "pai filho amigo",
+    "arquivo": null,
+    "busca_exata": "pai filho amigo não voltaram",
+    "busca_atmosfera": "retrato de família antigo, ausência e memória",
+    "pexels_query": "family portrait old",
+    "trecho_fala": "Um pai, um filho e um amigo que não voltaram.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "mulher à espera",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_068.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "family portrait old",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_068.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "family portrait old",
+        "tipo": "video"
+      }
+    ],
+    "txt_alvo_fala": 289.16,
+    "txt_inicio": 289.17,
+    "txt_fim": 293.93,
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 294.08,
+    "fim": 295.97,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "lugar na noite",
+    "arquivo": null,
+    "busca_exata": "história lugar noite",
+    "busca_atmosfera": "cadeira vazia em ambiente noturno",
+    "pexels_query": "empty chair night",
+    "trecho_fala": "Se outra história assim merece um lugar na sua noite,",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 296.07,
+    "txt_fim": 297.01,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c069_t0_4.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_right",
+    "query_usada": "história lugar noite",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c069_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "50 lugares famosos sob o manto da noite - MDig",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c069_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "50 lugares famosos sob o manto da noite - MDig",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c069_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "50 lugares famosos sob o manto da noite - MDig",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c069_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Uma Noite às Margens do Nilo | História para Dormir - YouTub",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 295.97,
+    "fim": 300.44,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "próximo arquivo",
+    "arquivo": null,
+    "busca_exata": "próximo arquivo tela",
+    "busca_atmosfera": "luz de tela em sala escura, transição final",
+    "pexels_query": "screen light room",
+    "trecho_fala": "o próximo arquivo pode começar aí mesmo,",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "lugar na sua noite",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_070.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slidedown",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "screen light room",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_070.mp4",
+        "fonte": "Pixabay (Vídeo)",

@@ -1,0 +1,888 @@
+### transcricao.json | PARTE 1/5 ###
+[
+  {
+    "inicio": 0.0,
+    "fim": 5.8,
+    "texto": "O coronel que entrou na selva do Brasil em 1925 e nunca mais voltou.",
+    "words": [
+      {
+        "p": "O",
+        "ini": 0.0,
+        "fim": 0.12
+      },
+      {
+        "p": "coronel",
+        "ini": 0.12,
+        "fim": 0.62
+      },
+      {
+        "p": "que",
+        "ini": 0.62,
+        "fim": 0.76
+      },
+      {
+        "p": "entrou",
+        "ini": 0.76,
+        "fim": 1.04
+      },
+      {
+        "p": "na",
+        "ini": 1.04,
+        "fim": 1.2
+      },
+      {
+        "p": "selva",
+        "ini": 1.2,
+        "fim": 1.48
+      },
+      {
+        "p": "do",
+        "ini": 1.48,
+        "fim": 1.58
+      },
+      {
+        "p": "Brasil",
+        "ini": 1.58,
+        "fim": 1.9
+      },
+      {
+        "p": "em",
+        "ini": 1.9,
+        "fim": 2.54
+      },
+      {
+        "p": "1925",
+        "ini": 2.54,
+        "fim": 3.8
+      },
+      {
+        "p": "e",
+        "ini": 3.8,
+        "fim": 4.62
+      },
+      {
+        "p": "nunca",
+        "ini": 4.62,
+        "fim": 4.98
+      },
+      {
+        "p": "mais",
+        "ini": 4.98,
+        "fim": 5.36
+      },
+      {
+        "p": "voltou.",
+        "ini": 5.36,
+        "fim": 5.8
+      }
+    ]
+  },
+  {
+    "inicio": 6.08,
+    "fim": 15.04,
+    "texto": "Em 1925, o coronel britânico Percy Harrison Fawcett partiu de Cuiabá rumo ao interior do Mato Grosso e desapareceu.",
+    "words": [
+      {
+        "p": "Em",
+        "ini": 6.08,
+        "fim": 6.58
+      },
+      {
+        "p": "1925,",
+        "ini": 6.58,
+        "fim": 7.66
+      },
+      {
+        "p": "o",
+        "ini": 8.04,
+        "fim": 8.32
+      },
+      {
+        "p": "coronel",
+        "ini": 8.32,
+        "fim": 8.76
+      },
+      {
+        "p": "britânico",
+        "ini": 8.76,
+        "fim": 9.34
+      },
+      {
+        "p": "Percy",
+        "ini": 9.34,
+        "fim": 9.78
+      },
+      {
+        "p": "Harrison",
+        "ini": 9.78,
+        "fim": 10.2
+      },
+      {
+        "p": "Fawcett",
+        "ini": 10.2,
+        "fim": 10.74
+      },
+      {
+        "p": "partiu",
+        "ini": 10.74,
+        "fim": 11.58
+      },
+      {
+        "p": "de",
+        "ini": 11.58,
+        "fim": 11.68
+      },
+      {
+        "p": "Cuiabá",
+        "ini": 11.68,
+        "fim": 12.14
+      },
+      {
+        "p": "rumo",
+        "ini": 12.14,
+        "fim": 12.56
+      },
+      {
+        "p": "ao",
+        "ini": 12.56,
+        "fim": 12.68
+      },
+      {
+        "p": "interior",
+        "ini": 12.68,
+        "fim": 12.98
+      },
+      {
+        "p": "do",
+        "ini": 12.98,
+        "fim": 13.18
+      },
+      {
+        "p": "Mato",
+        "ini": 13.18,
+        "fim": 13.42
+      },
+      {
+        "p": "Grosso",
+        "ini": 13.42,
+        "fim": 13.84
+      },
+      {
+        "p": "e",
+        "ini": 13.84,
+        "fim": 14.18
+      },
+      {
+        "p": "desapareceu.",
+        "ini": 14.18,
+        "fim": 15.04
+      }
+    ]
+  },
+  {
+    "inicio": 15.46,
+    "fim": 20.16,
+    "texto": "Seu último paradeiro confirmado é um acampamento chamado Dead Horse Camp,",
+    "words": [
+      {
+        "p": "Seu",
+        "ini": 15.46,
+        "fim": 16.04
+      },
+      {
+        "p": "último",
+        "ini": 16.04,
+        "fim": 16.4
+      },
+      {
+        "p": "paradeiro",
+        "ini": 16.4,
+        "fim": 16.9
+      },
+      {
+        "p": "confirmado",
+        "ini": 16.9,
+        "fim": 17.56
+      },
+      {
+        "p": "é",
+        "ini": 17.56,
+        "fim": 17.96
+      },
+      {
+        "p": "um",
+        "ini": 17.96,
+        "fim": 18.08
+      },
+      {
+        "p": "acampamento",
+        "ini": 18.08,
+        "fim": 18.64
+      },
+      {
+        "p": "chamado",
+        "ini": 18.64,
+        "fim": 19.12
+      },
+      {
+        "p": "Dead",
+        "ini": 19.12,
+        "fim": 19.42
+      },
+      {
+        "p": "Horse",
+        "ini": 19.42,
+        "fim": 19.76
+      },
+      {
+        "p": "Camp,",
+        "ini": 19.76,
+        "fim": 20.16
+      }
+    ]
+  },
+  {
+    "inicio": 20.5,
+    "fim": 25.12,
+    "texto": "o acampamento do cavalo morto de onde escreveu a esposa em 29 de maio.",
+    "words": [
+      {
+        "p": "o",
+        "ini": 20.5,
+        "fim": 20.94
+      },
+      {
+        "p": "acampamento",
+        "ini": 20.94,
+        "fim": 21.44
+      },
+      {
+        "p": "do",
+        "ini": 21.44,
+        "fim": 21.58
+      },
+      {
+        "p": "cavalo",
+        "ini": 21.58,
+        "fim": 21.94
+      },
+      {
+        "p": "morto",
+        "ini": 21.94,
+        "fim": 22.38
+      },
+      {
+        "p": "de",
+        "ini": 22.38,
+        "fim": 22.74
+      },
+      {
+        "p": "onde",
+        "ini": 22.74,
+        "fim": 23.0
+      },
+      {
+        "p": "escreveu",
+        "ini": 23.0,
+        "fim": 23.5
+      },
+      {
+        "p": "a",
+        "ini": 23.5,
+        "fim": 23.58
+      },
+      {
+        "p": "esposa",
+        "ini": 23.58,
+        "fim": 24.0
+      },
+      {
+        "p": "em",
+        "ini": 24.0,
+        "fim": 24.12
+      },
+      {
+        "p": "29",
+        "ini": 24.12,
+        "fim": 24.56
+      },
+      {
+        "p": "de",
+        "ini": 24.56,
+        "fim": 24.78
+      },
+      {
+        "p": "maio.",
+        "ini": 24.78,
+        "fim": 25.12
+      }
+    ]
+  },
+  {
+    "inicio": 25.5,
+    "fim": 28.64,
+    "texto": "Fawcett procurava uma cidade antiga que chamava de Z.",
+    "words": [
+      {
+        "p": "Fawcett",
+        "ini": 25.5,
+        "fim": 26.26
+      },
+      {
+        "p": "procurava",
+        "ini": 26.26,
+        "fim": 26.76
+      },
+      {
+        "p": "uma",
+        "ini": 26.76,
+        "fim": 26.92
+      },
+      {
+        "p": "cidade",
+        "ini": 26.92,
+        "fim": 27.22
+      },
+      {
+        "p": "antiga",
+        "ini": 27.22,
+        "fim": 27.76
+      },
+      {
+        "p": "que",
+        "ini": 27.76,
+        "fim": 27.9
+      },
+      {
+        "p": "chamava",
+        "ini": 27.9,
+        "fim": 28.3
+      },
+      {
+        "p": "de",
+        "ini": 28.3,
+        "fim": 28.48
+      },
+      {
+        "p": "Z.",
+        "ini": 28.48,
+        "fim": 28.64
+      }
+    ]
+  },
+  {
+    "inicio": 28.64,
+    "fim": 36.18,
+    "texto": "A imaginação popular encheu essa cidade de ouro e até hoje muita gente confunde o sumiço do homem com a prova de um tesouro,",
+    "words": [
+      {
+        "p": "A",
+        "ini": 28.64,
+        "fim": 29.2
+      },
+      {
+        "p": "imaginação",
+        "ini": 29.2,
+        "fim": 29.72
+      },
+      {
+        "p": "popular",
+        "ini": 29.72,
+        "fim": 30.14
+      },
+      {
+        "p": "encheu",
+        "ini": 30.14,
+        "fim": 30.58
+      },
+      {
+        "p": "essa",
+        "ini": 30.58,
+        "fim": 30.74
+      },
+      {
+        "p": "cidade",
+        "ini": 30.74,
+        "fim": 31.1
+      },
+      {
+        "p": "de",
+        "ini": 31.1,
+        "fim": 31.28
+      },
+      {
+        "p": "ouro",
+        "ini": 31.28,
+        "fim": 31.58
+      },
+      {
+        "p": "e",
+        "ini": 31.58,
+        "fim": 31.94
+      },
+      {
+        "p": "até",
+        "ini": 31.94,
+        "fim": 32.12
+      },
+      {
+        "p": "hoje",
+        "ini": 32.12,
+        "fim": 32.44
+      },
+      {
+        "p": "muita",
+        "ini": 32.44,
+        "fim": 32.74
+      },
+      {
+        "p": "gente",
+        "ini": 32.74,
+        "fim": 33.02
+      },
+      {
+        "p": "confunde",
+        "ini": 33.02,
+        "fim": 33.56
+      },
+      {
+        "p": "o",
+        "ini": 33.56,
+        "fim": 33.66
+      },
+      {
+        "p": "sumiço",
+        "ini": 33.66,
+        "fim": 34.14
+      },
+      {
+        "p": "do",
+        "ini": 34.14,
+        "fim": 34.3
+      },
+      {
+        "p": "homem",
+        "ini": 34.3,
+        "fim": 34.62
+      },
+      {
+        "p": "com",
+        "ini": 34.62,
+        "fim": 35.02
+      },
+      {
+        "p": "a",
+        "ini": 35.02,
+        "fim": 35.18
+      },
+      {
+        "p": "prova",
+        "ini": 35.18,
+        "fim": 35.48
+      },
+      {
+        "p": "de",
+        "ini": 35.48,
+        "fim": 35.62
+      },
+      {
+        "p": "um",
+        "ini": 35.62,
+        "fim": 35.7
+      },
+      {
+        "p": "tesouro,",
+        "ini": 35.7,
+        "fim": 36.18
+      }
+    ]
+  },
+  {
+    "inicio": 36.36,
+    "fim": 38.08,
+    "texto": "que ninguém jamais comprovou.",
+    "words": [
+      {
+        "p": "que",
+        "ini": 36.36,
+        "fim": 36.84
+      },
+      {
+        "p": "ninguém",
+        "ini": 36.84,
+        "fim": 37.14
+      },
+      {
+        "p": "jamais",
+        "ini": 37.14,
+        "fim": 37.52
+      },
+      {
+        "p": "comprovou.",
+        "ini": 37.52,
+        "fim": 38.08
+      }
+    ]
+  },
+  {
+    "inicio": 38.68,
+    "fim": 41.48,
+    "texto": "Fawcett não era um aventureiro de primeira viagem.",
+    "words": [
+      {
+        "p": "Fawcett",
+        "ini": 38.68,
+        "fim": 39.24
+      },
+      {
+        "p": "não",
+        "ini": 39.24,
+        "fim": 39.5
+      },
+      {
+        "p": "era",
+        "ini": 39.5,
+        "fim": 39.68
+      },
+      {
+        "p": "um",
+        "ini": 39.68,
+        "fim": 39.84
+      },
+      {
+        "p": "aventureiro",
+        "ini": 39.84,
+        "fim": 40.44
+      },
+      {
+        "p": "de",
+        "ini": 40.44,
+        "fim": 40.6
+      },
+      {
+        "p": "primeira",
+        "ini": 40.6,
+        "fim": 40.94
+      },
+      {
+        "p": "viagem.",
+        "ini": 40.94,
+        "fim": 41.48
+      }
+    ]
+  },
+  {
+    "inicio": 41.8,
+    "fim": 45.8,
+    "texto": "Militar e explorador, havia feito trabalhos de mapeamento na América do Sul",
+    "words": [
+      {
+        "p": "Militar",
+        "ini": 41.8,
+        "fim": 42.24
+      },
+      {
+        "p": "e",
+        "ini": 42.24,
+        "fim": 42.38
+      },
+      {
+        "p": "explorador,",
+        "ini": 42.38,
+        "fim": 42.94
+      },
+      {
+        "p": "havia",
+        "ini": 43.12,
+        "fim": 43.38
+      },
+      {
+        "p": "feito",
+        "ini": 43.38,
+        "fim": 43.7
+      },
+      {
+        "p": "trabalhos",
+        "ini": 43.7,
+        "fim": 44.18
+      },
+      {
+        "p": "de",
+        "ini": 44.18,
+        "fim": 44.3
+      },
+      {
+        "p": "mapeamento",
+        "ini": 44.3,
+        "fim": 44.84
+      },
+      {
+        "p": "na",
+        "ini": 44.84,
+        "fim": 45.02
+      },
+      {
+        "p": "América",
+        "ini": 45.02,
+        "fim": 45.32
+      },
+      {
+        "p": "do",
+        "ini": 45.32,
+        "fim": 45.54
+      },
+      {
+        "p": "Sul",
+        "ini": 45.54,
+        "fim": 45.8
+      }
+    ]
+  },
+  {
+    "inicio": 45.8,
+    "fim": 49.68,
+    "texto": "e recebido o reconhecimento da Real Sociedade Geográfica, em Londres.",
+    "words": [
+      {
+        "p": "e",
+        "ini": 45.8,
+        "fim": 46.4
+      },
+      {
+        "p": "recebido",
+        "ini": 46.4,
+        "fim": 46.86
+      },
+      {
+        "p": "o",
+        "ini": 46.86,
+        "fim": 47.0
+      },
+      {
+        "p": "reconhecimento",
+        "ini": 47.0,
+        "fim": 47.56
+      },
+      {
+        "p": "da",
+        "ini": 47.56,
+        "fim": 47.76
+      },
+      {
+        "p": "Real",
+        "ini": 47.76,
+        "fim": 47.98
+      },
+      {
+        "p": "Sociedade",
+        "ini": 47.98,
+        "fim": 48.48
+      },
+      {
+        "p": "Geográfica,",
+        "ini": 48.48,
+        "fim": 49.08
+      },
+      {
+        "p": "em",
+        "ini": 49.22,
+        "fim": 49.3
+      },
+      {
+        "p": "Londres.",
+        "ini": 49.3,
+        "fim": 49.68
+      }
+    ]
+  },
+  {
+    "inicio": 50.16,
+    "fim": 53.1,
+    "texto": "Conhecia rios, fronteiras e longas marchas.",
+    "words": [
+      {
+        "p": "Conhecia",
+        "ini": 50.16,
+        "fim": 50.8
+      },
+      {
+        "p": "rios,",
+        "ini": 50.8,
+        "fim": 51.22
+      },
+      {
+        "p": "fronteiras",
+        "ini": 51.46,
+        "fim": 51.98
+      },
+      {
+        "p": "e",
+        "ini": 51.98,
+        "fim": 52.2
+      },
+      {
+        "p": "longas",
+        "ini": 52.2,
+        "fim": 52.64
+      },
+      {
+        "p": "marchas.",
+        "ini": 52.64,
+        "fim": 53.1
+      }
+    ]
+  },
+  {
+    "inicio": 53.38,
+    "fim": 57.88,
+    "texto": "Essa experiência ajuda a explicar por que tanta gente acreditou que ele voltaria.",
+    "words": [
+      {
+        "p": "Essa",
+        "ini": 53.38,
+        "fim": 53.76
+      },
+      {
+        "p": "experiência",
+        "ini": 53.76,
+        "fim": 54.24
+      },
+      {
+        "p": "ajuda",
+        "ini": 54.24,
+        "fim": 54.84
+      },
+      {
+        "p": "a",
+        "ini": 54.84,
+        "fim": 54.98
+      },
+      {
+        "p": "explicar",
+        "ini": 54.98,
+        "fim": 55.34
+      },
+      {
+        "p": "por",
+        "ini": 55.34,
+        "fim": 55.68
+      },
+      {
+        "p": "que",
+        "ini": 55.68,
+        "fim": 55.78
+      },
+      {
+        "p": "tanta",
+        "ini": 55.78,
+        "fim": 56.16
+      },
+      {
+        "p": "gente",
+        "ini": 56.16,
+        "fim": 56.48
+      },
+      {
+        "p": "acreditou",
+        "ini": 56.48,
+        "fim": 57.06
+      },
+      {
+        "p": "que",
+        "ini": 57.06,
+        "fim": 57.2
+      },
+      {
+        "p": "ele",
+        "ini": 57.2,
+        "fim": 57.34
+      },
+      {
+        "p": "voltaria.",
+        "ini": 57.34,
+        "fim": 57.88
+      }
+    ]
+  },
+  {
+    "inicio": 57.88,
+    "fim": 65.14,
+    "texto": "Para a jornada decisiva, escolheu um grupo mínimo, seu filho mais velho, Jack, e Raleigh Grimmel,",
+    "words": [
+      {
+        "p": "Para",
+        "ini": 57.88,
+        "fim": 58.76
+      },
+      {
+        "p": "a",
+        "ini": 58.76,
+        "fim": 58.92
+      },
+      {
+        "p": "jornada",
+        "ini": 58.92,
+        "fim": 59.38
+      },
+      {
+        "p": "decisiva,",
+        "ini": 59.38,
+        "fim": 60.02
+      },
+      {
+        "p": "escolheu",
+        "ini": 60.28,
+        "fim": 61.24
+      },
+      {
+        "p": "um",
+        "ini": 61.24,
+        "fim": 61.34
+      },
+      {
+        "p": "grupo",
+        "ini": 61.34,
+        "fim": 61.56
+      },
+      {
+        "p": "mínimo,",
+        "ini": 61.56,
+        "fim": 61.9
+      },
+      {
+        "p": "seu",
+        "ini": 62.18,
+        "fim": 62.4
+      },
+      {
+        "p": "filho",
+        "ini": 62.4,
+        "fim": 62.66
+      },
+      {
+        "p": "mais",
+        "ini": 62.66,
+        "fim": 62.88
+      },
+      {
+        "p": "velho,",
+        "ini": 62.88,
+        "fim": 63.22
+      },
+      {
+        "p": "Jack,",
+        "ini": 63.28,
+        "fim": 63.58
+      },
+      {
+        "p": "e",
+        "ini": 63.9,
+        "fim": 64.42
+      },
+      {
+        "p": "Raleigh",
+        "ini": 64.42,
+        "fim": 64.76
+      },
+      {
+        "p": "Grimmel,",

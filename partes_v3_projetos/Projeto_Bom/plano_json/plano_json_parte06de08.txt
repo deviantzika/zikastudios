@@ -1,0 +1,432 @@
+### plano.json | PARTE 6/8 ###
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 210.68,
+    "fim": 216.0,
+    "nivel": "GENERICA",
+    "entidade_alvo": "escavação arqueológica",
+    "arquivo": null,
+    "busca_exata": "escavação arqueológica floresta",
+    "busca_atmosfera": "ferramentas de escavação e solo úmido",
+    "pexels_query": "excavation tools soil",
+    "trecho_fala": "",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_050.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipeup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "excavation tools soil",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_050.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "excavation tools soil",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 216.0,
+    "fim": 222.0,
+    "nivel": "GENERICA",
+    "entidade_alvo": "mapa histórico",
+    "arquivo": null,
+    "busca_exata": "mapa histórico expedição",
+    "busca_atmosfera": "sala de mapas e arquivos históricos",
+    "pexels_query": "map room archive",
+    "trecho_fala": "",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c051_t0_2.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "query_usada": "mapa histórico expedição",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c051_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Quadro Mapa de Expedição de Navegação | Móvel de Antiquário ",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c051_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Acervo do Conhecimento Histórico: Mapas Antigos do Brasil",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c051_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Mapas históricos mostrando a evolução territorial do Brasil",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c051_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Mapa do Brasil de 1850 - Mapa Histórico do Brasil",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 222.0,
+    "fim": 228.0,
+    "nivel": "GENERICA",
+    "entidade_alvo": "pista arqueológica",
+    "arquivo": null,
+    "busca_exata": "pista arqueológica selva",
+    "busca_atmosfera": "fragmentos de cerâmica no solo, registro sóbrio",
+    "pexels_query": "pottery shards soil",
+    "trecho_fala": "",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_052.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipeleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "pottery shards soil",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_052.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "pottery shards soil",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 228.0,
+    "fim": 234.0,
+    "nivel": "GENERICA",
+    "entidade_alvo": "capítulo arqueológico",
+    "arquivo": null,
+    "busca_exata": "capítulo arqueologia Xingu",
+    "busca_atmosfera": "clareira de escavação na floresta",
+    "pexels_query": "forest clearing dig",
+    "trecho_fala": "",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c053_t0_2.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "capítulo arqueologia Xingu",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c053_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Bio-historical diversity, sustainability and collaboration i",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c053_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "UMA VIAGEM DE IMERSÃO NO PARQUE INDÍGENA DO XINGU - YouTube",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c053_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Alto Xingu já era ocupado pelos índios há mais de mil anos –",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c053_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Xingu ganha réplica em 3D de gruta sagrada",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 234.0,
+    "fim": 237.76,
+    "nivel": "GENERICA",
+    "entidade_alvo": "arquivo arqueológico",
+    "arquivo": null,
+    "busca_exata": "arquivo arqueológico floresta",
+    "busca_atmosfera": "caderno de campo arqueológico sobre mesa",
+    "pexels_query": "archaeology field notebook",
+    "trecho_fala": "",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_054.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipedown",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "query_usada": "archaeology field notebook",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_054.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "archaeology field notebook",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 237.76,
+    "fim": 241.22,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "mapa pista capítulo",
+    "arquivo": null,
+    "busca_exata": "mapa pista capítulo",
+    "busca_atmosfera": "mapa antigo e bússola, ritmo de investigação",
+    "pexels_query": "old map compass",
+    "trecho_fala": "Mais um mapa. Mais uma pista. Mais um capítulo.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 237.76,
+    "txt_fim": 241.07,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c055_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_out",
+    "query_usada": "mapa pista capítulo",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c055_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "El mapa del Capítulo 2 de Fortnite y el primero son más simi",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c055_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Así es el nuevo mapa de la Temporada 2 de Fortnite Capítulo ",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c055_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "mapa-pista-1750258250 (1) | PDF",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c055_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Mapa de Pista 2024 | PDF",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 241.22,
+    "fim": 244.46,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "fome e doença",
+    "arquivo": null,
+    "busca_exata": "fome doença final sem glória",
+    "busca_atmosfera": "fogueira apagada em acampamento vazio",
+    "pexels_query": "empty camp fire",
+    "trecho_fala": "Fome e doença oferecem um final sem glória.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_056.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "smoothright",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "empty camp fire",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_056.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "empty camp fire",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 244.46,
+    "fim": 249.86,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "território com história",
+    "arquivo": null,
+    "busca_exata": "território donos regras história",
+    "busca_atmosfera": "aldeia à beira do rio, território habitado",
+    "pexels_query": "river bank village",
+    "trecho_fala": "Um conflito obriga a olhar para um território que já tinha donos, regras e história.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 247.69,
+    "txt_fim": 249.71,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c057_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "query_usada": "território donos regras história",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c057_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Formação do território brasileiro - História e principais ca",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c057_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Formação do Território Brasileiro: História | PDF",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 249.86,
+    "fim": 253.3,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "cenário não vazio",
+    "arquivo": null,
+    "busca_exata": "cenário vazio europeu",
+    "busca_atmosfera": "clareira de floresta com presença humana discreta",
+    "pexels_query": "empty forest clearing",
+    "trecho_fala": "E que não era um cenário vazio à espera de um europeu.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_058.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "empty forest clearing",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_058.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "empty forest clearing",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 253.3,
+    "fim": 258.0,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "explicação simples e dura",
+    "arquivo": null,
+    "busca_exata": "explicação simples e dura",
+    "busca_atmosfera": "acampamento noturno vazio, clima duro",
+    "pexels_query": "expedition camp night",
+    "trecho_fala": "A explicação mais simples e dura é que a expedição não sobreviveu",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c059_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "explicação simples e dura",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c059_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "explicação simples, clara e com exemplos reais que tira as d",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c059_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "📕Orações Subordinadas Temporais: Guia Prático | Explicação S",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c059_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Matrizes, Explicação Fácil e Simples | PDF",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c059_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Explicação interativa de introdução a geometria – Prof. Tati",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 258.0,
+    "fim": 263.5,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "doença fome violência",
+    "arquivo": null,
+    "busca_exata": "doença fome violência perigos",
+    "busca_atmosfera": "frasco médico e acampamento, perigos concretos",
+    "pexels_query": "medical bottle camp",
+    "trecho_fala": "por doença, fome, violência ou uma combinação desses perigos.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "doença, fome, violência",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 258.79,
+    "txt_fim": 262.99,
+    "txt_alvo_fala": 258.94,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_060.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wiperight",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "query_usada": "medical bottle camp",

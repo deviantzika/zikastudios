@@ -1,0 +1,428 @@
+### ZikaVideo.tsx | PARTE 1/3 ###
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import React, { useEffect, useState } from "react";
+
+import {
+  AbsoluteFill,
+  Audio,
+  Img,
+  Sequence,
+  OffthreadVideo,
+  continueRender,
+  delayRender,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+
+import { loadFont as loadAnton } from "@remotion/google-fonts/Anton";
+import { loadFont as loadOswald } from "@remotion/google-fonts/Oswald";
+import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
+import { loadFont as loadBebasNeue } from "@remotion/google-fonts/BebasNeue";
+import { loadFont as loadPoppins } from "@remotion/google-fonts/Poppins";
+import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
+import { loadFont as loadPlusJakartaSans } from "@remotion/google-fonts/PlusJakartaSans";
+import { loadFont as loadRobotoCondensed } from "@remotion/google-fonts/RobotoCondensed";
+import { loadFont as loadArchivoBlack } from "@remotion/google-fonts/ArchivoBlack";
+import { loadFont as loadBarlowCondensed } from "@remotion/google-fonts/BarlowCondensed";
+import { loadFont as loadTeko } from "@remotion/google-fonts/Teko";
+import { loadFont as loadFjallaOne } from "@remotion/google-fonts/FjallaOne";
+import { loadFont as loadRussoOne } from "@remotion/google-fonts/RussoOne";
+import { loadFont as loadSpaceGrotesk } from "@remotion/google-fonts/SpaceGrotesk";
+import { loadFont as loadDMSans } from "@remotion/google-fonts/DMSans";
+import { loadFont as loadRubik } from "@remotion/google-fonts/Rubik";
+import { loadFont as loadKanit } from "@remotion/google-fonts/Kanit";
+
+const FONT_LOADERS: Record<string, (style?: any, opts?: any) => any> = {
+  "Anton": loadAnton,
+  "Oswald": loadOswald,
+  "Montserrat": loadMontserrat,
+  "Bebas Neue": loadBebasNeue,
+  "Poppins": loadPoppins,
+  "Inter": loadInter,
+  "Plus Jakarta Sans": loadPlusJakartaSans,
+  "Roboto Condensed": loadRobotoCondensed,
+  "Archivo Black": loadArchivoBlack,
+  "Barlow Condensed": loadBarlowCondensed,
+  "Teko": loadTeko,
+  "Fjalla One": loadFjallaOne,
+  "Russo One": loadRussoOne,
+  "Space Grotesk": loadSpaceGrotesk,
+  "DM Sans": loadDMSans,
+  "Rubik": loadRubik,
+  "Kanit": loadKanit,
+};
+
+const FONTES_SO_400 = new Set(["Anton", "Bebas Neue", "Archivo Black", "Fjalla One", "Russo One"]);
+const FONTES_SISTEMA = new Set(["Arial", "Consolas", "Impact"]);
+
+function pesoSeguro(fonte: string, pesoDesejado: number): number {
+  return FONTES_SO_400.has(fonte) ? 400 : pesoDesejado;
+}
+
+// Peso (espessura) escolhido na interface para o texto de impacto e o titulo do aviso
+function pesoDoTexto(cfg: any): number {
+  const v = Number(cfg?.texto_peso);
+  if (!Number.isFinite(v) || v < 100 || v > 900) return 800;
+  return Math.round(v / 100) * 100;
+}
+
+async function carregarFontesDoProjeto(cfg: any) {
+  const usadas = new Set<string>();
+  const chaves = [cfg?.texto_fonte, cfg?.legenda_fonte];
+  for (const nome of chaves) {
+    if (
+      nome &&
+      typeof nome === "string" &&
+      !FONTES_SISTEMA.has(nome) &&
+      FONT_LOADERS[nome]
+    ) {
+      usadas.add(nome);
+    }
+  }
+  if (usadas.size === 0) usadas.add("Anton");
+
+  const promessas: Promise<any>[] = [];
+  usadas.forEach((nome) => {
+    const carregada = FONT_LOADERS[nome]("normal", {
+      subsets: ["latin"],
+      ignoreTooManyRequestsWarning: true,
+    });
+    if (carregada && typeof carregada.waitUntilDone === "function") {
+      promessas.push(carregada.waitUntilDone());
+    }
+  });
+  await Promise.allSettled(promessas);
+}
+
+const easeOutExpo = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const easeInOutCubic = (x: number) =>
+  x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+function getKenBurnsTransform(anim: string, progC: number, kbPct: number): string {
+  const shift = kbPct * 22;
+  const sBase = 1 + kbPct * 0.65;
+  switch (anim) {
+    case "zoom_out":
+      return `scale(${(1 + kbPct * (1 - progC)).toFixed(4)})`;
+    case "pan_left":
+      return `translateX(${(-shift * (progC - 0.5)).toFixed(2)}%) scale(${sBase.toFixed(4)})`;
+    case "pan_right":
+      return `translateX(${(shift * (progC - 0.5)).toFixed(2)}%) scale(${sBase.toFixed(4)})`;
+    case "diag_tl_br":
+      return `translate(${(shift * 0.6 * (progC - 0.5)).toFixed(2)}%, ${(shift * 0.4 * (progC - 0.5)).toFixed(2)}%) scale(${sBase.toFixed(4)})`;
+    case "diag_br_tl":
+      return `translate(${(-shift * 0.6 * (progC - 0.5)).toFixed(2)}%, ${(-shift * 0.4 * (progC - 0.5)).toFixed(2)}%) scale(${sBase.toFixed(4)})`;
+    default:
+      return `scale(${(1 + kbPct * progC).toFixed(4)})`;
+  }
+}
+
+// Granulado: o ruido de cada variacao e gerado UMA vez e reaproveitado (mesmo visual, render bem mais leve)
+const GRAIN_VARIANTES = 16;
+const grainCache = new Map<string, ImageData>();
+
+function obterRuidoGrao(ctx: CanvasRenderingContext2D, w: number, h: number, variante: number): ImageData {
+  const chave = `${w}x${h}:${variante}`;
+  const existente = grainCache.get(chave);
+  if (existente) return existente;
+
+  const imgData = ctx.createImageData(w, h);
+  const data = imgData.data;
+
+  let s = (((variante + 1) * 2654435761) + 1013904223) >>> 0;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+
+  for (let i = 0; i < data.length; i += 4) {
+    // Distribuição suave em torno de 128 (película fina de cinema, sem pixels duros)
+    const v = Math.floor(128 + (rand() + rand() - 1) * 115);
+    data[i] = v;
+    data[i + 1] = v;
+    data[i + 2] = v;
+    data[i + 3] = 255;
+  }
+  grainCache.set(chave, imgData);
+  return imgData;
+}
+
+const FilmGrainOverlay: React.FC<{ intensity: number }> = ({ intensity }) => {
+  const frame = useCurrentFrame();
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+
+  // Atualiza a cada 2 frames (película natural)
+  const seed = Math.floor(frame / 2);
+  const variante = seed % GRAIN_VARIANTES;
+
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || intensity <= 0) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.putImageData(obterRuidoGrao(ctx, canvas.width, canvas.height, variante), 0, 0);
+  }, [variante, intensity]);
+
+  if (intensity <= 0) return null;
+
+  // Opacidade fina e equilibrada para 4K CRF 17
+  const opacity = Math.min(0.25, intensity * 0.032);
+
+  return (
+    <AbsoluteFill
+      style={{
+        pointerEvents: "none",
+        zIndex: 2,
+        opacity,
+        mixBlendMode: "overlay",
+      }}
+    >
+      <canvas
+        ref={canvasRef}
+        width={960}
+        height={540}
+        style={{
+          width: "100%",
+          height: "100%",
+          imageRendering: "auto",
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+export const ZikaVideo: React.FC<{ timeline?: any }> = ({ timeline }) => {
+  const [data, setData] = useState<any>(timeline ?? null);
+  const [handle] = useState(() => delayRender("Carregando timeline.json"));
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+
+  useEffect(() => {
+    const carregar = async (d: any) => {
+      await carregarFontesDoProjeto(d?.config);
+      setData(d);
+      try {
+      await document.fonts.ready;
+    } catch {
+      // fonte indisponível, segue com fallback
+    }
+      continueRender(handle);
+    };
+
+    if (timeline) {
+      carregar(timeline);
+      return;
+    }
+
+    fetch(staticFile("timeline.json"))
+      .then((r) => r.json())
+      .then(carregar)
+      .catch((err) => {
+        console.error("Erro ao carregar timeline.json:", err);
+        setData(null);
+        continueRender(handle);
+      });
+  }, [handle, timeline]);
+
+  if (!data) {
+    return (
+      <AbsoluteFill
+        style={{
+          backgroundColor: "#000",
+          justifyContent: "center",
+          alignItems: "center",
+          color: "#fff",
+          fontFamily: "sans-serif",
+        }}
+      >
+        Carregando timeline do ZikaStudios...
+      </AbsoluteFill>
+    );
+  }
+
+  const cfg = data.config || {};
+  const atrasoVozSeg = Number(data.atraso_voz_seg ?? 0);
+  const atrasoVozFrames = Math.round(atrasoVozSeg * fps);
+  const tempoAtualSeg = frame / fps;
+  const durTotalSeg = Number(data.duracao_seg ?? durationInFrames / fps);
+  const cenas: any[] = data.cenas || [];
+  const sfxEventos: any[] = data.sfx_eventos || [];
+
+  const avisoAtivoCfg = !!cfg.aviso_inicial_ativo;
+  const avisoDur = Number(cfg.aviso_inicial_duracao ?? 3.0);
+  const avisoOn = avisoAtivoCfg && tempoAtualSeg < avisoDur;
+
+  const fadeInSeg = Number(cfg.fade_in_inicial_seg ?? 0.7);
+  const fadeOutSeg = Number(cfg.fade_out_final_seg ?? 1.2);
+  const margemFinalSeg = Math.max(fadeOutSeg, Number(cfg.margem_final_seg ?? 2.0));
+
+  // Rampa de fade-out da trilha sonora nos últimos segundos
+  const bgmBaseVol = Number(cfg.trilha_volume ?? 0.1);
+  const getBgmVolume = (f: number) => {
+    const t = f / fps;
+    if (t > durTotalSeg - margemFinalSeg) {
+      const p = Math.max(0, Math.min(1, (durTotalSeg - t) / Math.max(0.2, margemFinalSeg)));
+      return bgmBaseVol * p;
+    }
+    return bgmBaseVol;
+  };
+
+  // Identifica se existe Card ou Impacto ativo agora (para ocultar legenda)
+  const cenaAtual = cenas.find((c) => tempoAtualSeg >= c.inicio && tempoAtualSeg < c.fim);
+  const temImpactoAtivo =
+    !avisoOn &&
+    !!cenaAtual?.texto_impacto &&
+    tempoAtualSeg >= (cenaAtual.txt_inicio ?? cenaAtual.inicio) &&
+    tempoAtualSeg < (cenaAtual.txt_fim ?? cenaAtual.fim);
+
+  const cenaCardAtiva =
+    !avisoOn && !temImpactoAtivo
+      ? cenas.find((c) => {
+          if (!c.texto_tela) return false;
+          const tIni = c.txt_inicio ?? c.inicio;
+          const tFim = Math.min(c.txt_fim ?? c.fim, Math.max(tIni + 0.6, c.fim - 0.5));
+          return tempoAtualSeg >= tIni && tempoAtualSeg < tFim;
+        })
+      : null;
+
+  // Fade preto (abertura, pós-aviso e encerramento)
+  let blackOp = 0;
+  if (tempoAtualSeg < fadeInSeg) {
+    blackOp = 1 - tempoAtualSeg / Math.max(0.1, fadeInSeg);
+  } else if (
+    avisoAtivoCfg &&
+    cenas[0] &&
+    tempoAtualSeg >= cenas[0].inicio &&
+    tempoAtualSeg < cenas[0].inicio + fadeInSeg
+  ) {
+    blackOp = 1 - (tempoAtualSeg - cenas[0].inicio) / Math.max(0.1, fadeInSeg);
+  } else if (tempoAtualSeg > durTotalSeg - fadeOutSeg) {
+    blackOp = Math.min(
+      1,
+      (tempoAtualSeg - (durTotalSeg - fadeOutSeg)) / Math.max(0.1, fadeOutSeg)
+    );
+  }
+
+  // Legenda sincronizada (oculta automaticamente se houver Aviso, Card ou Impacto)
+  let legendaAtiva = "";
+  const temOverlay = avisoOn || temImpactoAtivo || !!cenaCardAtiva;
+  if (cfg.ativar_legendas && !temOverlay) {
+    for (const seg of data.transcricao || []) {
+      const ini = (seg.inicio || 0) + atrasoVozSeg;
+      const fim = (seg.fim || 0) + atrasoVozSeg;
+      if (tempoAtualSeg >= ini && tempoAtualSeg <= fim) {
+        legendaAtiva = seg.texto || "";
+        break;
+      }
+    }
+  }
+
+  const trDur = Number(cfg.transicao_duracao_seg ?? 0.4);
+  const trFrames = Math.max(1, Math.round(trDur * fps));
+
+  const fonteGlobal = cfg.texto_fonte || "Anton";
+  const fonteLegenda = cfg.legenda_fonte || "Anton";
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#000" }}>
+
+      {/* Narração */}
+      {data.narracao && (
+        <Sequence from={atrasoVozFrames}>
+          <Audio src={staticFile(data.narracao)} volume={Number(cfg.voz_volume ?? 1.0)} />
+        </Sequence>
+      )}
+
+      {/* Trilha sonora com fade out suave no encerramento */}
+      {data.trilha && <Audio src={staticFile(data.trilha)} volume={getBgmVolume} loop />}
+
+      {/* SFX reais vindos do SFXManager (data.sfx_eventos) */}
+      {sfxEventos.map((ev: any, idx: number) => {
+        if (!ev.arquivo) return null;
+        const fromF = Math.max(0, Math.round(Number(ev.start_sec ?? 0) * fps));
+        const durF = ev.dur_sec ? Math.max(1, Math.round(Number(ev.dur_sec) * fps)) : undefined;
+        const baseVol = Number(ev.volume_final ?? ev.volume ?? 0.25);
+        const fadeInF = Math.max(0, Math.round(Number(ev.fade_in_sec ?? 0) * fps));
+        const fadeOutF = Math.max(0, Math.round(Number(ev.fade_out_sec ?? 0) * fps));
+
+        const getSfxVol = (f: number) => {
+          let mult = 1;
+          if (fadeInF > 0 && f < fadeInF) mult = Math.min(mult, f / fadeInF);
+          if (durF && fadeOutF > 0 && f > durF - fadeOutF) {
+            mult = Math.min(mult, Math.max(0, (durF - f) / fadeOutF));
+          }
+          return baseVol * mult;
+        };
+
+        return (
+          <Sequence key={`sfx-${idx}`} from={fromF} durationInFrames={durF}>
+            <Audio src={staticFile(ev.arquivo)} volume={getSfxVol} />
+          </Sequence>
+        );
+      })}
+
+      {/* Cenas com sobreposição real para transições sem tela preta */}
+      {cenas.map((cena: any, i: number) => {
+        const from = Math.max(0, Math.round(cena.inicio * fps));
+        const durBase = Math.max(1, Math.round((cena.fim - cena.inicio) * fps));
+        const extendFrames = i < cenas.length - 1 ? trFrames : 0;
+        return (
+          <Sequence key={cena.idx ?? i} from={from} durationInFrames={durBase + extendFrames}>
+            <CenaItem
+              cena={cena}
+              cfg={cfg}
+              durBase={durBase}
+              trFrames={i > 0 ? trFrames : 0}
+              trDur={trDur}
+              isLast={i === cenas.length - 1}
+            />
+          </Sequence>
+        );
+      })}
+
+      {/* Vinheta */}
+      {cfg.ativar_vinheta !== false && (
+        <AbsoluteFill
+          style={{
+            pointerEvents: "none",
+            background: "radial-gradient(circle, rgba(0,0,0,0) 58%, rgba(0,0,0,0.55) 100%)",
+          }}
+        />
+      )}
+
+      {/* Granulado real — fica SOMENTE em cima de vídeos/imagens e fundo, POR TRÁS de textos, cards e legendas */}
+      <FilmGrainOverlay intensity={Number(cfg.granulado_intensidade ?? cfg.granulado ?? 1)} />
+
+      {/* Aviso Inicial (3.0s) — limpo, por cima do granulado */}
+      {avisoOn && (
+        <AbsoluteFill style={{ backgroundColor: "#000" }}>
+          {data.aviso_bg_video && (
+            <OffthreadVideo
+              src={staticFile(data.aviso_bg_video)}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                filter: "blur(20px) brightness(0.42)",
+                transform: "scale(1.08)",
+              }}
+              muted
+            />
+          )}
+          <AbsoluteFill
+            style={{
+              backgroundColor: "rgba(0,0,0,0.35)",
+              justifyContent: "center",
+              alignItems: "center",
+              textAlign: "center",
+              padding: "0 80px",
+              gap: Number(cfg.aviso_inicial_gap ?? 24),
+            }}
+          >
+            <div
+              style={{
+                fontFamily: `'${fonteGlobal}', sans-serif`,
+                color: cfg.aviso_inicial_cor_titulo || "#E60000",
+                fontSize: Number(cfg.aviso_inicial_tamanho ?? 86),
+                fontWeight: pesoSeguro(fonteGlobal, pesoDoTexto(cfg)),

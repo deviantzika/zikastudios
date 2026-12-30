@@ -1,0 +1,426 @@
+### plano.json | PARTE 3/8 ###
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c019_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "1925: Militares fazem levante em Mato Grosso, mas são contid",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c019_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "LENDAS E CIÊNCIA: as cidades perdidas de Mato Grosso e a bus",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 89.6,
+    "fim": 94.0,
+    "nivel": "EXATO",
+    "entidade_alvo": "Floresta Amazônica",
+    "arquivo": null,
+    "busca_exata": "Floresta Amazônica cerrado expedição",
+    "busca_atmosfera": "dossel da floresta com neblina, transição cerrado-mata",
+    "pexels_query": "rainforest canopy mist",
+    "trecho_fala": "Entre o cerrado e a floresta amazônica, sem resgate aéreo",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 91.27,
+    "txt_fim": 94.0,
+    "txt_alvo_fala": 91.42,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_020.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "smoothright",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "rainforest canopy mist",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_020.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "rainforest canopy mist",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 94.0,
+    "fim": 97.43,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "febre na marcha",
+    "arquivo": null,
+    "busca_exata": "febre marcha expedição 1925",
+    "busca_atmosfera": "homem febril em rede, ambiente úmido e silencioso",
+    "pexels_query": "sick man hammock",
+    "trecho_fala": "e sem comunicação imediata, uma febre podia interromper a marcha.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 97.53,
+    "txt_fim": 98.59,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c021_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_right",
+    "query_usada": "febre marcha expedição 1925",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c021_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "1925: Arthur Bernardes recebe informe diário sobre marcha ..",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c021_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "1925 Floresta View Dr, Tampa, FL 33618 | Febre Frameworks",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c021_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "1925 Floresta View Dr, Tampa, FL 33618 | Febre Frameworks",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c021_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "1925 Floresta View Dr, Tampa, FL 33618 | Febre Frameworks",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 97.43,
+    "fim": 101.82,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "erro de rota",
+    "arquivo": null,
+    "busca_exata": "erro de rota mantimentos expedição",
+    "busca_atmosfera": "travessia lamacenta e suprimentos escassos",
+    "pexels_query": "muddy river crossing",
+    "trecho_fala": "Um erro de rota podia consumir os mantimentos.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "interromper a marcha",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_022.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipeup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "muddy river crossing",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_022.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "muddy river crossing",
+        "tipo": "video"
+      }
+    ],
+    "txt_alvo_fala": 97.68,
+    "txt_inicio": 97.58,
+    "txt_fim": 101.67,
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 101.82,
+    "fim": 106.0,
+    "nivel": "EXATO",
+    "entidade_alvo": "Nina",
+    "arquivo": null,
+    "busca_exata": "Nina esposa Fawcett carta",
+    "busca_atmosfera": "mulher escrevendo carta à luz baixa",
+    "pexels_query": "woman writing letter",
+    "trecho_fala": "Na carta enviada à esposa Nina, Fawcett demonstrava confiança",
+    "texto_tela": "Nina",
+    "tipo_texto": "pessoa",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 103.59,
+    "txt_fim": 105.5,
+    "txt_alvo_fala": 103.74,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c023_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "Nina esposa Fawcett carta",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c023_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Sienna Miller On Why Nina Fawcett \"Wasn't Just A Wife\" | Bri",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c023_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Sienna Miller On Why Nina Fawcett \"Wasn't Just A Wife\" | Bri",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c023_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Jaclyn Smith recordó la última carta que le escribió su gran",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 106.0,
+    "fim": 109.8,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "confiança na carta",
+    "arquivo": null,
+    "busca_exata": "Fawcett confiança fracasso carta",
+    "busca_atmosfera": "carta manuscrita em close, sem sensacionalismo",
+    "pexels_query": "handwritten letter paper",
+    "trecho_fala": "e dizia que ela não precisava temer um fracasso.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "temer um fracasso",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 108.63,
+    "txt_fim": 109.65,
+    "txt_alvo_fala": 108.78,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_024.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideleft",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_in",
+    "query_usada": "handwritten letter paper",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_024.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "handwritten letter paper",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 109.8,
+    "fim": 113.74,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "notícia confirmada",
+    "arquivo": null,
+    "busca_exata": "notícia confirmada Fawcett desaparecimento",
+    "busca_atmosfera": "caixa de correio vazia, silêncio e espera",
+    "pexels_query": "empty mailbox",
+    "trecho_fala": "Depois disso, nenhuma outra notícia confirmada chegou.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c025_t0_2.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "notícia confirmada Fawcett desaparecimento",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c025_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Centenário do Desaparecimento do Coronel Fawcett - Mutirum",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c025_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "O Mistério Do Desaparecimento De Percy Fawcett: 100 Anos De ",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c025_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Barra do Garças Comemora 100 Anos do Desaparecimento do Coro",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c025_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Casos Misteriosos: La misteriosa desaparición del coronel Fa",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 113.74,
+    "fim": 118.36,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "demora da viagem",
+    "arquivo": null,
+    "busca_exata": "demora viagem Fawcett",
+    "busca_atmosfera": "janela com chuva, espera prolongada",
+    "pexels_query": "waiting window rain",
+    "trecho_fala": "A demora, no começo, podia ser explicada pela própria viagem.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_026.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slidedown",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "waiting window rain",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_026.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "waiting window rain",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 118.36,
+    "fim": 121.36,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "meses viram anos",
+    "arquivo": null,
+    "busca_exata": "meses viraram anos Fawcett",
+    "busca_atmosfera": "páginas de calendário antigo passando",
+    "pexels_query": "old calendar pages",
+    "trecho_fala": "Só que os meses viraram anos. Nas décadas seguintes,",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c027_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "query_usada": "meses viraram anos Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c027_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Converter De Meses Para Anos",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c027_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Transformar Meses Em Anos - NAZAEDU",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c027_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Nome de Ryan O'Neal é incluído em lápide de ícone feminino d",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c027_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Farrah Fawcett's Style Through the Years: Photos",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 121.36,
+    "fim": 126.38,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "expedições posteriores",
+    "arquivo": null,
+    "busca_exata": "expedições Alto Xingu décadas",
+    "busca_atmosfera": "mapa de rota e equipamento de busca",
+    "pexels_query": "expedition map route",
+    "trecho_fala": "mais de uma dezena de expedições tentaram refazer o caminho",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_028.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "expedition map route",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_028.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "expedition map route",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 126.38,
+    "fim": 129.6,
+    "nivel": "EXATO",
+    "entidade_alvo": "Alto Xingu",
+    "arquivo": null,
+    "busca_exata": "Alto Xingu respostas expedição",
+    "busca_atmosfera": "rio largo e canoa na região do Alto Xingu",
+    "pexels_query": "river canoe jungle",
+    "trecho_fala": "e encontrar respostas na região do Alto Xingu.",
+    "texto_tela": null,
+    "tipo_texto": "local",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 128.51,
+    "txt_fim": 129.6,
+    "txt_alvo_fala": 128.66,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c029_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "Alto Xingu respostas expedição",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c029_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Acervo inédito do Alto Xingu em cartaz no Museu da República",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c029_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Acervo inédito do Alto Xingu em cartaz no Museu da República",
+        "tipo": "imagem"
+      },
+      {

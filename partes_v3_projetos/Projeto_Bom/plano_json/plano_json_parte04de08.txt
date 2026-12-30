@@ -1,0 +1,422 @@
+### plano.json | PARTE 4/8 ###
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c029_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Alto Xingu já era ocupado pelos índios há mais de mil anos –",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c029_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Campanha com venda de fotografias ajuda povos indígenas do A",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 129.6,
+    "fim": 133.76,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "objetos e depoimentos",
+    "arquivo": null,
+    "busca_exata": "objetos depoimentos aparições Fawcett",
+    "busca_atmosfera": "objetos antigos sobre mesa de arquivo",
+    "pexels_query": "archive objects table",
+    "trecho_fala": "Surgiram objetos, depoimentos e supostas aparições.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_030.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipeup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "query_usada": "archive objects table",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_030.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "archive objects table",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 133.76,
+    "fim": 138.0,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "relato repetido",
+    "arquivo": null,
+    "busca_exata": "relato repetido certeza Fawcett",
+    "busca_atmosfera": "máquina de escrever e papel, repetição de relatos",
+    "pexels_query": "typewriter paper desk",
+    "trecho_fala": "Juntar essas peças era difícil, porque um relato repetido muitas vezes",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c031_t0_3.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "relato repetido certeza Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c031_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Fausto Fawcett | Provoca | 27/09/2022 - YouTube",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c031_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Lp - Fausto Fawcett E Os Robos Efemeros Imperio Dos Sentidos",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c031_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Fawcett, quem foi? História sobre a Cidade Perdida Z",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c031_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Bob Morane - En la Pista de Fawcett: Tomo 003 - Thriller de ",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 138.0,
+    "fim": 143.1,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "prova ausente",
+    "arquivo": null,
+    "busca_exata": "prova Fawcett relato",
+    "busca_atmosfera": "documentos antigos sem confirmação conclusiva",
+    "pexels_query": "old document archive",
+    "trecho_fala": "pode ganhar aparência de certeza, sem ter se tornado prova.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "sem ter se tornado prova",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 141.07,
+    "txt_fim": 142.95,
+    "txt_alvo_fala": 141.22,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_032.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "smoothright",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "old document archive",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_032.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "old document archive",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 143.1,
+    "fim": 147.0,
+    "nivel": "EXATO",
+    "entidade_alvo": "Orlando Villas Boas",
+    "arquivo": null,
+    "busca_exata": "Orlando Villas Boas Calapalo 1951",
+    "busca_atmosfera": "aldeia indígena à beira de rio, registro sóbrio",
+    "pexels_query": "indigenous village river",
+    "trecho_fala": "Em 1951, o sertanista Orlando Villas Boas obteve entre os Calapalo",
+    "texto_tela": "1951 · Orlando Villas Boas · Calapalo",
+    "tipo_texto": "pessoa",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 143.81,
+    "txt_fim": 146.5,
+    "txt_alvo_fala": 143.96,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c033_t0_2.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "query_usada": "Orlando Villas Boas Calapalo 1951",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c033_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "História e Causos - Orlando Villas Bôas - Seboterapia - Livr",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c033_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Quem foram os irmãos Villas-Bôas?",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 147.0,
+    "fim": 151.04,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "relato importante",
+    "arquivo": null,
+    "busca_exata": "relato importante Villas Boas",
+    "busca_atmosfera": "caderno de campo antigo com anotações",
+    "pexels_query": "old notebook paper",
+    "trecho_fala": "um relato importante.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_034.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipedown",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "old notebook paper",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_034.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "old notebook paper",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 151.04,
+    "fim": 153.65,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "confronto",
+    "arquivo": null,
+    "busca_exata": "três estrangeiros confronto Calapalo",
+    "busca_atmosfera": "sombra em trilha na floresta, tensão contida",
+    "pexels_query": "jungle path shadows",
+    "trecho_fala": "Segundo essa versão, os três estrangeiros teriam morrido em um confronto,",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 153.75,
+    "txt_fim": 155.25,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c035_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "três estrangeiros confronto Calapalo",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c035_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Três estrangeiros a dominar a Liga",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c035_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Três estrangeiros condenados à morte depois de capturados po",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c035_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Favela-múndi: mais de três mil estrangeiros vivem e criam la",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c035_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Autoridades detiveram no aeroporto de Lisboa três estrangeir",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 153.65,
+    "fim": 159.0,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "tensões na região",
+    "arquivo": null,
+    "busca_exata": "tensões região ossos Fawcett",
+    "busca_atmosfera": "caixa de arquivo com ossos, clima investigativo",
+    "pexels_query": "bones archive box",
+    "trecho_fala": "depois de tensões na região. Ossos apresentados como os de Fawcett",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "morrido em um confronto",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "smoothleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "query_usada": "bones archive box",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "bones archive box",
+        "tipo": "video"
+      }
+    ],
+    "txt_alvo_fala": 153.9,
+    "txt_inicio": 153.8,
+    "txt_fim": 158.85,
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 159.0,
+    "fim": 163.02,
+    "nivel": "EXATO",
+    "entidade_alvo": "Reino Unido",
+    "arquivo": null,
+    "busca_exata": "análise ossos Reino Unido Fawcett",
+    "busca_atmosfera": "análise laboratorial de ossos, sobriedade científica",
+    "pexels_query": "laboratory bone analysis",
+    "trecho_fala": "seguiram para análise no Reino Unido.",
+    "texto_tela": null,
+    "tipo_texto": "local",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 162.25,
+    "txt_fim": 163.02,
+    "txt_alvo_fala": 162.4,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c037_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "análise ossos Reino Unido Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c037_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Cientistas do Reino Unido transformam lã em biomaterial sust",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c037_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Cavalo anatomia análise de ossos e planos - Docsity",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 163.02,
+    "fim": 167.54,
+    "nivel": "EXATO",
+    "entidade_alvo": "Instituto Real de Antropologia",
+    "arquivo": null,
+    "busca_exata": "Instituto Real de Antropologia ossos Fawcett",
+    "busca_atmosfera": "sala de arquivo museológico, tom institucional",
+    "pexels_query": "museum archive room",
+    "trecho_fala": "O Instituto Real de Antropologia, porém, não confirmou que fossem dele.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 163.81,
+    "txt_fim": 167.54,
+    "txt_alvo_fala": 163.96,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_038.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipedown",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "museum archive room",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_038.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "museum archive room",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 167.54,
+    "fim": 171.5,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "resultado exige cuidado",
+    "arquivo": null,
+    "busca_exata": "resultado ossos Fawcett cuidado",
+    "busca_atmosfera": "documento sobre mesa, leitura cautelosa",
+    "pexels_query": "archive document table",
+    "trecho_fala": "Esse resultado exige cuidado. A falta de confirmação dos ossos",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c039_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "pan_right",
+    "query_usada": "resultado ossos Fawcett cuidado",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c039_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "CUIDADO! 5 REMÉDIOS que podem DANIFICAR seus OSSOS - YouTube",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c039_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Você tem cuidado dos seus ossos? | Alpha Care",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c039_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Cuidado: Bebida Prejudicial para os Ossos! - Receita Grátis",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c039_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Pular o café da manhã? Cuidado com ossos quebrados, segundo ",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 171.5,
+    "fim": 175.12,

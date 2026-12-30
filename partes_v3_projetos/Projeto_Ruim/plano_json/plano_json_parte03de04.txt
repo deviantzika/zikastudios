@@ -1,0 +1,426 @@
+### plano.json | PARTE 3/4 ###
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_010.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "query_usada": "burning wood roof",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_010.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "burning wood roof",
+        "tipo": "video"
+      }
+    ],
+    "txt_alvo_fala": 51.06,
+    "txt_inicio": 50.96,
+    "txt_fim": 58,
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  },
+  {
+    "inicio": 58,
+    "fim": 63,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "Bombeiros",
+    "arquivo": null,
+    "busca_exata": "heroism",
+    "busca_atmosfera": "heroism",
+    "pexels_query": "firefighter helmet",
+    "trecho_fala": "Um bombeiro ficou gravemente ferido.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "fade",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_br_tl",
+    "txt_inicio": 58.15,
+    "txt_fim": 62.85,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c011_t0_3.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "query_usada": "heroism",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c011_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Characteristics and Qualities of Heroism",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c011_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Why Heroism Deserves Our Attention Today (and Always) - TABa",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c011_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Talking About Heroism and What Defines It | Andrew Peterson",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c011_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "30 Fearless Acts of Heroism That Changed Lives",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c011_t0_5.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "The Psychology Behind Heroism",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c011_t0_6.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "71 Inspiring and motivational Heroism Quotes to be a Hero ..",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  },
+  {
+    "inicio": 63,
+    "fim": 68,
+    "nivel": "EXATO",
+    "entidade_alvo": "Emmanuel Macron",
+    "arquivo": null,
+    "busca_exata": "Emmanuel Macron speech",
+    "busca_atmosfera": "political leadership",
+    "pexels_query": "man speaking microphone",
+    "trecho_fala": "Naquela mesma noite, o presidente Emmanuel Macron prometeu reconstruir Notre-Dame.",
+    "texto_tela": "Emmanuel Macron",
+    "tipo_texto": "pessoa",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "slideleft",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "txt_inicio": 63,
+    "txt_fim": 67.5,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "query_usada": "man speaking microphone",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "man speaking microphone",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  },
+  {
+    "inicio": 68,
+    "fim": 73,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "Catedral de Notre-Dame",
+    "arquivo": null,
+    "busca_exata": "saving history",
+    "busca_atmosfera": "saving history",
+    "pexels_query": "old religious painting",
+    "trecho_fala": "Os bombeiros salvaram a estrutura principal e as equipes tentaram proteger obras de arte e objetos religiosos.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "txt_inicio": 68.15,
+    "txt_fim": 72.85,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c023_t0_4.jpg",
+    "origem": "Reuso (Mídia do Projeto)",
+    "zoom_alt": 1,
+    "query_usada": "saving history",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "It’s About Saving History – Lighthouse Digest",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Saving History",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "How to Stop Microsoft Edge from Saving History in Windows 10",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "PPT - Saving History … because your story is priceless Power",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t0_5.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Saving History - Pathfinder March 2019",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t0_6.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Saving History - Pioneer March 2019",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t1_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Saving History",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t1_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Amazon.com: Saving History: Unveiling the Triumphs and Chall",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t1_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Welcome to the Saving History Podcast! - YouTube",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c013_t1_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "PPT - Saving History … because your story is priceless Power",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  },
+  {
+    "inicio": 73,
+    "fim": 78,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "Catedral de Notre-Dame",
+    "arquivo": null,
+    "busca_exata": "aftermath",
+    "busca_atmosfera": "aftermath",
+    "pexels_query": "morning light city",
+    "trecho_fala": "O fogo só foi controlado de madrugada e o trabalho durou cerca de 15 horas.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "slideup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_014.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "query_usada": "morning light city",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_014.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "morning light city",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4",
+    "txt_inicio": 73,
+    "txt_fim": 78
+  },
+  {
+    "inicio": 78,
+    "fim": 83,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "Catedral de Notre-Dame",
+    "arquivo": null,
+    "busca_exata": "investigation",
+    "busca_atmosfera": "investigation",
+    "pexels_query": "construction site tools",
+    "trecho_fala": "As primeiras investigações apontaram para um acidente durante as obras de renovação.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "fade",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_right",
+    "txt_inicio": 78.15,
+    "txt_fim": 82.85,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c015_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "query_usada": "investigation",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c015_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Crime Investigation Photos, Download The BEST Free Crime Inv",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c015_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Prime Video: CSI: Crime Scene Investigation Season 1",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c015_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "The Process Of Investigation: The Criminal Investigation Pro",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c015_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Establish The Investigation's Timeline: Criminal Investigati",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c015_t0_5.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Exploring The Criminal Investigation Process: Techniques And",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c015_t0_6.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Crime Scene Investigation: Evidence, Methods & Procedures",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  },
+  {
+    "inicio": 83,
+    "fim": 88,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "Catedral de Notre-Dame",
+    "arquivo": null,
+    "busca_exata": "global support",
+    "busca_atmosfera": "global support",
+    "pexels_query": "money donation box",
+    "trecho_fala": "Depois vieram as doações de pessoas e empresas, que financiaram uma reconstrução de cerca de 700 milhões de euros.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "slideright",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_016.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "query_usada": "money donation box",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_016.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "money donation box",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4",
+    "txt_inicio": 83,
+    "txt_fim": 88
+  },
+  {
+    "inicio": 88,
+    "fim": 93,
+    "nivel": "EXATO",
+    "entidade_alvo": "Catedral de Notre-Dame",
+    "arquivo": null,
+    "busca_exata": "reopening",
+    "busca_atmosfera": "reopening",
+    "pexels_query": "cathedral facade restored",
+    "trecho_fala": "Cinco anos depois, em 7 de dezembro de 2024, Notre-Dame reabriu.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "txt_inicio": 88.15,
+    "txt_fim": 92.85,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c001_t0_2.jpg",
+    "origem": "Reuso (Mídia do Projeto)",
+    "zoom_alt": 1,
+    "query_usada": "reopening",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c017_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "CDC releases new school reopening guidelines",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c017_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Tips For Reopening Your Store During And After The Pandemic",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c017_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "PYMNTS | Retailers Anticipate Reinvention And Reopening",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c017_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "REOPENING RETAIL: THE ROLE OF STORES AND INNOVATIONS",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\c017_t0_5.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Our Reopening Retail guide packed with tips and a checklist",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_012.mp4"
+  },
+  {
+    "inicio": 93,
+    "fim": 98,
+    "nivel": "EXATO",
+    "entidade_alvo": "Emmanuel Macron",
+    "arquivo": null,
+    "busca_exata": "Líderes Mundiais Catedral de Notre-Dame",
+    "busca_atmosfera": "diplomatic meeting",
+    "pexels_query": "politicians meeting",
+    "trecho_fala": "Macron recebeu mais de 20 líderes mundiais, entre eles Donald Trump e Volodymyr Zelensky,",
+    "texto_tela": "Líderes Mundiais",
+    "tipo_texto": "pessoa",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "transicao": "wipedown",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "txt_inicio": 93,
+    "txt_fim": 97.5,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\Notre-Dame\\output\\_temp\\broll_018.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "query_usada": "politicians meeting",
+    "candidatos": [
+      {

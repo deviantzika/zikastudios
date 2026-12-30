@@ -1,0 +1,44 @@
+### Root.tsx | PARTE 1/1 ###
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import React from "react";
+import { CalculateMetadataFunction, Composition, staticFile } from "remotion";
+import { ZikaVideo } from "./ZikaVideo";
+
+type Props = {
+  timeline?: any;
+};
+
+const calculateMetadata: CalculateMetadataFunction<Props> = async () => {
+  try {
+    const res = await fetch(staticFile("timeline.json"));
+    const data = await res.json();
+    const fps = Number(data?.fps) || 30;
+    const durSeg = Number(data?.duracao_seg) || 10;
+    return {
+      fps,
+      width: Number(data?.width) || 1920,
+      height: Number(data?.height) || 1080,
+      durationInFrames: Math.max(30, Math.ceil(durSeg * fps)),
+      props: {
+        timeline: data,
+      },
+    };
+  } catch (err) {
+    console.error("Erro ao calcular metadata do timeline.json:", err);
+    return { fps: 30, width: 1920, height: 1080, durationInFrames: 300 };
+  }
+};
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <Composition
+      id="ZikaVideo"
+      component={ZikaVideo}
+      durationInFrames={300}
+      fps={30}
+      width={1920}
+      height={1080}
+      calculateMetadata={calculateMetadata}
+    />
+  );
+};

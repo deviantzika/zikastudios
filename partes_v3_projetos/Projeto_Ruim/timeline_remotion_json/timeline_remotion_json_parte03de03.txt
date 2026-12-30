@@ -1,0 +1,148 @@
+### timeline_remotion.json | PARTE 3/3 ###
+      "chave": "transicao_movimento/movimento6.wav",
+      "peak_sec": 0.365,
+      "dur_sec": 0.7786,
+      "norm_gain": 0.8691,
+      "volume": 0.08,
+      "volume_final": 0.0695,
+      "fade_in_sec": 0.03,
+      "fade_out_sec": 0.07,
+      "tipo_evento": "transicao",
+      "alvo_sec": 113.112,
+      "start_sec": 112.748
+    },
+    {
+      "categoria": "transicao_suave",
+      "arquivo": "sfx/sfx_030.wav",
+      "chave": "transicao_suave/suave6.wav",
+      "peak_sec": 0.8,
+      "dur_sec": 1.6892,
+      "norm_gain": 1.9568,
+      "volume": 0.08,
+      "volume_final": 0.1565,
+      "fade_in_sec": 0.04,
+      "fade_out_sec": 0.08,
+      "tipo_evento": "transicao",
+      "alvo_sec": 118.225,
+      "start_sec": 117.425
+    }
+  ],
+  "transcricao": [
+    {
+      "inicio": 0.0,
+      "fim": 6.36,
+      "texto": "Em 15 de abril de 2019, uma segunda-feira, Paris viu um de seus maiores símbolos pegar fogo."
+    },
+    {
+      "inicio": 7.0,
+      "fim": 15.96,
+      "texto": "A Catedral de Notre-Dame, com mais de 850 anos de história, fica na Ile de la Cité, uma ilha no meio do rio Sena."
+    },
+    {
+      "inicio": 16.42,
+      "fim": 22.82,
+      "texto": "Ela estava quase fechando para os turistas quando as chamas surgiram no sótão, sob o telhado de madeira."
+    },
+    {
+      "inicio": 22.98,
+      "fim": 29.92,
+      "texto": "O alarme soou por volta das 18h50, no horário de Paris, quando eram 13h50 em Brasília."
+    },
+    {
+      "inicio": 30.0,
+      "fim": 33.1,
+      "texto": "Em poucos minutos, a fumaça branca virou preta."
+    },
+    {
+      "inicio": 33.2,
+      "fim": 38.04,
+      "texto": "A polícia esvaziou toda a ilha e uma multidão assistiu das margens do Sena."
+    },
+    {
+      "inicio": 38.44,
+      "fim": 46.98,
+      "texto": "400 bombeiros entraram em ação, mas não era possível atacar o fogo pelo ar, porque a água poderia derrubar a estrutura inteira."
+    },
+    {
+      "inicio": 47.18,
+      "fim": 49.44,
+      "texto": "Então veio a cena mais dramática."
+    },
+    {
+      "inicio": 49.64,
+      "fim": 56.4,
+      "texto": "A flecha de 93 metros, instalada no século XIX, tombou e desabou dentro da Catedral."
+    },
+    {
+      "inicio": 56.4,
+      "fim": 62.6,
+      "texto": "Parte do telhado caiu junto e as imagens foram transmitidas ao vivo para o mundo inteiro."
+    },
+    {
+      "inicio": 62.82,
+      "fim": 65.38,
+      "texto": "Um bombeiro ficou gravemente ferido."
+    },
+    {
+      "inicio": 65.82,
+      "fim": 70.6,
+      "texto": "Naquela mesma noite, o presidente Emmanuel Macron prometeu reconstruir Notre-Dame."
+    },
+    {
+      "inicio": 70.94,
+      "fim": 78.48,
+      "texto": "Os bombeiros salvaram a estrutura principal e as equipes tentaram proteger obras de arte e objetos religiosos."
+    },
+    {
+      "inicio": 78.64,
+      "fim": 83.5,
+      "texto": "O fogo só foi controlado de madrugada e o trabalho durou cerca de 15 horas."
+    },
+    {
+      "inicio": 83.5,
+      "fim": 89.04,
+      "texto": "As primeiras investigações apontaram para um acidente durante as obras de renovação."
+    },
+    {
+      "inicio": 89.28,
+      "fim": 97.44,
+      "texto": "Depois vieram as doações de pessoas e empresas, que financiaram uma reconstrução de cerca de 700 milhões de euros."
+    },
+    {
+      "inicio": 98.06,
+      "fim": 103.2,
+      "texto": "Cinco anos depois, em 7 de dezembro de 2024, Notre-Dame reabriu."
+    },
+    {
+      "inicio": 103.54,
+      "fim": 110.18,
+      "texto": "Macron recebeu mais de 20 líderes mundiais, entre eles Donald Trump e Volodymyr Zelensky,"
+    },
+    {
+      "inicio": 110.18,
+      "fim": 116.78,
+      "texto": "e o arcebispo de Paris, Lorraine Ulrich, bateu três vezes na porta da Catedral para abri-la."
+    },
+    {
+      "inicio": 117.02,
+      "fim": 120.36,
+      "texto": "A missa de consagração do altar aconteceu no dia seguinte."
+    },
+    {
+      "inicio": 120.8,
+      "fim": 124.52,
+      "texto": "Hoje, a nova flecha volta a aparecer no horizonte de Paris,"
+    },
+    {
+      "inicio": 124.52,
+      "fim": 128.48,
+      "texto": "e a Catedral voltou a receber visitantes do mundo inteiro."
+    },
+    {
+      "inicio": 128.48,
+      "fim": 128.64,
+      "texto": "A Catedral voltou a receber notificações de novos vídeos."
+    }
+  ],
+  "aviso_bg_video": "media/aviso_bg.mp4"
+}

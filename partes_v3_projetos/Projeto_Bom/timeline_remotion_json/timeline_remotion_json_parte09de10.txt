@@ -1,0 +1,786 @@
+### timeline_remotion.json | PARTE 9/10 ###
+          "p": "nem",
+          "ini": 174.4,
+          "fim": 174.8
+        },
+        {
+          "p": "apontar",
+          "ini": 174.8,
+          "fim": 175.26
+        },
+        {
+          "p": "um",
+          "ini": 175.26,
+          "fim": 175.38
+        },
+        {
+          "p": "povo",
+          "ini": 175.38,
+          "fim": 175.66
+        },
+        {
+          "p": "indígena",
+          "ini": 175.66,
+          "fim": 176.2
+        },
+        {
+          "p": "como",
+          "ini": 176.2,
+          "fim": 176.42
+        },
+        {
+          "p": "culpado.",
+          "ini": 176.42,
+          "fim": 176.98
+        }
+      ]
+    },
+    {
+      "inicio": 177.18,
+      "fim": 181.42,
+      "texto": "O relato registrado pelos Villas Boas é uma pista relevante,",
+      "words": [
+        {
+          "p": "O",
+          "ini": 177.18,
+          "fim": 177.48
+        },
+        {
+          "p": "relato",
+          "ini": 177.48,
+          "fim": 177.9
+        },
+        {
+          "p": "registrado",
+          "ini": 177.9,
+          "fim": 178.5
+        },
+        {
+          "p": "pelos",
+          "ini": 178.5,
+          "fim": 178.86
+        },
+        {
+          "p": "Villas",
+          "ini": 178.86,
+          "fim": 179.24
+        },
+        {
+          "p": "Boas",
+          "ini": 179.24,
+          "fim": 179.64
+        },
+        {
+          "p": "é",
+          "ini": 179.64,
+          "fim": 180.2
+        },
+        {
+          "p": "uma",
+          "ini": 180.2,
+          "fim": 180.38
+        },
+        {
+          "p": "pista",
+          "ini": 180.38,
+          "fim": 180.76
+        },
+        {
+          "p": "relevante,",
+          "ini": 180.76,
+          "fim": 181.42
+        }
+      ]
+    },
+    {
+      "inicio": 181.68,
+      "fim": 185.66,
+      "texto": "mas o destino do grupo continua sem comprovação definitiva.",
+      "words": [
+        {
+          "p": "mas",
+          "ini": 181.68,
+          "fim": 182.24
+        },
+        {
+          "p": "o",
+          "ini": 182.24,
+          "fim": 182.4
+        },
+        {
+          "p": "destino",
+          "ini": 182.4,
+          "fim": 182.9
+        },
+        {
+          "p": "do",
+          "ini": 182.9,
+          "fim": 183.04
+        },
+        {
+          "p": "grupo",
+          "ini": 183.04,
+          "fim": 183.36
+        },
+        {
+          "p": "continua",
+          "ini": 183.36,
+          "fim": 183.94
+        },
+        {
+          "p": "sem",
+          "ini": 183.94,
+          "fim": 184.28
+        },
+        {
+          "p": "comprovação",
+          "ini": 184.28,
+          "fim": 184.94
+        },
+        {
+          "p": "definitiva.",
+          "ini": 184.94,
+          "fim": 185.66
+        }
+      ]
+    },
+    {
+      "inicio": 186.34,
+      "fim": 192.7,
+      "texto": "Outra hipótese diz que Fawcett teria sido capturado e passado o resto da vida em uma aldeia.",
+      "words": [
+        {
+          "p": "Outra",
+          "ini": 186.34,
+          "fim": 186.94
+        },
+        {
+          "p": "hipótese",
+          "ini": 186.94,
+          "fim": 187.44
+        },
+        {
+          "p": "diz",
+          "ini": 187.44,
+          "fim": 187.64
+        },
+        {
+          "p": "que",
+          "ini": 187.64,
+          "fim": 187.8
+        },
+        {
+          "p": "Fawcett",
+          "ini": 187.8,
+          "fim": 188.3
+        },
+        {
+          "p": "teria",
+          "ini": 188.3,
+          "fim": 189.0
+        },
+        {
+          "p": "sido",
+          "ini": 189.0,
+          "fim": 189.34
+        },
+        {
+          "p": "capturado",
+          "ini": 189.34,
+          "fim": 189.96
+        },
+        {
+          "p": "e",
+          "ini": 189.96,
+          "fim": 190.22
+        },
+        {
+          "p": "passado",
+          "ini": 190.22,
+          "fim": 190.62
+        },
+        {
+          "p": "o",
+          "ini": 190.62,
+          "fim": 190.8
+        },
+        {
+          "p": "resto",
+          "ini": 190.8,
+          "fim": 191.14
+        },
+        {
+          "p": "da",
+          "ini": 191.14,
+          "fim": 191.3
+        },
+        {
+          "p": "vida",
+          "ini": 191.3,
+          "fim": 191.6
+        },
+        {
+          "p": "em",
+          "ini": 191.6,
+          "fim": 192.06
+        },
+        {
+          "p": "uma",
+          "ini": 192.06,
+          "fim": 192.24
+        },
+        {
+          "p": "aldeia.",
+          "ini": 192.24,
+          "fim": 192.7
+        }
+      ]
+    },
+    {
+      "inicio": 192.9,
+      "fim": 196.18,
+      "texto": "Há também quem afirme que ele fundou uma comunidade secreta.",
+      "words": [
+        {
+          "p": "Há",
+          "ini": 192.9,
+          "fim": 193.36
+        },
+        {
+          "p": "também",
+          "ini": 193.36,
+          "fim": 193.56
+        },
+        {
+          "p": "quem",
+          "ini": 193.56,
+          "fim": 193.74
+        },
+        {
+          "p": "afirme",
+          "ini": 193.74,
+          "fim": 194.2
+        },
+        {
+          "p": "que",
+          "ini": 194.2,
+          "fim": 194.4
+        },
+        {
+          "p": "ele",
+          "ini": 194.4,
+          "fim": 194.52
+        },
+        {
+          "p": "fundou",
+          "ini": 194.52,
+          "fim": 194.88
+        },
+        {
+          "p": "uma",
+          "ini": 194.88,
+          "fim": 195.06
+        },
+        {
+          "p": "comunidade",
+          "ini": 195.06,
+          "fim": 195.58
+        },
+        {
+          "p": "secreta.",
+          "ini": 195.58,
+          "fim": 196.18
+        }
+      ]
+    },
+    {
+      "inicio": 196.3,
+      "fim": 198.58,
+      "texto": "São histórias sem evidência que a sustente.",
+      "words": [
+        {
+          "p": "São",
+          "ini": 196.3,
+          "fim": 196.64
+        },
+        {
+          "p": "histórias",
+          "ini": 196.64,
+          "fim": 197.18
+        },
+        {
+          "p": "sem",
+          "ini": 197.18,
+          "fim": 197.4
+        },
+        {
+          "p": "evidência",
+          "ini": 197.4,
+          "fim": 197.88
+        },
+        {
+          "p": "que",
+          "ini": 197.88,
+          "fim": 198.02
+        },
+        {
+          "p": "a",
+          "ini": 198.02,
+          "fim": 198.14
+        },
+        {
+          "p": "sustente.",
+          "ini": 198.14,
+          "fim": 198.58
+        }
+      ]
+    },
+    {
+      "inicio": 198.82,
+      "fim": 203.68,
+      "texto": "E a cidade Zedaki, a realidade é mais interessante do que a fantasia dourada.",
+      "words": [
+        {
+          "p": "E",
+          "ini": 198.82,
+          "fim": 199.34
+        },
+        {
+          "p": "a",
+          "ini": 199.34,
+          "fim": 199.46
+        },
+        {
+          "p": "cidade",
+          "ini": 199.46,
+          "fim": 199.82
+        },
+        {
+          "p": "Zedaki,",
+          "ini": 199.82,
+          "fim": 200.48
+        },
+        {
+          "p": "a",
+          "ini": 200.68,
+          "fim": 200.92
+        },
+        {
+          "p": "realidade",
+          "ini": 200.92,
+          "fim": 201.26
+        },
+        {
+          "p": "é",
+          "ini": 201.26,
+          "fim": 201.5
+        },
+        {
+          "p": "mais",
+          "ini": 201.5,
+          "fim": 201.74
+        },
+        {
+          "p": "interessante",
+          "ini": 201.74,
+          "fim": 202.28
+        },
+        {
+          "p": "do",
+          "ini": 202.28,
+          "fim": 202.48
+        },
+        {
+          "p": "que",
+          "ini": 202.48,
+          "fim": 202.58
+        },
+        {
+          "p": "a",
+          "ini": 202.58,
+          "fim": 202.68
+        },
+        {
+          "p": "fantasia",
+          "ini": 202.68,
+          "fim": 203.16
+        },
+        {
+          "p": "dourada.",
+          "ini": 203.16,
+          "fim": 203.68
+        }
+      ]
+    },
+    {
+      "inicio": 204.16,
+      "fim": 204.76,
+      "texto": "Arqueologia.",
+      "words": [
+        {
+          "p": "Arqueologia.",
+          "ini": 204.16,
+          "fim": 204.76
+        }
+      ]
+    },
+    {
+      "inicio": 234.76,
+      "fim": 235.32,
+      "texto": "Mais um mapa.",
+      "words": [
+        {
+          "p": "Mais",
+          "ini": 234.76,
+          "fim": 234.84
+        },
+        {
+          "p": "um",
+          "ini": 234.84,
+          "fim": 234.96
+        },
+        {
+          "p": "mapa.",
+          "ini": 234.96,
+          "fim": 235.32
+        }
+      ]
+    },
+    {
+      "inicio": 235.7,
+      "fim": 236.7,
+      "texto": "Mais uma pista.",
+      "words": [
+        {
+          "p": "Mais",
+          "ini": 235.7,
+          "fim": 236.08
+        },
+        {
+          "p": "uma",
+          "ini": 236.08,
+          "fim": 236.28
+        },
+        {
+          "p": "pista.",
+          "ini": 236.28,
+          "fim": 236.7
+        }
+      ]
+    },
+    {
+      "inicio": 237.06,
+      "fim": 238.22,
+      "texto": "Mais um capítulo.",
+      "words": [
+        {
+          "p": "Mais",
+          "ini": 237.06,
+          "fim": 237.48
+        },
+        {
+          "p": "um",
+          "ini": 237.48,
+          "fim": 237.68
+        },
+        {
+          "p": "capítulo.",
+          "ini": 237.68,
+          "fim": 238.22
+        }
+      ]
+    },
+    {
+      "inicio": 238.6,
+      "fim": 241.46,
+      "texto": "Fome e doença oferecem um final sem glória.",
+      "words": [
+        {
+          "p": "Fome",
+          "ini": 238.6,
+          "fim": 239.2
+        },
+        {
+          "p": "e",
+          "ini": 239.2,
+          "fim": 239.3
+        },
+        {
+          "p": "doença",
+          "ini": 239.3,
+          "fim": 239.7
+        },
+        {
+          "p": "oferecem",
+          "ini": 239.7,
+          "fim": 240.42
+        },
+        {
+          "p": "um",
+          "ini": 240.42,
+          "fim": 240.56
+        },
+        {
+          "p": "final",
+          "ini": 240.56,
+          "fim": 240.82
+        },
+        {
+          "p": "sem",
+          "ini": 240.82,
+          "fim": 241.08
+        },
+        {
+          "p": "glória.",
+          "ini": 241.08,
+          "fim": 241.46
+        }
+      ]
+    },
+    {
+      "inicio": 241.74,
+      "fim": 246.86,
+      "texto": "Um conflito obriga a olhar para um território que já tinha donos, regras e história.",
+      "words": [
+        {
+          "p": "Um",
+          "ini": 241.74,
+          "fim": 242.16
+        },
+        {
+          "p": "conflito",
+          "ini": 242.16,
+          "fim": 242.64
+        },
+        {
+          "p": "obriga",
+          "ini": 242.64,
+          "fim": 243.04
+        },
+        {
+          "p": "a",
+          "ini": 243.04,
+          "fim": 243.12
+        },
+        {
+          "p": "olhar",
+          "ini": 243.12,
+          "fim": 243.34
+        },
+        {
+          "p": "para",
+          "ini": 243.34,
+          "fim": 243.6
+        },
+        {
+          "p": "um",
+          "ini": 243.6,
+          "fim": 243.74
+        },
+        {
+          "p": "território",
+          "ini": 243.74,
+          "fim": 244.28
+        },
+        {
+          "p": "que",
+          "ini": 244.28,
+          "fim": 244.44
+        },
+        {
+          "p": "já",
+          "ini": 244.44,
+          "fim": 244.58
+        },
+        {
+          "p": "tinha",
+          "ini": 244.58,
+          "fim": 244.84
+        },
+        {
+          "p": "donos,",
+          "ini": 244.84,
+          "fim": 245.38
+        },
+        {
+          "p": "regras",
+          "ini": 245.76,
+          "fim": 246.3
+        },
+        {
+          "p": "e",
+          "ini": 246.3,
+          "fim": 246.42
+        },
+        {
+          "p": "história.",
+          "ini": 246.42,
+          "fim": 246.86
+        }
+      ]
+    },
+    {
+      "inicio": 247.12,
+      "fim": 250.3,
+      "texto": "E que não era um cenário vazio à espera de um europeu.",
+      "words": [
+        {
+          "p": "E",
+          "ini": 247.12,
+          "fim": 247.58
+        },
+        {
+          "p": "que",
+          "ini": 247.58,
+          "fim": 247.7
+        },
+        {
+          "p": "não",
+          "ini": 247.7,
+          "fim": 247.84
+        },
+        {
+          "p": "era",
+          "ini": 247.84,
+          "fim": 248.02
+        },
+        {
+          "p": "um",
+          "ini": 248.02,
+          "fim": 248.12
+        },
+        {
+          "p": "cenário",
+          "ini": 248.12,
+          "fim": 248.42
+        },
+        {
+          "p": "vazio",
+          "ini": 248.42,
+          "fim": 248.9
+        },
+        {
+          "p": "à",
+          "ini": 248.9,
+          "fim": 249.2
+        },
+        {
+          "p": "espera",
+          "ini": 249.2,
+          "fim": 249.6
+        },
+        {
+          "p": "de",
+          "ini": 249.6,
+          "fim": 249.74
+        },
+        {
+          "p": "um",
+          "ini": 249.74,
+          "fim": 249.82
+        },
+        {
+          "p": "europeu.",
+          "ini": 249.82,
+          "fim": 250.3
+        }
+      ]
+    },
+    {
+      "inicio": 250.3,
+      "fim": 260.5,
+      "texto": "A explicação mais simples e dura é que a expedição não sobreviveu por doença, fome, violência ou uma combinação desses perigos.",
+      "words": [
+        {
+          "p": "A",
+          "ini": 250.3,
+          "fim": 251.12
+        },
+        {
+          "p": "explicação",
+          "ini": 251.12,
+          "fim": 251.58
+        },
+        {
+          "p": "mais",
+          "ini": 251.58,
+          "fim": 251.9
+        },
+        {
+          "p": "simples",
+          "ini": 251.9,
+          "fim": 252.32
+        },
+        {
+          "p": "e",
+          "ini": 252.32,
+          "fim": 252.5
+        },
+        {
+          "p": "dura",
+          "ini": 252.5,
+          "fim": 252.78
+        },
+        {
+          "p": "é",
+          "ini": 252.78,
+          "fim": 253.44
+        },
+        {
+          "p": "que",
+          "ini": 253.44,
+          "fim": 253.58
+        },
+        {
+          "p": "a",
+          "ini": 253.58,
+          "fim": 253.68
+        },
+        {
+          "p": "expedição",
+          "ini": 253.68,
+          "fim": 254.26
+        },
+        {
+          "p": "não",
+          "ini": 254.26,
+          "fim": 254.48
+        },
+        {
+          "p": "sobreviveu",
+          "ini": 254.48,
+          "fim": 255.24
+        },
+        {
+          "p": "por",
+          "ini": 255.24,
+          "fim": 255.94
+        },
+        {
+          "p": "doença,",
+          "ini": 255.94,
+          "fim": 256.5
+        },
+        {
+          "p": "fome,",
+          "ini": 256.92,
+          "fim": 257.52
+        },
+        {
+          "p": "violência",
+          "ini": 257.86,
+          "fim": 258.6
+        },
+        {
+          "p": "ou",
+          "ini": 258.6,
+          "fim": 259.02
+        },
+        {
+          "p": "uma",
+          "ini": 259.02,
+          "fim": 259.2
+        },
+        {
+          "p": "combinação",
+          "ini": 259.2,

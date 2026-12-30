@@ -1,0 +1,874 @@
+### transcricao.json | PARTE 2/5 ###
+        "ini": 64.76,
+        "fim": 65.14
+      }
+    ]
+  },
+  {
+    "inicio": 65.6,
+    "fim": 67.86,
+    "texto": "amigo do rapaz, apenas três homens.",
+    "words": [
+      {
+        "p": "amigo",
+        "ini": 65.6,
+        "fim": 66.02
+      },
+      {
+        "p": "do",
+        "ini": 66.02,
+        "fim": 66.16
+      },
+      {
+        "p": "rapaz,",
+        "ini": 66.16,
+        "fim": 66.62
+      },
+      {
+        "p": "apenas",
+        "ini": 66.82,
+        "fim": 67.14
+      },
+      {
+        "p": "três",
+        "ini": 67.14,
+        "fim": 67.42
+      },
+      {
+        "p": "homens.",
+        "ini": 67.42,
+        "fim": 67.86
+      }
+    ]
+  },
+  {
+    "inicio": 68.1,
+    "fim": 73.92,
+    "texto": "Uma equipe pequena poderia avançar com mais agilidade e parecer menos ameaçadora aos povos da região,",
+    "words": [
+      {
+        "p": "Uma",
+        "ini": 68.1,
+        "fim": 68.6
+      },
+      {
+        "p": "equipe",
+        "ini": 68.6,
+        "fim": 68.88
+      },
+      {
+        "p": "pequena",
+        "ini": 68.88,
+        "fim": 69.26
+      },
+      {
+        "p": "poderia",
+        "ini": 69.26,
+        "fim": 69.6
+      },
+      {
+        "p": "avançar",
+        "ini": 69.6,
+        "fim": 70.14
+      },
+      {
+        "p": "com",
+        "ini": 70.14,
+        "fim": 70.3
+      },
+      {
+        "p": "mais",
+        "ini": 70.3,
+        "fim": 70.52
+      },
+      {
+        "p": "agilidade",
+        "ini": 70.52,
+        "fim": 71.14
+      },
+      {
+        "p": "e",
+        "ini": 71.14,
+        "fim": 71.42
+      },
+      {
+        "p": "parecer",
+        "ini": 71.42,
+        "fim": 71.76
+      },
+      {
+        "p": "menos",
+        "ini": 71.76,
+        "fim": 72.16
+      },
+      {
+        "p": "ameaçadora",
+        "ini": 72.16,
+        "fim": 72.88
+      },
+      {
+        "p": "aos",
+        "ini": 72.88,
+        "fim": 73.08
+      },
+      {
+        "p": "povos",
+        "ini": 73.08,
+        "fim": 73.44
+      },
+      {
+        "p": "da",
+        "ini": 73.44,
+        "fim": 73.56
+      },
+      {
+        "p": "região,",
+        "ini": 73.56,
+        "fim": 73.92
+      }
+    ]
+  },
+  {
+    "inicio": 74.26,
+    "fim": 75.52,
+    "texto": "mas havia um preço.",
+    "words": [
+      {
+        "p": "mas",
+        "ini": 74.26,
+        "fim": 74.76
+      },
+      {
+        "p": "havia",
+        "ini": 74.76,
+        "fim": 75.06
+      },
+      {
+        "p": "um",
+        "ini": 75.06,
+        "fim": 75.18
+      },
+      {
+        "p": "preço.",
+        "ini": 75.18,
+        "fim": 75.52
+      }
+    ]
+  },
+  {
+    "inicio": 75.76,
+    "fim": 82.78,
+    "texto": "Se um deles adoecesse ou se ferisse, quase não haveria quem carregasse, caçasse ou buscasse ajuda.",
+    "words": [
+      {
+        "p": "Se",
+        "ini": 75.76,
+        "fim": 76.32
+      },
+      {
+        "p": "um",
+        "ini": 76.32,
+        "fim": 76.46
+      },
+      {
+        "p": "deles",
+        "ini": 76.46,
+        "fim": 76.78
+      },
+      {
+        "p": "adoecesse",
+        "ini": 76.78,
+        "fim": 77.4
+      },
+      {
+        "p": "ou",
+        "ini": 77.4,
+        "fim": 77.82
+      },
+      {
+        "p": "se",
+        "ini": 77.82,
+        "fim": 78.02
+      },
+      {
+        "p": "ferisse,",
+        "ini": 78.02,
+        "fim": 78.44
+      },
+      {
+        "p": "quase",
+        "ini": 78.64,
+        "fim": 79.16
+      },
+      {
+        "p": "não",
+        "ini": 79.16,
+        "fim": 79.36
+      },
+      {
+        "p": "haveria",
+        "ini": 79.36,
+        "fim": 79.86
+      },
+      {
+        "p": "quem",
+        "ini": 79.86,
+        "fim": 80.04
+      },
+      {
+        "p": "carregasse,",
+        "ini": 80.04,
+        "fim": 80.68
+      },
+      {
+        "p": "caçasse",
+        "ini": 81.12,
+        "fim": 81.7
+      },
+      {
+        "p": "ou",
+        "ini": 81.7,
+        "fim": 81.98
+      },
+      {
+        "p": "buscasse",
+        "ini": 81.98,
+        "fim": 82.44
+      },
+      {
+        "p": "ajuda.",
+        "ini": 82.44,
+        "fim": 82.78
+      }
+    ]
+  },
+  {
+    "inicio": 82.78,
+    "fim": 86.6,
+    "texto": "Pense no que significava estar ali em 1925.",
+    "words": [
+      {
+        "p": "Pense",
+        "ini": 82.78,
+        "fim": 83.8
+      },
+      {
+        "p": "no",
+        "ini": 83.8,
+        "fim": 83.94
+      },
+      {
+        "p": "que",
+        "ini": 83.94,
+        "fim": 84.08
+      },
+      {
+        "p": "significava",
+        "ini": 84.08,
+        "fim": 84.7
+      },
+      {
+        "p": "estar",
+        "ini": 84.7,
+        "fim": 84.94
+      },
+      {
+        "p": "ali",
+        "ini": 84.94,
+        "fim": 85.2
+      },
+      {
+        "p": "em",
+        "ini": 85.2,
+        "fim": 85.48
+      },
+      {
+        "p": "1925.",
+        "ini": 85.48,
+        "fim": 86.6
+      }
+    ]
+  },
+  {
+    "inicio": 87.0,
+    "fim": 92.84,
+    "texto": "Entre o cerrado e a floresta amazônica, sem resgate aéreo e sem comunicação imediata,",
+    "words": [
+      {
+        "p": "Entre",
+        "ini": 87.0,
+        "fim": 87.44
+      },
+      {
+        "p": "o",
+        "ini": 87.44,
+        "fim": 87.58
+      },
+      {
+        "p": "cerrado",
+        "ini": 87.58,
+        "fim": 88.06
+      },
+      {
+        "p": "e",
+        "ini": 88.06,
+        "fim": 88.32
+      },
+      {
+        "p": "a",
+        "ini": 88.32,
+        "fim": 88.42
+      },
+      {
+        "p": "floresta",
+        "ini": 88.42,
+        "fim": 88.9
+      },
+      {
+        "p": "amazônica,",
+        "ini": 88.9,
+        "fim": 89.58
+      },
+      {
+        "p": "sem",
+        "ini": 89.78,
+        "fim": 90.24
+      },
+      {
+        "p": "resgate",
+        "ini": 90.24,
+        "fim": 90.78
+      },
+      {
+        "p": "aéreo",
+        "ini": 90.78,
+        "fim": 91.26
+      },
+      {
+        "p": "e",
+        "ini": 91.26,
+        "fim": 91.38
+      },
+      {
+        "p": "sem",
+        "ini": 91.38,
+        "fim": 91.58
+      },
+      {
+        "p": "comunicação",
+        "ini": 91.58,
+        "fim": 92.18
+      },
+      {
+        "p": "imediata,",
+        "ini": 92.18,
+        "fim": 92.84
+      }
+    ]
+  },
+  {
+    "inicio": 93.14,
+    "fim": 95.74,
+    "texto": "uma febre podia interromper a marcha.",
+    "words": [
+      {
+        "p": "uma",
+        "ini": 93.14,
+        "fim": 93.72
+      },
+      {
+        "p": "febre",
+        "ini": 93.72,
+        "fim": 94.26
+      },
+      {
+        "p": "podia",
+        "ini": 94.26,
+        "fim": 94.68
+      },
+      {
+        "p": "interromper",
+        "ini": 94.68,
+        "fim": 95.18
+      },
+      {
+        "p": "a",
+        "ini": 95.18,
+        "fim": 95.34
+      },
+      {
+        "p": "marcha.",
+        "ini": 95.34,
+        "fim": 95.74
+      }
+    ]
+  },
+  {
+    "inicio": 95.88,
+    "fim": 98.82,
+    "texto": "Um erro de rota podia consumir os mantimentos.",
+    "words": [
+      {
+        "p": "Um",
+        "ini": 95.88,
+        "fim": 96.42
+      },
+      {
+        "p": "erro",
+        "ini": 96.42,
+        "fim": 96.68
+      },
+      {
+        "p": "de",
+        "ini": 96.68,
+        "fim": 96.88
+      },
+      {
+        "p": "rota",
+        "ini": 96.88,
+        "fim": 97.24
+      },
+      {
+        "p": "podia",
+        "ini": 97.24,
+        "fim": 97.62
+      },
+      {
+        "p": "consumir",
+        "ini": 97.62,
+        "fim": 98.16
+      },
+      {
+        "p": "os",
+        "ini": 98.16,
+        "fim": 98.28
+      },
+      {
+        "p": "mantimentos.",
+        "ini": 98.28,
+        "fim": 98.82
+      }
+    ]
+  },
+  {
+    "inicio": 99.12,
+    "fim": 106.8,
+    "texto": "Na carta enviada à esposa Nina, Fawcett demonstrava confiança e dizia que ela não precisava temer um fracasso.",
+    "words": [
+      {
+        "p": "Na",
+        "ini": 99.12,
+        "fim": 99.48
+      },
+      {
+        "p": "carta",
+        "ini": 99.48,
+        "fim": 99.8
+      },
+      {
+        "p": "enviada",
+        "ini": 99.8,
+        "fim": 100.2
+      },
+      {
+        "p": "à",
+        "ini": 100.2,
+        "fim": 100.34
+      },
+      {
+        "p": "esposa",
+        "ini": 100.34,
+        "fim": 100.74
+      },
+      {
+        "p": "Nina,",
+        "ini": 100.74,
+        "fim": 101.06
+      },
+      {
+        "p": "Fawcett",
+        "ini": 101.7,
+        "fim": 102.14
+      },
+      {
+        "p": "demonstrava",
+        "ini": 102.14,
+        "fim": 102.82
+      },
+      {
+        "p": "confiança",
+        "ini": 102.82,
+        "fim": 103.48
+      },
+      {
+        "p": "e",
+        "ini": 103.48,
+        "fim": 104.12
+      },
+      {
+        "p": "dizia",
+        "ini": 104.12,
+        "fim": 104.66
+      },
+      {
+        "p": "que",
+        "ini": 104.66,
+        "fim": 104.86
+      },
+      {
+        "p": "ela",
+        "ini": 104.86,
+        "fim": 105.02
+      },
+      {
+        "p": "não",
+        "ini": 105.02,
+        "fim": 105.22
+      },
+      {
+        "p": "precisava",
+        "ini": 105.22,
+        "fim": 105.78
+      },
+      {
+        "p": "temer",
+        "ini": 105.78,
+        "fim": 106.1
+      },
+      {
+        "p": "um",
+        "ini": 106.1,
+        "fim": 106.2
+      },
+      {
+        "p": "fracasso.",
+        "ini": 106.2,
+        "fim": 106.8
+      }
+    ]
+  },
+  {
+    "inicio": 106.8,
+    "fim": 110.74,
+    "texto": "Depois disso, nenhuma outra notícia confirmada chegou.",
+    "words": [
+      {
+        "p": "Depois",
+        "ini": 106.8,
+        "fim": 107.68
+      },
+      {
+        "p": "disso,",
+        "ini": 107.68,
+        "fim": 108.04
+      },
+      {
+        "p": "nenhuma",
+        "ini": 108.5,
+        "fim": 108.88
+      },
+      {
+        "p": "outra",
+        "ini": 108.88,
+        "fim": 109.26
+      },
+      {
+        "p": "notícia",
+        "ini": 109.26,
+        "fim": 109.72
+      },
+      {
+        "p": "confirmada",
+        "ini": 109.72,
+        "fim": 110.36
+      },
+      {
+        "p": "chegou.",
+        "ini": 110.36,
+        "fim": 110.74
+      }
+    ]
+  },
+  {
+    "inicio": 111.18,
+    "fim": 115.36,
+    "texto": "A demora, no começo, podia ser explicada pela própria viagem.",
+    "words": [
+      {
+        "p": "A",
+        "ini": 111.18,
+        "fim": 111.58
+      },
+      {
+        "p": "demora,",
+        "ini": 111.58,
+        "fim": 112.04
+      },
+      {
+        "p": "no",
+        "ini": 112.06,
+        "fim": 112.22
+      },
+      {
+        "p": "começo,",
+        "ini": 112.22,
+        "fim": 112.64
+      },
+      {
+        "p": "podia",
+        "ini": 113.06,
+        "fim": 113.54
+      },
+      {
+        "p": "ser",
+        "ini": 113.54,
+        "fim": 113.78
+      },
+      {
+        "p": "explicada",
+        "ini": 113.78,
+        "fim": 114.32
+      },
+      {
+        "p": "pela",
+        "ini": 114.32,
+        "fim": 114.54
+      },
+      {
+        "p": "própria",
+        "ini": 114.54,
+        "fim": 114.9
+      },
+      {
+        "p": "viagem.",
+        "ini": 114.9,
+        "fim": 115.36
+      }
+    ]
+  },
+  {
+    "inicio": 115.76,
+    "fim": 117.58,
+    "texto": "Só que os meses viraram anos.",
+    "words": [
+      {
+        "p": "Só",
+        "ini": 115.76,
+        "fim": 116.26
+      },
+      {
+        "p": "que",
+        "ini": 116.26,
+        "fim": 116.38
+      },
+      {
+        "p": "os",
+        "ini": 116.38,
+        "fim": 116.5
+      },
+      {
+        "p": "meses",
+        "ini": 116.5,
+        "fim": 116.8
+      },
+      {
+        "p": "viraram",
+        "ini": 116.8,
+        "fim": 117.22
+      },
+      {
+        "p": "anos.",
+        "ini": 117.22,
+        "fim": 117.58
+      }
+    ]
+  },
+  {
+    "inicio": 117.86,
+    "fim": 123.38,
+    "texto": "Nas décadas seguintes, mais de uma dezena de expedições tentaram refazer o caminho",
+    "words": [
+      {
+        "p": "Nas",
+        "ini": 117.86,
+        "fim": 118.18
+      },
+      {
+        "p": "décadas",
+        "ini": 118.18,
+        "fim": 118.62
+      },
+      {
+        "p": "seguintes,",
+        "ini": 118.62,
+        "fim": 119.12
+      },
+      {
+        "p": "mais",
+        "ini": 119.42,
+        "fim": 119.92
+      },
+      {
+        "p": "de",
+        "ini": 119.92,
+        "fim": 120.1
+      },
+      {
+        "p": "uma",
+        "ini": 120.1,
+        "fim": 120.24
+      },
+      {
+        "p": "dezena",
+        "ini": 120.24,
+        "fim": 120.68
+      },
+      {
+        "p": "de",
+        "ini": 120.68,
+        "fim": 120.78
+      },
+      {
+        "p": "expedições",
+        "ini": 120.78,
+        "fim": 121.5
+      },
+      {
+        "p": "tentaram",
+        "ini": 121.5,
+        "fim": 122.48
+      },
+      {
+        "p": "refazer",
+        "ini": 122.48,
+        "fim": 122.94
+      },
+      {
+        "p": "o",
+        "ini": 122.94,
+        "fim": 123.02
+      },
+      {
+        "p": "caminho",
+        "ini": 123.02,
+        "fim": 123.38
+      }
+    ]
+  },
+  {
+    "inicio": 123.38,
+    "fim": 126.2,
+    "texto": "e encontrar respostas na região do Alto Xingu.",
+    "words": [
+      {
+        "p": "e",
+        "ini": 123.38,
+        "fim": 123.8
+      },
+      {
+        "p": "encontrar",
+        "ini": 123.8,
+        "fim": 124.3
+      },
+      {
+        "p": "respostas",
+        "ini": 124.3,
+        "fim": 124.96
+      },
+      {
+        "p": "na",
+        "ini": 124.96,
+        "fim": 125.08
+      },
+      {
+        "p": "região",
+        "ini": 125.08,
+        "fim": 125.46
+      },
+      {
+        "p": "do",
+        "ini": 125.46,
+        "fim": 125.66
+      },
+      {
+        "p": "Alto",
+        "ini": 125.66,
+        "fim": 125.88
+      },
+      {
+        "p": "Xingu.",
+        "ini": 125.88,
+        "fim": 126.2
+      }
+    ]
+  },
+  {
+    "inicio": 126.6,
+    "fim": 130.76,
+    "texto": "Surgiram objetos, depoimentos e supostas aparições.",
+    "words": [
+      {
+        "p": "Surgiram",
+        "ini": 126.6,
+        "fim": 127.44
+      },
+      {
+        "p": "objetos,",
+        "ini": 127.44,
+        "fim": 128.0
+      },
+      {
+        "p": "depoimentos",
+        "ini": 128.5,
+        "fim": 129.06
+      },
+      {
+        "p": "e",
+        "ini": 129.06,
+        "fim": 129.54
+      },
+      {
+        "p": "supostas",
+        "ini": 129.54,
+        "fim": 130.14
+      },
+      {
+        "p": "aparições.",
+        "ini": 130.14,
+        "fim": 130.76
+      }
+    ]
+  },
+  {
+    "inicio": 130.76,
+    "fim": 137.94,
+    "texto": "Juntar essas peças era difícil, porque um relato repetido muitas vezes pode ganhar aparência de certeza,",
+    "words": [
+      {
+        "p": "Juntar",
+        "ini": 130.76,
+        "fim": 131.98
+      },
+      {
+        "p": "essas",
+        "ini": 131.98,
+        "fim": 132.16
+      },
+      {
+        "p": "peças",
+        "ini": 132.16,
+        "fim": 132.6
+      },
+      {
+        "p": "era",
+        "ini": 132.6,
+        "fim": 132.82
+      },
+      {
+        "p": "difícil,",
+        "ini": 132.82,
+        "fim": 133.3
+      },
+      {
+        "p": "porque",
+        "ini": 133.6,

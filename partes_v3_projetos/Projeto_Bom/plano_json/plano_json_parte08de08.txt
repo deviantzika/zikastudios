@@ -1,0 +1,64 @@
+### plano.json | PARTE 8/8 ###
+        "titulo": "screen light room",
+        "tipo": "video"
+      }
+    ],
+    "txt_alvo_fala": 296.22,
+    "txt_inicio": 296.12,
+    "txt_fim": 300.29,
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 300.44,
+    "fim": 303.56,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "na sua tela",
+    "arquivo": null,
+    "busca_exata": "na sua tela arquivo",
+    "busca_atmosfera": "brilho discreto de tela no escuro, encerramento",
+    "pexels_query": "screen glow dark",
+    "trecho_fala": "na sua tela.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 300.44,
+    "txt_fim": 303.41,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c071_t0_2.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "na sua tela arquivo",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c071_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Como habilitar o menu \"Arquivo, Computador e Exibir\" dentro ",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c071_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Como Navegar Seus Arquivos e Pastas no Windows 11 - Curiosid",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c071_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "8 dicas para organizar os seus arquivos no Windows 10 - Olha",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c071_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "8 dicas para organizar os seus arquivos no Windows 10 - Olha",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  }
+]

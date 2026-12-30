@@ -1,0 +1,427 @@
+### plano.json | PARTE 5/8 ###
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "Fawcett sobreviveu",
+    "arquivo": null,
+    "busca_exata": "Fawcett sobreviveu ossos",
+    "busca_atmosfera": "retrato antigo em close, dúvida documental",
+    "pexels_query": "old photograph portrait",
+    "trecho_fala": "não demonstra que Fawcett sobreviveu.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "Fawcett sobreviveu",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 173.71,
+    "txt_fim": 174.97,
+    "txt_alvo_fala": 173.86,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_040.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideright",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "old photograph portrait",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_040.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "old photograph portrait",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 175.12,
+    "fim": 179.98,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "povo indígena culpado",
+    "arquivo": null,
+    "busca_exata": "povo indígena culpado Fawcett",
+    "busca_atmosfera": "aldeia indígena em plano geral, sem acusação visual",
+    "pexels_query": "indigenous village huts",
+    "trecho_fala": "Também não permite encerrar o caso nem apontar um povo indígena como culpado.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c041_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "povo indígena culpado Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c041_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Enem, eleições e BBB 26: as notícias mais lidas do O POVO em",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c041_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Notícias - Espaço do Povo",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c041_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "O POVO abre série de entrevistas de congressistas do Nordest",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c041_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Gás do Povo: CadÚnico basta para o botijão?",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 179.98,
+    "fim": 184.42,
+    "nivel": "EXATO",
+    "entidade_alvo": "Villas Boas",
+    "arquivo": null,
+    "busca_exata": "Orlando Villas Boas sertanista",
+    "busca_atmosfera": "caderno de campo com anotações, pista relevante",
+    "pexels_query": "notebook field notes",
+    "trecho_fala": "O relato registrado pelos Villas Boas é uma pista relevante,",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 181.71,
+    "txt_fim": 184.42,
+    "txt_alvo_fala": 181.86,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_042.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipeup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "zoom_in",
+    "query_usada": "notebook field notes",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_042.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "notebook field notes",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 184.42,
+    "fim": 186.69,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "destino sem comprovação",
+    "arquivo": null,
+    "busca_exata": "destino grupo Fawcett comprovação",
+    "busca_atmosfera": "mapa antigo com rota incerta",
+    "pexels_query": "old map route",
+    "trecho_fala": "mas o destino do grupo continua sem comprovação definitiva.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 186.79,
+    "txt_fim": 188.51,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c043_t0_4.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "destino grupo Fawcett comprovação",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c043_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "DESTINO - Grupo Nova Opção - LETRAS.COM",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c043_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Grupo Destino inaugura de manera excepcional el escenario de",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c043_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Controle de Comprovação de Destino de Resíduos | PDF",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c043_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "EXPLORAÇÃO FAWCETT. de FAWCETT. (Percy Harrison): Good Hard ",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 186.69,
+    "fim": 192.9,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "captura hipotética",
+    "arquivo": null,
+    "busca_exata": "Fawcett capturado aldeia hipótese",
+    "busca_atmosfera": "casas de aldeia na floresta, hipótese sem reconstituição",
+    "pexels_query": "jungle village huts",
+    "trecho_fala": "Outra hipótese diz que Fawcett teria sido capturado",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "sem comprovação definitiva",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_044.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "slideright",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_left",
+    "query_usada": "jungle village huts",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_044.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "jungle village huts",
+        "tipo": "video"
+      }
+    ],
+    "txt_alvo_fala": 186.94,
+    "txt_inicio": 186.84,
+    "txt_fim": 192.75,
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 192.9,
+    "fim": 195.9,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "vida em aldeia",
+    "arquivo": null,
+    "busca_exata": "Fawcett vida aldeia",
+    "busca_atmosfera": "rede vazia em aldeia, hipótese sem dramatização",
+    "pexels_query": "empty hammock village",
+    "trecho_fala": "e passado o resto da vida em uma aldeia.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 193.65,
+    "txt_fim": 195.75,
+    "txt_alvo_fala": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c045_t0_1.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "fade",
+    "anim_texto": "zoom_in",
+    "anim_midia": "pan_right",
+    "query_usada": "Fawcett vida aldeia",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c045_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Las otras vidas de Percy Harrison Fawcett — Agente Provocado",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c045_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Vida Na Aldeia | PDF",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c045_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Vida na Aldeia",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c045_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "A Vida na Aldeia Sagrada | PDF",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 195.9,
+    "fim": 199.18,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "comunidade secreta",
+    "arquivo": null,
+    "busca_exata": "comunidade secreta Fawcett",
+    "busca_atmosfera": "trilha fechada na mata, sem fantasia visual",
+    "pexels_query": "secret forest path",
+    "trecho_fala": "Há também quem afirme que ele fundou uma comunidade secreta.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_046.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "wipeup",
+    "anim_texto": "zoom_in",
+    "anim_midia": "diag_tl_br",
+    "query_usada": "secret forest path",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_046.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "secret forest path",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 199.18,
+    "fim": 202.5,
+    "nivel": "EXATO",
+    "entidade_alvo": "Zedaki",
+    "arquivo": null,
+    "busca_exata": "Zedaki cidade Fawcett",
+    "busca_atmosfera": "ruínas de pedra na selva, sem tesouro dourado",
+    "pexels_query": "stone ruins jungle",
+    "trecho_fala": "São histórias sem evidência que a sustente. E a cidade Zedaki",
+    "texto_tela": null,
+    "tipo_texto": "local",
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 202.67,
+    "txt_fim": 202.5,
+    "txt_alvo_fala": 202.82,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c047_t0_4.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "diag_br_tl",
+    "query_usada": "Zedaki cidade Fawcett",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c047_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Z - A CIDADE PERDIDA: O Coronel Fawcett Desapareceu ou Encon",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c047_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Percy Fawcett - E a cidade perdida de Z | Grandes Expedições",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c047_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Z - A cidade perdida. Percy Fawcett e sua busca pela… | by F",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c047_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Coronel Percy Fawcett e a 'Cidade Perdida de Z'",
+        "tipo": "imagem"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 202.5,
+    "fim": 206.68,
+    "nivel": "CONTEXTO",
+    "entidade_alvo": "fantasia dourada",
+    "arquivo": null,
+    "busca_exata": "fantasia dourada Zedaki",
+    "busca_atmosfera": "luz natural sobre floresta, sem brilho fantasioso",
+    "pexels_query": "sunlight forest canopy",
+    "trecho_fala": "a realidade é mais interessante do que a fantasia dourada.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": "fantasia dourada",
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "txt_inicio": 205.53,
+    "txt_fim": 206.53,
+    "txt_alvo_fala": 205.68,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_048.mp4",
+    "origem": "Pixabay (Vídeo)",
+    "zoom_alt": 0,
+    "transicao": "smoothleft",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_in",
+    "query_usada": "sunlight forest canopy",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_048.mp4",
+        "fonte": "Pixabay (Vídeo)",
+        "titulo": "sunlight forest canopy",
+        "tipo": "video"
+      }
+    ],
+    "aviso_bg_video": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\broll_036.mp4"
+  },
+  {
+    "inicio": 206.68,
+    "fim": 210.68,
+    "nivel": "GENERICA",
+    "entidade_alvo": "Arqueologia",
+    "arquivo": null,
+    "busca_exata": "Arqueologia Alto Xingu",
+    "busca_atmosfera": "escavação arqueológica em solo de floresta",
+    "pexels_query": "archaeology dig site",
+    "trecho_fala": "Arqueologia.",
+    "texto_tela": null,
+    "tipo_texto": null,
+    "texto_impacto": null,
+    "destaque_texto": null,
+    "imagem_overlay": null,
+    "midia_path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c049_t0_4.jpg",
+    "origem": "DuckDuckGo (Visão OK)",
+    "zoom_alt": 0,
+    "transicao": "dissolve",
+    "anim_texto": "zoom_out",
+    "anim_midia": "zoom_out",
+    "query_usada": "Arqueologia Alto Xingu",
+    "candidatos": [
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c049_t0_1.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Workshop : Antropologia, arqueologia e linguística do Alto X",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c049_t0_2.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Alto Xingu já era ocupado pelos índios há mais de mil anos –",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c049_t0_3.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "Arquitetura dos Povos do Alto Xingu",
+        "tipo": "imagem"
+      },
+      {
+        "path": "C:\\ZikaStudios\\projetos\\teste1\\output\\_temp\\c049_t0_4.jpg",
+        "fonte": "DuckDuckGo",
+        "titulo": "COMUNIDADES INDÍGENAS DO ALTO XINGU – MT – Maioba – Viagens ",
+        "tipo": "imagem"
+      }
+    ],

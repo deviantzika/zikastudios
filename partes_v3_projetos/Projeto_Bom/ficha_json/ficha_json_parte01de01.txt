@@ -1,0 +1,177 @@
+### ficha.json | PARTE 1/1 ###
+{
+  "assunto": "Desaparecimento do coronel Percy Harrison Fawcett na selva brasileira em 1925",
+  "objeto_principal": "nenhum",
+  "local": "Cuiabá, Mato Grosso, Brasil; Alto Xingu, Brasil",
+  "epoca_ou_data": "Século XX — 1925 (carta de 29 de maio), décadas seguintes e 1951",
+  "orgao_ou_fonte": "Real Sociedade Geográfica (Londres); Instituto Real de Antropologia (Reino Unido)",
+  "idioma_nativo": "Português-BR",
+  "pais_contexto": "Brasil",
+  "nicho": "Documentário / Notícias Arqueológicas",
+  "estilo_visual": "Cinematográfico, sério e factual",
+  "instrucoes_editoriais": "Mostrar imagens de arquivo, mapas históricos e paisagens reais do Mato Grosso e do Alto Xingu. Manter clima investigativo e sóbrio, separando hipóteses de provas.",
+  "evitar_imagens": "marcas d'água, miniaturas, textos/banners sobrepostos, cidades douradas ou tesouros fantasiosos, impérios secretos, reconstituições de vida secreta, veículos modernos, drones, resgate aéreo, mapas digitais contemporâneos",
+  "mapa_entidades": [
+    {
+      "nome": "Percy Harrison Fawcett",
+      "tipo": "pessoa",
+      "termos_referencia": [
+        "coronel britânico",
+        "Fawcett",
+        "explorador",
+        "militar"
+      ],
+      "ancora": "coronel Fawcett",
+      "query_padrao": "Percy Harrison Fawcett coronel",
+      "query_fallback": "Percy Fawcett"
+    },
+    {
+      "nome": "Jack Fawcett",
+      "tipo": "pessoa",
+      "termos_referencia": [
+        "filho mais velho",
+        "Jack"
+      ],
+      "ancora": "filho de Fawcett",
+      "query_padrao": "Jack Fawcett expedição 1925",
+      "query_fallback": "Jack Fawcett"
+    },
+    {
+      "nome": "Raleigh Grimmel",
+      "tipo": "pessoa",
+      "termos_referencia": [
+        "amigo do rapaz",
+        "Raleigh Grimmel"
+      ],
+      "ancora": "expedição Fawcett",
+      "query_padrao": "Raleigh Grimmel expedição Fawcett",
+      "query_fallback": "Raleigh Grimmel"
+    },
+    {
+      "nome": "Nina",
+      "tipo": "pessoa",
+      "termos_referencia": [
+        "esposa Nina",
+        "esposa"
+      ],
+      "ancora": "esposa de Fawcett",
+      "query_padrao": "Nina esposa Fawcett",
+      "query_fallback": "Nina Fawcett"
+    },
+    {
+      "nome": "Orlando Villas Boas",
+      "tipo": "pessoa",
+      "termos_referencia": [
+        "sertanista",
+        "Villas Boas"
+      ],
+      "ancora": "sertanista",
+      "query_padrao": "Orlando Villas Boas sertanista",
+      "query_fallback": "Orlando Villas Boas"
+    },
+    {
+      "nome": "Cuiabá",
+      "tipo": "local",
+      "termos_referencia": [
+        "ponto de partida",
+        "Cuiabá"
+      ],
+      "ancora": "Mato Grosso",
+      "query_padrao": "Cuiabá Mato Grosso",
+      "query_fallback": "Cuiabá Brasil"
+    },
+    {
+      "nome": "Mato Grosso",
+      "tipo": "local",
+      "termos_referencia": [
+        "interior do Mato Grosso"
+      ],
+      "ancora": "Brasil",
+      "query_padrao": "Mato Grosso Brasil",
+      "query_fallback": "Mato Grosso"
+    },
+    {
+      "nome": "Dead Horse Camp",
+      "tipo": "local",
+      "termos_referencia": [
+        "acampamento do cavalo morto",
+        "acampamento"
+      ],
+      "ancora": "Fawcett",
+      "query_padrao": "Dead Horse Camp Fawcett",
+      "query_fallback": "Dead Horse Camp"
+    },
+    {
+      "nome": "Alto Xingu",
+      "tipo": "local",
+      "termos_referencia": [
+        "região do Alto Xingu"
+      ],
+      "ancora": "Brasil",
+      "query_padrao": "Alto Xingu Brasil",
+      "query_fallback": "Alto Xingu"
+    },
+    {
+      "nome": "Floresta Amazônica",
+      "tipo": "local",
+      "termos_referencia": [
+        "floresta amazônica"
+      ],
+      "ancora": "Brasil",
+      "query_padrao": "Floresta Amazônica Brasil",
+      "query_fallback": "Floresta Amazônica"
+    },
+    {
+      "nome": "Real Sociedade Geográfica",
+      "tipo": "empresa",
+      "termos_referencia": [
+        "Real Sociedade Geográfica",
+        "reconhecimento"
+      ],
+      "ancora": "Londres",
+      "query_padrao": "Real Sociedade Geográfica Londres",
+      "query_fallback": "Real Sociedade Geográfica"
+    },
+    {
+      "nome": "Instituto Real de Antropologia",
+      "tipo": "empresa",
+      "termos_referencia": [
+        "Instituto Real de Antropologia"
+      ],
+      "ancora": "Reino Unido",
+      "query_padrao": "Instituto Real de Antropologia Reino Unido",
+      "query_fallback": "Instituto Real de Antropologia"
+    },
+    {
+      "nome": "Londres",
+      "tipo": "local",
+      "termos_referencia": [
+        "Londres"
+      ],
+      "ancora": "Reino Unido",
+      "query_padrao": "Londres Reino Unido",
+      "query_fallback": "Londres Inglaterra"
+    },
+    {
+      "nome": "Reino Unido",
+      "tipo": "local",
+      "termos_referencia": [
+        "Reino Unido"
+      ],
+      "ancora": "análise de ossos",
+      "query_padrao": "Reino Unido análise ossos",
+      "query_fallback": "Reino Unido"
+    },
+    {
+      "nome": "Brasil",
+      "tipo": "local",
+      "termos_referencia": [
+        "Brasil",
+        "selva do Brasil"
+      ],
+      "ancora": "América do Sul",
+      "query_padrao": "Brasil América do Sul",
+      "query_fallback": "Brasil América do Sul"
+    }
+  ]
+}

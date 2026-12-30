@@ -1,0 +1,10 @@
+plano.json: 106939 caracteres, 8 parte(s), md5 d4f94fb848
+FALTOU em Projeto Bom: config.json
+transcricao.json: 61746 caracteres, 5 parte(s), md5 36f93deb4c
+timeline_remotion.json: 145595 caracteres, 10 parte(s), md5 d65f541077
+ficha.json: 5158 caracteres, 1 parte(s), md5 5eaf3cd7c1
+plano.json: 53364 caracteres, 4 parte(s), md5 2e6e3a301d
+config.json: 3653 caracteres, 1 parte(s), md5 e9f53e0225
+transcricao.json: 29953 caracteres, 2 parte(s), md5 12d48c3e8d
+timeline_remotion.json: 34275 caracteres, 3 parte(s), md5 2d6fa6c570
+ficha.json: 2350 caracteres, 1 parte(s), md5 65cf16b9e0
