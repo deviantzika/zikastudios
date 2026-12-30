@@ -1,0 +1,52 @@
+========================================================================
+PROJETO: Projeto Etapa2v2
+========================================================================
+Modelo de roteiro : deepseek/deepseek-v4.1-flash-1214
+Modelo do fiscal  : google/gemini-3.1-flash-lite   (fiscal ligado: True)
+Modo noticia: False | DuckDuckGo: True | Wikimedia: False | min largura: 750
+Cena min/max: 3 / 5 | transicao: 0.5s
+
+--- 1) Atraso da voz e inicio da primeira cena ---
+Aviso inicial ativo: True | titulo vazio: False | texto vazio: False
+atraso_voz esperado: 3.0s | atraso gravado no timeline_remotion.json: None
+inicio da cena 1: 3.0s
+
+--- 2) Duracao e encadeamento das cenas ---
+Cenas: 30 | duracao media 4.37s | mediana 4.45s | min 2.04s | max 5.81s
+Cenas fora de 3-5s (com tolerancia): 1 [18]
+Buracos/sobreposicoes entre cenas: 0 []
+
+Palavras com tempo na transcricao: 320
+
+--- 3) Cortes de cena caem no meio de uma palavra? ---
+Cortes no meio de palavra: 0 de 29 (0%) | distancia mediana ao limite de palavra: 0.09s
+
+--- 4) Cards e textos de impacto: hora em que aparecem x hora em que a palavra e dita ---
+cena tipo     txt_inicio palavra dita  erro(s)  texto
+   1 CARD           3.03         3.18    -0.00  15 de abril de 2019
+   2 CARD           6.25         6.40    +0.00  Paris
+   4 CARD          15.91           --       --  Île de la Cité
+   5 IMPACTO       22.53        22.68    +0.00  chamas surgiram no sótão
+   8 CARD          32.29        32.44    +0.00  Brasília
+  10 IMPACTO       41.44        41.44    +0.15  400 bombeiros entraram em ação
+  12 IMPACTO       52.81        52.96    +0.00  flecha de 93 metros
+  16 CARD          70.35        70.50    +0.00  Emmanuel Macron
+  19 IMPACTO       84.71        84.86    +0.00  durou cerca de 15 horas
+  22 IMPACTO       98.61        98.76    +0.00  700 milhões de euros
+  23 CARD         102.73       102.88    +0.00  7 de dezembro de 2024
+  24 CARD         104.89       118.48   -13.44  Catedral de Notre-Dame
+  25 CARD         110.55       110.70    +0.00  Donald Trump
+  26 CARD         114.35       114.50    +0.00  Paris
+  27 IMPACTO      116.56       116.56    +0.15  bateu três vezes na porta
+
+Total: 15 | sem ancora na fala (txt_alvo_fala vazio): 0 | palavra repetida (varias ocorrencias): 5
+Erro absoluto medio: 0.98s | mediana: 0.00s | maior: 13.44s
+Dentro de 0,30s: 93% | acima de 1,0s: 1
+  1o terco (inicio): erro medio 0.03s (5 textos)
+  2o terco (meio): erro medio 0.00s (3 textos)
+  3o terco (fim): erro medio 2.27s (6 textos)
+Textos que comecam FORA da propria cena: 0 []
+
+--- 5) Origem das midias ---
+DuckDuckGo: 19, Pixabay: 8, Reuso: 3
+Escolhidas pelo fiscal visual: 19 | reuso/sem midia propria: 3
