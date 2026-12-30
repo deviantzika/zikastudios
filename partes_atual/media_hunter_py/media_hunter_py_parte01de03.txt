@@ -1,0 +1,415 @@
+### media_hunter.py | PARTE 1/3 ###
+import hashlib
+import io
+import json
+import os
+import re
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+import requests
+from dotenv import load_dotenv
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+try:
+    from ddgs import DDGS
+except ImportError:
+    from duckduckgo_search import DDGS
+
+BASE_DIR = Path(r"C:\ZikaStudios")
+load_dotenv(BASE_DIR / ".env")
+PIXABAY_API_KEY = (os.getenv("PIXABAY_API_KEY") or "").strip()
+CACHE_PIXABAY_PATH = BASE_DIR / "cache_pixabay.json"
+_PIXABAY_REQS: list[float] = []
+
+# ---------------------------------------------------------------------------
+# Controle de limites e concorrencia (ZikaStudios)
+# Pixabay: ate 100 requisicoes a cada 60 s por chave -> usamos 90 de margem.
+# ---------------------------------------------------------------------------
+PIXABAY_LIMITE_REQ = 90
+PIXABAY_JANELA_SEG = 60.0
+_PIXABAY_LOCK = threading.Lock()
+_PIXABAY_CACHE_LOCK = threading.Lock()
+_PIXABAY_CACHE_MEM: dict | None = None
+_PIXABAY_COOLDOWN_ATE = [0.0]
+_DEDUP_LOCK = threading.Lock()
+DDG_INTERVALO_SEG = 0.8
+_DDG_LOCK = threading.Lock()
+_DDG_ULTIMA = [0.0]
+
+
+def _respeitar_intervalo_ddg():
+    """Espaca as buscas no DuckDuckGo para nao tomar bloqueio por excesso de pedidos."""
+    with _DDG_LOCK:
+        espera = DDG_INTERVALO_SEG - (time.time() - _DDG_ULTIMA[0])
+        if espera > 0:
+            time.sleep(espera)
+        _DDG_ULTIMA[0] = time.time()
+
+
+def _espera_reset_pixabay(resp, padrao: float) -> float:
+    try:
+        v = float(resp.headers.get("X-RateLimit-Reset", padrao))
+    except Exception:
+        v = float(padrao)
+    return max(2.0, min(v + 1.0, 65.0))
+
+
+def _registrar_limite_pixabay(resp):
+    """Se o Pixabay avisar que o limite esta acabando, segura as proximas requisicoes ate o reset."""
+    try:
+        restante = int(resp.headers.get("X-RateLimit-Remaining", "999"))
+    except Exception:
+        return
+    if restante <= 2:
+        espera = _espera_reset_pixabay(resp, PIXABAY_JANELA_SEG)
+        with _PIXABAY_LOCK:
+            _PIXABAY_COOLDOWN_ATE[0] = max(_PIXABAY_COOLDOWN_ATE[0], time.time() + espera)
+
+DOMINIOS_BLOQUEADOS_PADRAO = {
+    "shutterstock.com", "gettyimages.com", "alamy.com", "istockphoto.com",
+    "depositphotos.com", "dreamstime.com", "123rf.com", "vecteezy.com",
+    "stock.adobe.com", "adobestock.com", "ftcdn.net", "freepik.com",
+    "bigstockphoto.com", "pond5.com", "storyblocks.com", "canstockphoto.com",
+    "dissolve.com", "envato.com", "elements.envato.com", "stockcake.com",
+    "pinterest.com", "pinimg.com", "tiktok.com", "instagram.com",
+    "facebook.com", "lexica.art", "civitai.com", "openart.ai",
+    "midjourney.com", "craiyon.com", "nightcafe.studio", "leonardo.ai",
+}
+
+PALAVRAS_RUIDO = {
+    "logo", "icon", "flag", "coat of arms", "brasão", "bandeira",
+    "svg", "vector", "vetor", "clipart", "watermark", "watermarked",
+    "mockup", "banner", "wallpaper", "meme", "sticker", "avatar",
+    "symbol", "diagram", "chart", "infographic", "template",
+    "shutterstock", "getty", "istock", "alamy", "dreamstime",
+    "123rf", "depositphotos", "vecteezy", "freepik", "adobe stock",
+    "stock photo", "thumbnail", "poster", "flyer", "brochure",
+    "quote", "caption", "text overlay", "headline", "newspaper",
+    "infografico", "infográfico", "marketing", "linkedin", "slide",
+}
+
+# Lista negra para evitar vídeos bizarros (3D, animação, boneco no espaço, etc.) no Pixabay
+TERMOS_ABSTRATOS_PIXABAY = {
+    "3d", "animation", "animated", "cgi", "cartoon", "abstract",
+    "space", "galaxy", "nebula", "neon", "render", "virtual",
+    "futuristic", "cyber", "matrix", "vfx", "graphic", "motion background",
+    "loop", "fractal", "avatar", "robot", "sci-fi", "scifi", "alien",
+    "illustration", "drawing", "sketch", "logo", "intro", "outro",
+    # Anti-palco / anti-show de rock em B-roll documental
+    "lights", "stage", "concert", "crowd", "party", "show",
+    "band", "guitar", "singing", "dj", "festival", "club", "spotlight",
+}
+
+# Filtro leve contra fugas totais de contexto (flores, igreja, casamento, etc.)
+TERMOS_FORA_CONTEXTO_PIXABAY = {
+    "flower", "flowers", "garden", "church", "steeple", "wedding",
+    "bride", "cooking", "kitchen", "beach", "bikini", "cat", "dog",
+    "puppy", "kitten", "netherlands", "dutch", "birthday", "cake",
+    "makeup", "spa", "massage", "yoga", "baby", "newborn",
+}
+
+# Usado APENAS no fallback seguro do Modo Notícia (nunca mostrar rosto aleatório no lugar de uma pessoa real)
+TERMOS_PESSOAS_PIXABAY = {
+    "person", "people", "face", "portrait", "man", "woman", "boy", "girl",
+    "child", "human", "crowd", "model", "actor", "smiling", "selfie", "couple",
+}
+
+STOPWORDS = {
+    "de", "da", "do", "das", "dos", "e", "em", "no", "na", "nos", "nas",
+    "um", "uma", "o", "a", "os", "as", "com", "por", "para", "sobre",
+    "the", "of", "in", "on", "at", "and", "to", "for", "with", "by",
+    "el", "la", "los", "las", "un", "una", "del", "le", "les", "des",
+}
+
+HEADERS_PADRAO = {"User-Agent": "ZikaStudiosBot/4.0 (professional documentary tool)"}
+
+REGIAO_DDG_MAP = {
+    "pt": "br-pt",
+    "es": "es-es",
+    "en": "us-en",
+    "pl": "pl-pl",
+    "tr": "tr-tr",
+    "fr": "fr-fr",
+    "de": "de-de",
+    "it": "it-it",
+}
+
+
+def obter_regiao_ddg(idioma: str = "auto") -> str:
+    cod = (idioma or "auto").lower().split("-")[0]
+    return REGIAO_DDG_MAP.get(cod, "wt-wt")
+
+
+_RE_PALAVRAS_RUIDO = re.compile(
+    r"\b(?:" + "|".join(re.escape(p) for p in sorted(PALAVRAS_RUIDO, key=len, reverse=True)) + r")\b",
+    re.IGNORECASE,
+)
+_RE_URL_RUIDO = re.compile(r"(?:^|[/?&=_.-])(?:watermark|preview|comp_|_thumb|sample)(?:$|[/?&=_.-])", re.IGNORECASE)
+
+
+def url_eh_segura(url: str, blacklist_extra: set[str] | None = None) -> bool:
+    try:
+        u_low = (url or "").lower()
+        dominio = urlparse(url).netloc.lower()
+        bloqueados = DOMINIOS_BLOQUEADOS_PADRAO | (blacklist_extra or set())
+        if any(b in dominio or b in u_low for b in bloqueados if b):
+            return False
+        if _RE_URL_RUIDO.search(u_low):
+            return False
+        return True
+    except Exception:
+        return False
+
+
+def hash_arquivo(caminho: Path) -> str:
+    h = hashlib.md5()
+    try:
+        with open(caminho, "rb") as f:
+            h.update(f.read(65536))
+        return h.hexdigest()
+    except Exception as e:
+        print(f"[hash_arquivo ERRO] {caminho}: {e}")
+        return ""
+
+
+def extrair_palavras_chave(texto: str) -> set[str]:
+    palavras = re.findall(r"[a-zA-ZÀ-ÿ0-9]+", (texto or "").lower())
+    return {p for p in palavras if len(p) >= 3 and p not in STOPWORDS}
+
+
+def encurtar_query_wikimedia(query: str) -> str:
+    """Extrai até 3 termos mais fortes (nomes próprios, anos, siglas) para o Wikimedia."""
+    tokens = re.findall(r"[a-zA-ZÀ-ÿ0-9-]+", query or "")
+    fortes = [t for t in tokens if (t[:1].isupper() or t.isdigit() or len(t) >= 5) and t.lower() not in STOPWORDS]
+    if not fortes:
+        fortes = [t for t in tokens if t.lower() not in STOPWORDS]
+    return " ".join(fortes[:3]).strip()
+
+
+def _gerar_escada_queries(query: str) -> list[str]:
+    """
+    Escada de 4 degraus descendo a especificidade sem perder a ação/objeto no início:
+      Ex.: "Ayrton Senna pódio segurando troféu 1991"
+        -> Degrau 1: "Ayrton Senna pódio segurando troféu 1991" (ultra específico)
+        -> Degrau 2: "Ayrton Senna pódio troféu" (remove palavras longas de ligação/ano)
+        -> Degrau 3: "Ayrton Senna 1991" (entidade + ano)
+        -> Degrau 4: "Ayrton Senna" (entidade pura, último recurso)
+    """
+    q = re.sub(r"\s+", " ", (query or "").strip())
+    if not q:
+        return []
+
+    palavras = q.split()
+    anos = [p for p in palavras if re.fullmatch(r"(18|19|20)\d{2}", p)]
+    sem_stop = [p for p in palavras if p.lower() not in STOPWORDS]
+
+    degraus: list[str] = []
+
+    def _add(texto: str):
+        t = re.sub(r"\s+", " ", texto.strip())
+        if t and t.lower() not in [d.lower() for d in degraus]:
+            degraus.append(t)
+
+    # Degrau 1: Query completa (precisão máxima)
+    _add(q)
+
+    # Degrau 2: Entidade + palavras-chave da ação/objeto (sem stopwords e sem gerúndios longos se houver 5+ palavras)
+    if len(sem_stop) >= 4:
+        sem_ano = [p for p in sem_stop if p not in anos]
+        _add(" ".join(sem_ano[:4]))
+    elif len(palavras) >= 4:
+        _add(" ".join(palavras[:3]))
+
+    # Degrau 3: Entidade principal (2 primeiros termos) + ano (se existir)
+    if len(palavras) >= 3:
+        if anos and anos[0] not in palavras[:2]:
+            _add(" ".join(palavras[:2] + [anos[0]]))
+        else:
+            _add(" ".join(palavras[:2]))
+
+    # Degrau 4: Apenas a entidade principal (último recurso para não ficar sem mídia)
+    if len(palavras) >= 2:
+        _add(" ".join(palavras[:2]))
+
+    return degraus[:4]
+
+
+def calcular_relevancia(query: str, titulo: str, url: str) -> int:
+    alvo = f"{titulo} {url}".lower()
+    if _RE_PALAVRAS_RUIDO.search(alvo):
+        return -100
+    chaves = extrair_palavras_chave(query)
+    if not chaves:
+        return 0
+    pontos = 0
+    t_low, u_low = (titulo or "").lower(), (url or "").lower()
+    for palavra in chaves:
+        if palavra in t_low:
+            pontos += 3
+        elif palavra in u_low:
+            pontos += 1
+    return pontos
+
+
+def baixar_imagem_bytes(
+    url: str,
+    min_largura: int = 750,
+    preferir_horizontal: bool = True,
+    blacklist_extra: set[str] | None = None,
+    permitir_vertical_fallback: bool = False,
+) -> Image.Image | None:
+    if not url or not url_eh_segura(url, blacklist_extra):
+        return None
+    try:
+        r = requests.get(url, headers=HEADERS_PADRAO, timeout=(4, 8))
+        if r.status_code != 200:
+            return None
+        if len(r.content) > 30_000_000:
+            return None
+        img = Image.open(io.BytesIO(r.content))
+        img = ImageOps.exif_transpose(img)
+        w, h = img.size
+        if w < min_largura or h < 420:
+            return None
+        prop = w / max(1, h)
+        if prop > 2.6:
+            return None
+        if preferir_horizontal and prop < 1.05 and not permitir_vertical_fallback:
+            return None
+        if img.mode in ("RGBA", "LA", "P"):
+            fundo = Image.new("RGB", img.size, (18, 18, 22))
+            rgba = img.convert("RGBA")
+            fundo.paste(rgba, mask=rgba.split()[-1])
+            return fundo
+        return img.convert("RGB")
+    except Exception:
+        return None
+
+
+def _buscar_wikimedia_raw(
+    query: str,
+    limite: int,
+    blacklist_extra: set[str] | None,
+    usadas: set[str],
+) -> list[dict]:
+    url = "https://commons.wikimedia.org/w/api.php"
+    params = {
+        "action": "query",
+        "generator": "search",
+        "gsrsearch": f"filetype:bitmap {query}",
+        "gsrnamespace": 6,
+        "gsrlimit": str(limite),
+        "prop": "imageinfo",
+        "iiprop": "url|size",
+        "iiurlwidth": 1600,
+        "format": "json",
+    }
+    out = []
+    try:
+        r = requests.get(url, params=params, headers=HEADERS_PADRAO, timeout=10)
+        if r.status_code != 200:
+            return []
+        pages = r.json().get("query", {}).get("pages", {})
+        for page in pages.values():
+            titulo = page.get("title", "")
+            info = (page.get("imageinfo") or [{}])[0]
+            img_url = info.get("thumburl") or info.get("url")
+            if not img_url or img_url in usadas or not url_eh_segura(img_url, blacklist_extra):
+                continue
+            score = calcular_relevancia(query, titulo, img_url)
+            if score >= 1:
+                out.append({"url": img_url, "titulo": titulo, "fonte": "Wikimedia", "score": score})
+    except Exception as e:
+        print(f"[Wikimedia ERRO] Query='{query}' -> {e}")
+    return out
+
+
+def listar_candidatos_wikimedia(
+    query: str,
+    limite: int = 12,
+    blacklist_extra: set[str] | None = None,
+    urls_usadas: set[str] | None = None,
+) -> list[dict]:
+    if not query:
+        return []
+    usadas = urls_usadas or set()
+    out = _buscar_wikimedia_raw(query, limite, blacklist_extra, usadas)
+    if not out:
+        q_curta = encurtar_query_wikimedia(query)
+        if q_curta and q_curta.lower() != query.strip().lower():
+            out = _buscar_wikimedia_raw(q_curta, limite, blacklist_extra, usadas)
+    out.sort(key=lambda x: x["score"], reverse=True)
+    return out
+
+
+def listar_candidatos_duckduckgo(
+    query: str,
+    limite: int = 16,
+    blacklist_extra: set[str] | None = None,
+    urls_usadas: set[str] | None = None,
+    idioma: str = "auto",
+    modo_estrito: bool = False,
+) -> list[dict]:
+    if not query:
+        return []
+    usadas = urls_usadas or set()
+    out = []
+    region = obter_regiao_ddg(idioma)
+    # No Modo Notícia (estrito), NUNCA desce a escada de queries genéricas
+    escada = [query.strip()] if modo_estrito else _gerar_escada_queries(query)
+
+    for q_tentativa in escada:
+        resultados = []
+        # Retry automático recriando a sessão DDGS em caso de RequestError / malformed headers
+        for tentativa in range(3):
+            try:
+                _respeitar_intervalo_ddg()
+                with DDGS() as ddgs:
+                    resultados = list(
+                        ddgs.images(
+                            q_tentativa,
+                            region=region,
+                            safesearch="moderate",
+                            max_results=limite,
+                        )
+                    )
+                break
+            except Exception as e:
+                print(f"[DuckDuckGo ERRO tentativa {tentativa+1}] Query='{q_tentativa}' -> {e}")
+                time.sleep(1.2 * (tentativa + 1))
+
+        for item in resultados:
+            img_url = item.get("image") or ""
+            titulo = item.get("title") or ""
+            if not img_url or img_url in usadas or not url_eh_segura(img_url, blacklist_extra):
+                continue
+            score = calcular_relevancia(q_tentativa, titulo, img_url)
+            if score >= 0:
+                out.append({"url": img_url, "titulo": titulo, "fonte": "DuckDuckGo", "score": score, "pagina": item.get("url") or ""})
+
+        if out:
+            if q_tentativa != query:
+                print(f"[DuckDuckGo Escada] Achou {len(out)} resultado(s) no degrau '{q_tentativa}'")
+            break
+
+    out.sort(key=lambda x: x["score"], reverse=True)
+    return out
+
+
+def criar_mosaico_candidatos(imagens: list[Image.Image], destino_jpg: Path) -> Path:
+    tw, th, gap = 400, 225, 10
+    canvas = Image.new("RGB", (tw * 2 + gap, th * 2 + gap), (18, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+    try:
+        font = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 34)
+    except Exception:
+        font = ImageFont.load_default()
+    posicoes = [(0, 0), (tw + gap, 0), (0, th + gap), (tw + gap, th + gap)]
+    for i, img in enumerate(imagens[:4]):
+        thumb = img.copy()
+        thumb.thumbnail((tw, th))
+        px, py = posicoes[i]

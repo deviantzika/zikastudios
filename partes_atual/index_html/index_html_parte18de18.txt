@@ -1,0 +1,50 @@
+### index.html | PARTE 18/18 ###
+        else if (h < alvo * 0.9 && z < 1.4 && i < 4) z = Math.min(1.4, z * Math.min(1.12, (alvo / h)) );
+        else break;
+        cont.style.zoom = z;
+      }
+      ZK.zoom = z;
+    } finally {
+      ZK.ajustando = false;
+    }
+  }
+
+  var temporizador = null;
+  function agendarAjuste() { clearTimeout(temporizador); temporizador = setTimeout(ajustar, 120); }
+
+  function iniciar(tentativa) {
+    var ok = false;
+    try { ok = montar(); } catch (e) { console.warn('[ZikaLayout] falha ao montar', e); ok = false; }
+    if (!ok) {
+      if (tentativa < 12) setTimeout(function () { iniciar(tentativa + 1); }, 300);
+      else ZK.desfazer.forEach(function (f) { try { f(); } catch (e) {} });
+      return;
+    }
+    try {
+      criarFS();
+      prepararPreview();
+      document.body.classList.add('zk-v2');
+      ajustar();
+      window.addEventListener('resize', agendarAjuste);
+      if (window.ResizeObserver) new ResizeObserver(agendarAjuste).observe(ZK.area);
+      if (window.MutationObserver) {
+        new MutationObserver(function () { if (!ZK.ajustando) agendarAjuste(); })
+          .observe(ZK.cont, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(agendarAjuste);
+      setTimeout(ajustar, 600);
+    } catch (e) {
+      console.warn('[ZikaLayout] erro, voltando ao layout antigo', e);
+      document.body.classList.remove('zk-v2');
+      ZK.desfazer.forEach(function (f) { try { f(); } catch (x) {} });
+    }
+  }
+
+  if (document.readyState === 'complete') setTimeout(function () { iniciar(0); }, 150);
+  else window.addEventListener('load', function () { setTimeout(function () { iniciar(0); }, 150); });
+})();
+</script>
+<!-- ZK-LAYOUT-V2:END -->
+</body>
+
+</html>

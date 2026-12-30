@@ -1,0 +1,260 @@
+### index.html | PARTE 3/18 ###
+    @media (max-width: 1250px) { .home-preview-col { display: none; } }
+  </style>
+</head>
+
+<body>
+
+  <div class="zika-bg-bloom"></div>
+  <div class="zika-bg-noise"></div>
+
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <filter id="svg-sharpen">
+        <feConvolveMatrix id="sharpen-matrix" order="3" preserveAlpha="true" kernelMatrix="0 0 0 0 1 0 0 0 0" />
+      </filter>
+      <filter id="svg-motion-blur" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur id="motion-blur-node" in="SourceGraphic" stdDeviation="0 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="brand">
+      <img src="/static/logo.png" alt="ZikaStudios" title="Voltar para a página inicial" style="cursor:pointer;"
+        onclick="aoClicarLogo()"
+        onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block';" />
+      <h1 id="logo-fallback" style="display:none;">ZikaStudios</h1>
+      <span class="badge" id="hdr-proj">Sem projeto ativo</span>
+      <div class="perfil-bar" title="Perfil Estético Visual (salva e aplica antes ou depois de gerar o vídeo)">
+        <select id="sel-perfil" onchange="aoTrocarPerfil(this.value)"></select>
+        <button class="blue" onclick="abrirModalPerfil()"
+          title="Salvar configurações estéticas atuais como perfil (sobrescreve se usar o mesmo nome)">Salvar</button>
+        <button class="danger" id="btn-del-perfil" onclick="deletarPerfilAtual()"
+          title="Deletar perfil selecionado">🗑</button>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button onclick="mostrarView('editor')" id="btn-ir-editor" style="display:none;">Mesa de Edição →</button>
+      <button onclick="mostrarView('setup')" id="btn-voltar-setup" style="display:none;">← Configurações</button>
+      <button class="danger" onclick="descartarProjeto()" id="btn-descartar" style="display:none;">Descartar</button>
+      <button onclick="abrirPasta()" id="btn-abrir-pasta">Abrir Pasta</button>
+      <button onclick="abrirModalConfig()" id="btn-config-api" title="Configurações de API e Conexões"
+        style="padding:9px 12px; font-size:15px;">⚙</button>
+      <button class="primary" id="btn-render-top" style="display:none;" onclick="renderizar()">Renderizar</button>
+    </div>
+  </header>
+
+  <div id="prog-wrap">
+    <span id="prog-txt">0%</span>
+    <div id="prog-bar-bg">
+      <div id="prog-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: CONFIGURAÇÃO ==================== -->
+  <div id="view-setup">
+    <aside class="projects-sidebar">
+      <div class="projects-sidebar-hdr">
+        <span>Projetos Salvos</span>
+        <button onclick="carregarListaProjetos()" title="Atualizar lista">↻</button>
+      </div>
+      <div class="projects-list" id="lista-projetos-salvos">
+        <div style="font-size:12px; color:var(--muted); padding:8px;">Carregando projetos...</div>
+      </div>
+    </aside>
+    <div class="setup-scroll-area">
+      <div class="setup-container">
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">1</span> Nome do Projeto & Arquivos</div>
+          <div style="margin-bottom:12px;">
+            <label>Nome do Projeto</label>
+            <input id="cfg-nome-projeto" placeholder="Ex.: Gurgel Motores" />
+          </div>
+          <div class="row">
+            <div>
+              <label>Narração (.mp3 / .wav)</label>
+              <div class="dropzone" id="dz-narr" onclick="document.getElementById('inp-narr').click()">Clique ou arraste
+                a narração aqui</div>
+              <input type="file" id="inp-narr" accept="audio/*" hidden onchange="uploadNarracao(this.files)" />
+              <div id="narr-loading"><span class="spinner spinner-light"></span><span>Analisando narração...</span>
+              </div>
+            </div>
+            <div>
+              <label>Trilha Sonora (opcional)</label>
+              <div class="dropzone" id="dz-trilha" onclick="document.getElementById('inp-trilha').click()">Clique ou
+                arraste a trilha aqui</div>
+              <input type="file" id="inp-trilha" accept="audio/*" hidden onchange="uploadTrilha(this.files)" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label>Fotos / Vídeos Reais do Caso (opcional)</label>
+            <div class="dropzone" id="dz-reais" onclick="document.getElementById('inp-reais').click()">Clique ou arraste
+              as mídias reais aqui</div>
+            <input type="file" id="inp-reais" multiple accept="image/*,video/*" hidden
+              onchange="uploadReais(this.files)" />
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">2</span> Aviso Inicial (fixo em 3.0s na faixa de vídeo)</div>
+          <label style="display:flex; align-items:center; gap:8px; color:#fff; margin-bottom:10px;">
+            <input type="checkbox" id="cfg-aviso-ativo" checked style="width:auto;"
+              onchange="sincronizarAvisoUI('setup')" /> Ativar tela de aviso inicial
+          </label>
+          <div class="row">
+            <div><label>Título (vazio = auto pelo idioma)</label><input id="cfg-aviso-titulo" value="" placeholder="Auto pelo idioma"
+                oninput="sincronizarAvisoUI('setup')" /></div>
+            <div><label>Texto abaixo (vazio = auto pelo idioma)</label><input id="cfg-aviso-texto" value="" placeholder="Auto pelo idioma"
+                oninput="sincronizarAvisoUI('setup')" /></div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">3</span> IAs, Transições & Proporção</div>
+          <div><label>IA de Roteiro & Pesquisa</label><select id="cfg-modelo"></select></div>
+          <div style="margin-top:12px;">
+            <label>IA de Fiscal Visual (Mosaico)</label>
+            <select id="cfg-visao-modelo"></select>
+          </div>
+          <div class="row3" style="margin-top:12px;">
+            <div><label>Cena mín. (s)</label><input id="cfg-cmin" type="number" value="3" min="2" max="15"
+                oninput="atualizarCenasEst()" /></div>
+            <div><label>Cena máx. (s)</label><input id="cfg-cmax" type="number" value="6" min="3" max="20"
+                oninput="atualizarCenasEst()" /></div>
+            <div>
+              <label>Modo de Transições</label>
+              <select id="cfg-modo-tr">
+                <option value="suave">Suave (Fade & Dissolver)</option>
+                <option value="dinamico" selected>Dinâmico (Alternado Suave × Movimento)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label>Velocidade da transição: <strong id="lbl-tr-dur" style="color:#9A82FF;">0.40s</strong></label>
+              <input type="range" id="cfg-tr-dur" min="0.15" max="1.50" step="0.05" value="0.40"
+                oninput="sincronizarTrDur(this.value)" />
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:center;">
+              <label>Mistura de Mídia (travado)</label>
+              <div
+                style="background:var(--input); border:1px solid var(--border); border-radius:9px; padding:9px 12px; color:#9A82FF; font-weight:700; font-size:13px;">
+                50% Imagens | 50% Vídeos (inicia sempre com IMG)
+              </div>
+            </div>
+          </div>
+          <div class="calc-box" style="flex-wrap:wrap;">
+            <span>Duração: <strong id="c-dur">--</strong></span>
+            <span>Cenas estimadas: <strong id="c-cenas">--</strong></span>
+            <span>Idioma: <strong id="c-idioma">--</strong></span>
+            <span>Custo est.: <strong id="c-custo" style="color:#9A82FF;">--</strong></span>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title"><span class="step-num">4</span> Briefing Factual</div>
+          <div class="row">
+            <div><label>Assunto Principal (auto)</label><input id="cfg-assunto" /></div>
+            <div><label>Evitar imagens de (auto)</label><input id="cfg-evitar" /></div>
+          </div>
+          <div style="margin-top:10px;"><label>Instruções Editoriais (auto)</label><textarea id="cfg-instrucoes"
+              rows="2"></textarea></div>
+          <!-- Fiscal Visual rigoroso agora fica sempre ligado nos bastidores -->
+          <input type="checkbox" id="cfg-visao-on" checked hidden />
+
+          <div
+            style="margin-top:14px; padding:12px 14px; border-radius:12px; background:rgba(124,92,255,0.08); border:1px solid rgba(124,92,255,0.32);">
+            <label
+              style="color:#fff; display:flex; gap:10px; align-items:center; margin:0; cursor:pointer; font-weight:700;">
+              <input type="checkbox" id="cfg-modo-noticia" style="width:auto;"
+                onchange="aoAlterarModoNoticia(this.checked)" />
+              <span>Modo Notícia / Atualidades (Precisão Máxima + Extrator de Links + Créditos)</span>
+            </label>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px; margin-left:24px;">
+              Desligado por padrão. Ative apenas para notícias ou casos factuais onde objetos/pessoas parecidas não
+              podem ser substituídos.
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA OCULTA: EXTRATOR DE LINKS (Só aparece após enviar narração + ativar Modo Notícia) -->
+        <div class="step-card" id="step-extrator-noticia" style="display:none; border-color:rgba(124,92,255,0.5);">
+          <div class="step-title">
+            <span class="step-num" style="background:linear-gradient(135deg,#F59E0B,#D97706);">!</span>
+            Extrator de Links das Matérias (Modo Notícia)
+          </div>
+          <p style="font-size:12.5px; color:var(--muted); margin:0 0 10px;">
+            Cole <strong>1 URL de matéria por linha</strong> para puxar as fotos reais direto das fontes com detecção
+            automática de legenda e crédito.
+          </p>
+          <textarea id="inp-urls-noticia" rows="4" placeholder="https://exemplo.com/materia-1
+https://exemplo.com/materia-2"></textarea>
+          <div style="display:flex; gap:10px; align-items:center; margin-top:10px;">
+            <button class="blue" id="btn-extrair-links" onclick="extrairImagensNoticia()">Extrair Imagens dos
+              Links</button>
+            <span id="status-extrator-noticia" style="font-size:12.5px; color:#C4B5FD;"></span>
+          </div>
+          <div id="falhas-extrator-noticia"
+            style="display:none; margin-top:10px; padding:10px; border-radius:8px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); font-size:12px; color:#FCA5A5;">
+          </div>
+          <div id="grid-extrator-noticia"
+            style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; margin-top:14px;">
+          </div>
+          <div id="wrap-aprovar-noticia" style="display:none; margin-top:14px; justify-content:flex-end;">
+            <button class="primary" onclick="aprovarMidiasNoticia()">Aprovar Imagens e Salvar no Projeto</button>
+          </div>
+        </div>
+
+        <button class="primary" id="btn-preparar" style="padding:14px; font-size:15.5px;"
+          onclick="prepararTimeline()">Preparar Timeline & Abrir Mesa de Edição →</button>
+      </div>
+    </div>
+    <aside class="home-preview-col" id="home-preview-col">
+      <div class="hp-title">
+        <span>Preview em tempo real</span>
+        <button type="button" style="padding:4px 10px; font-size:11.5px;" onclick="trocarFundoHomePreview()">Trocar imagem</button>
+      </div>
+      <div class="hp-stage" id="hp-stage">
+        <div class="hp-bg" id="hp-bg"></div>
+        <div class="hp-shade"></div>
+        <div class="hp-imp" id="hp-imp"><span class="hp-imp-txt" id="hp-imp-txt"></span></div>
+        <div class="hp-card" id="hp-card"></div>
+      </div>
+      <div class="hp-modo" id="hp-modo">
+        <button type="button" data-modo="card" onclick="definirModoHomePreview('card')">Card</button>
+        <button type="button" data-modo="impacto" onclick="definirModoHomePreview('impacto')">Texto de impacto</button>
+        <button type="button" data-modo="ambos" class="ativo" onclick="definirModoHomePreview('ambos')">Ambos</button>
+      </div>
+      <div class="hp-info" id="hp-bg-info"></div>
+
+      <div class="hp-group">
+        <div class="hp-sub">Card (Data / Local / Pessoa)</div>
+        <div class="hp-presets">
+          <button type="button" onclick="aplicarPresetCard('vidro')" style="font-size:11px; padding:7px 6px; background:rgba(14,16,20,.88); border-left:3px solid #E60000;">Vidro Escuro</button>
+          <button type="button" onclick="aplicarPresetCard('jornal')" style="font-size:11px; padding:7px 6px; background:#F5F1E6; color:#111; border-left:3px solid #B91C1C;">Jornal / Papel</button>
+          <button type="button" onclick="aplicarPresetCard('breaking')" style="font-size:11px; padding:7px 6px; background:#FACC15; color:#111; border-left:4px solid #DC2626; font-weight:800;">Breaking News</button>
+          <button type="button" onclick="aplicarPresetCard('tech')" style="font-size:11px; padding:7px 6px; background:#0B1220; color:#E0F2FE; border:1px solid #06B6D4;">Técnico / Tech</button>
+          <button type="button" onclick="aplicarPresetCard('minimal')" style="font-size:11px; padding:7px 6px; background:#18181B; color:#fff; border-radius:99px;">Minimalista</button>
+          <button type="button" onclick="aplicarPresetCard('arquivo')" style="font-size:11px; padding:7px 6px; background:#EFE5D1; color:#3E2723; border:2px double #6D4C41;">Arquivo Histórico</button>
+        </div>
+        <div class="row3">
+          <div><label style="font-size:11px;">Barra</label><input type="color" id="hp-card-cor-barra" value="#E60000" /></div>
+          <div><label style="font-size:11px;">Fundo</label><input type="color" id="hp-card-cor-fundo" value="#0E1014" /></div>
+          <div><label style="font-size:11px;">Fonte</label><input type="color" id="hp-card-cor-fonte" value="#FFFFFF" /></div>
+        </div>
+        <label>Tamanho da fonte do card</label>
+        <input type="range" id="hp-card-tam" min="28" max="76" value="48" />
+      </div>
+
+      <div class="hp-group">
+        <div class="hp-sub">Texto de impacto</div>
+        <label>Fonte</label>
+        <select id="hp-txt-fonte"></select>
+        <div id="hp-txt-peso-wrap" style="display:none; flex-direction:column; gap:5px;">
+          <label>Peso</label>
+          <select id="hp-txt-peso"></select>
+        </div>
+        <label>Tamanho base</label>
+        <input type="range" id="hp-txt-tam" min="48" max="130" value="86" />
+        <label style="color:#fff; display:flex; gap:8px; align-items:center;">

@@ -1,0 +1,293 @@
+### index.html | PARTE 9/18 ###
+        document.getElementById("cfg-aviso-titulo").value = document.getElementById("side-aviso-titulo").value;
+        document.getElementById("cfg-aviso-texto").value = document.getElementById("side-aviso-texto").value;
+      }
+
+      if (novoAtivo !== avisoEstavaAtivo) {
+        if (plano.length) recalcularBlocoAviso(novoAtivo);
+        avisoEstavaAtivo = novoAtivo;
+      }
+
+      if (plano.length) { desenharTimeline(); atualizarPreview(tempoAtual); }
+    }
+
+    function bindDrop(id, cb) {
+      const el = document.getElementById(id); if (!el) return;
+      el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("drag"); });
+      el.addEventListener("dragleave", () => el.classList.remove("drag"));
+      el.addEventListener("drop", e => { e.preventDefault(); el.classList.remove("drag"); cb(e.dataTransfer.files); });
+    }
+
+    function obterNomeProjeto() {
+      let nome = document.getElementById("cfg-nome-projeto").value.trim();
+      if (!nome) {
+        nome = "Projeto_" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "_");
+        document.getElementById("cfg-nome-projeto").value = nome;
+      }
+      projeto = nome;
+      document.getElementById("hdr-proj").textContent = nome;
+      return nome;
+    }
+
+    function obterOffsetVoz() {
+      return document.getElementById("cfg-aviso-ativo").checked ? AVISO_DUR_FIXA : 1.0;
+    }
+
+    function iniciarPollingProgresso() {
+      document.getElementById("prog-wrap").style.display = "flex";
+      document.getElementById("prog-bar-fill").style.width = "0%";
+      document.getElementById("prog-txt").textContent = "0% — Iniciando...";
+      if (progTimer) clearInterval(progTimer);
+      progTimer = setInterval(async () => {
+        try {
+          const p = await (await fetch("/api/progresso")).json();
+          document.getElementById("prog-bar-fill").style.width = (p.pct || 0) + "%";
+          document.getElementById("prog-txt").textContent = `${p.pct || 0}% — ${p.msg || ""}`;
+          if (!p.ativo && (p.pct === 100 || p.erro)) {
+            clearInterval(progTimer); progTimer = null;
+            if (!p.erro) setTimeout(() => document.getElementById("prog-wrap").style.display = "none", 2000);
+          }
+        } catch (_) { }
+      }, 1000);
+    }
+
+    function configurarDragCardPreview() {
+      const cardEl = document.getElementById("ov-card");
+      const stage = document.getElementById("monitor-stage");
+      let dragging = false, cat = "local", startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      cardEl.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        salvarSnapshot();
+        const cenaCard = plano.find(c => c.texto_tela && tempoAtual >= (c.txt_inicio ?? c.inicio) && tempoAtual < (c.txt_fim ?? c.fim));
+        cat = (cenaCard?.tipo_texto || "local").toLowerCase();
+        const sRect = stage.getBoundingClientRect();
+        const cRect = cardEl.getBoundingClientRect();
+        origLeft = ((cRect.left - sRect.left) / sRect.width) * 100;
+        origTop = ((cRect.top - sRect.top) / sRect.height) * 100;
+        startX = e.clientX; startY = e.clientY;
+        dragging = true;
+        cardEl.setPointerCapture(e.pointerId);
+      });
+
+      cardEl.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const sRect = stage.getBoundingClientRect();
+        const dxPct = ((e.clientX - startX) / sRect.width) * 100;
+        const dyPct = ((e.clientY - startY) / sRect.height) * 100;
+        let leftPct = Math.max(0, Math.min(92, origLeft + dxPct));
+        let topPct = Math.max(0, Math.min(92, origTop + dyPct));
+        // ETAPA3K: guias de alinhamento no centro, com ima (ALT desliga)
+        let guiaV = false, guiaH = false;
+        if (!e.altKey) {
+          const cR = cardEl.getBoundingClientRect();
+          const wPct = cR.width / sRect.width * 100, hPct = cR.height / sRect.height * 100;
+          const tolX = 8 / sRect.width * 100, tolY = 8 / sRect.height * 100;
+          if (Math.abs(leftPct + wPct / 2 - 50) <= tolX) { leftPct = 50 - wPct / 2; guiaV = true; }
+          if (Math.abs(topPct + hPct / 2 - 50) <= tolY) { topPct = 50 - hPct / 2; guiaH = true; }
+        }
+        mostrarGuiasCard(stage, guiaV, guiaH);
+        cardPosicoes[cat] = { leftPct: Number(leftPct.toFixed(2)), topPct: Number(topPct.toFixed(2)) };
+        const novoLat = Math.max(16, Math.min(220, Math.round((leftPct / 100) * 1920)));
+        const elLat = document.getElementById("card-margem-lat");
+        if (elLat) { elLat.value = novoLat; document.getElementById("lbl-c-lat").textContent = novoLat; }
+        if (cat === "data") {
+          const novoSup = Math.max(16, Math.min(200, Math.round((topPct / 100) * 1080)));
+          const elSup = document.getElementById("card-margem-sup");
+          if (elSup) { elSup.value = novoSup; document.getElementById("lbl-c-sup").textContent = novoSup; }
+        } else {
+          const novoInf = Math.max(16, Math.min(220, Math.round(((100 - topPct) / 100) * 1080)));
+          const elInf = document.getElementById("card-margem-inf");
+          if (elInf) { elInf.value = novoInf; document.getElementById("lbl-c-inf").textContent = novoInf; }
+        }
+        posicionarCardNoPreview(cardEl, cat);
+      });
+
+      cardEl.addEventListener("pointerup", () => { dragging = false; esconderGuiasCard(); agendarAutoSalvarPerfil(); });
+      cardEl.addEventListener("pointercancel", () => { dragging = false; esconderGuiasCard(); });
+    }
+
+    // ETAPA3K: guias de alinhamento do card no preview
+    function mostrarGuiasCard(stage, vertical, horizontal) {
+      let gv = stage.querySelector(".zk-guia-v"), gh = stage.querySelector(".zk-guia-h");
+      if (!gv) {
+        const base = "position:absolute; pointer-events:none; z-index:60; background:#9A82FF; box-shadow:0 0 8px rgba(154,130,255,.95), 0 0 18px rgba(154,130,255,.55); display:none;";
+        gv = document.createElement("div"); gv.className = "zk-guia-v";
+        gv.style.cssText = base + "left:50%; top:0; bottom:0; width:2px; transform:translateX(-1px);";
+        gh = document.createElement("div"); gh.className = "zk-guia-h";
+        gh.style.cssText = base + "top:50%; left:0; right:0; height:2px; transform:translateY(-1px);";
+        stage.appendChild(gv); stage.appendChild(gh);
+      }
+      gv.style.display = vertical ? "block" : "none";
+      gh.style.display = horizontal ? "block" : "none";
+    }
+
+    function esconderGuiasCard() {
+      document.querySelectorAll(".zk-guia-v, .zk-guia-h").forEach(g => { g.style.display = "none"; });
+    }
+
+    let cardPresetAtual = "vidro";
+    let noticiaMidiasAprovadas = [];
+    let noticiaMidiasExtraidas = [];
+
+    function resetarPosicoesCards() {
+      salvarSnapshot();
+      cardPosicoes = {};
+      atualizarPreview(tempoAtual);
+      agendarAutoSalvarPerfil();
+    }
+
+    function aplicarPresetCard(preset) {
+      salvarSnapshot();
+      cardPresetAtual = preset;
+      const mapa = {
+        vidro: { barra: "#E60000", fundo: "#0E1014", fonte: "#FFFFFF", op: 84, blur: 12 },
+        jornal: { barra: "#B91C1C", fundo: "#F5F1E6", fonte: "#111111", op: 98, blur: 0 },
+        breaking: { barra: "#DC2626", fundo: "#FACC15", fonte: "#111111", op: 100, blur: 0 },
+        tech: { barra: "#06B6D4", fundo: "#0B1220", fonte: "#E0F2FE", op: 92, blur: 8 },
+        minimal: { barra: "transparent", fundo: "#18181B", fonte: "#FFFFFF", op: 90, blur: 4 },
+        arquivo: { barra: "#6D4C41", fundo: "#EFE5D1", fonte: "#3E2723", op: 96, blur: 0 },
+      };
+      const cfgP = mapa[preset] || mapa.vidro;
+      if (cfgP.barra !== "transparent") document.getElementById("card-cor-barra").value = cfgP.barra;
+      document.getElementById("card-cor-fundo").value = cfgP.fundo;
+      document.getElementById("card-cor-fonte").value = cfgP.fonte;
+      document.getElementById("card-bg-op").value = cfgP.op;
+      document.getElementById("card-bg-blur").value = cfgP.blur;
+      atualizarPosicaoCardUI();
+    }
+
+    function atualizarVisibilidadeExtratorNoticia() {
+      const ativo = !!document.getElementById("cfg-modo-noticia")?.checked;
+      const temNarr = !!projeto;
+      const el = document.getElementById("step-extrator-noticia");
+      if (el) el.style.display = (ativo && temNarr) ? "block" : "none";
+    }
+
+    function aoAlterarModoNoticia(checked) {
+      if (checked) {
+        document.getElementById("modal-modo-noticia").style.display = "flex";
+      } else {
+        atualizarVisibilidadeExtratorNoticia();
+      }
+    }
+
+    function responderModalModoNoticia(manter) {
+      document.getElementById("modal-modo-noticia").style.display = "none";
+      const chk = document.getElementById("cfg-modo-noticia");
+      if (chk) chk.checked = !!manter;
+      atualizarVisibilidadeExtratorNoticia();
+    }
+
+    async function extrairImagensNoticia() {
+      if (!projeto) return alert("Envie a narração primeiro.");
+      const urls = (document.getElementById("inp-urls-noticia").value || "")
+        .split("\n").map(u => u.trim()).filter(Boolean);
+      if (!urls.length) return alert("Cole pelo menos 1 URL de matéria.");
+      const st = document.getElementById("status-extrator-noticia");
+      const btn = document.getElementById("btn-extrair-links");
+      const grid = document.getElementById("grid-extrator-noticia");
+      const falhasBox = document.getElementById("falhas-extrator-noticia");
+      btn.disabled = true; st.textContent = "Extraindo imagens das matérias...";
+      grid.innerHTML = ""; falhasBox.style.display = "none";
+      try {
+        const res = await (await fetch("/api/extrair_links_noticia", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ projeto, urls })
+        })).json();
+        noticiaMidiasExtraidas = res.imagens || [];
+        if (res.falhas && res.falhas.length) {
+          falhasBox.style.display = "block";
+          falhasBox.innerHTML = "<strong>Links com bloqueio/erro (baixe manualmente para 01_REAIS):</strong><br>" +
+            res.falhas.map(f => `• ${f.url} — ${f.motivo}`).join("<br>");
+        }
+        st.textContent = `${noticiaMidiasExtraidas.length} imagem(ns) encontrada(s).`;
+        noticiaMidiasExtraidas.forEach((img, idx) => {
+          const card = document.createElement("div");
+          card.style.cssText = "background:var(--input); border:1px solid var(--border); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;";
+          card.innerHTML = `
+            <img src="/api/arquivo?path=${encodeURIComponent(img.path)}" style="width:100%; height:110px; object-fit:cover; border-radius:6px; background:#000;" />
+            <label style="display:flex; align-items:center; gap:6px; color:#fff; font-size:11.5px; margin:0;">
+              <input type="checkbox" checked data-idx="${idx}" class="chk-not-img" style="width:auto;" /> Aprovar (${img.largura || "?"}x${img.altura || "?"})
+            </label>
+            <input type="text" data-idx="${idx}" class="inp-not-cred" value="${(img.credito || "").replace(/"/g, '"')}" placeholder="Crédito (ex.: Fot. IPN)" style="font-size:11.5px; padding:6px 8px;" />
+            <a href="${img.url_origem || "#"}" target="_blank" style="font-size:11px; color:#9A82FF;">Abrir matéria ↗</a>
+          `;
+          grid.appendChild(card);
+        });
+        document.getElementById("wrap-aprovar-noticia").style.display = noticiaMidiasExtraidas.length ? "flex" : "none";
+      } catch (e) {
+        st.textContent = "Erro: " + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function aprovarMidiasNoticia() {
+      const aprovadas = [];
+      document.querySelectorAll(".chk-not-img").forEach(chk => {
+        if (!chk.checked) return;
+        const idx = parseInt(chk.getAttribute("data-idx"));
+        const item = noticiaMidiasExtraidas[idx];
+        if (!item) return;
+        const credInp = document.querySelector(`.inp-not-cred[data-idx="${idx}"]`);
+        aprovadas.push({ ...item, credito: (credInp?.value || "").trim() });
+      });
+      noticiaMidiasAprovadas = aprovadas;
+      await fetch("/api/salvar_midias_noticia", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projeto, midias: aprovadas })
+      });
+      document.getElementById("status-extrator-noticia").textContent = `${aprovadas.length} imagem(ns) aprovada(s) e salva(s)!`;
+    }
+
+    async function init() {
+      const r = await (await fetch("/api/init")).json();
+      const sTxt = document.getElementById("cfg-modelo");
+      const sVis = document.getElementById("cfg-visao-modelo");
+      (r.modelos || []).forEach(m => {
+        const o1 = document.createElement("option"); o1.value = m.slug; o1.textContent = m.label; sTxt.appendChild(o1);
+        if (m.visao) { const o2 = document.createElement("option"); o2.value = m.slug; o2.textContent = m.label; sVis.appendChild(o2); }
+      });
+      sTxt.value = r.config_padrao.modelo_openrouter;
+      sVis.value = r.config_padrao.modelo_visao;
+      popularFontes(r.fontes);
+      (function () {
+        const sT = document.getElementById("cfg-modelo"), sV = document.getElementById("cfg-visao-modelo");
+        if (sT) sT.addEventListener("change", atualizarCenasEst);
+        if (sV) sV.addEventListener("change", atualizarCenasEst);
+        ["cfg-cmin", "cfg-cmax", "cfg-modo-noticia"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("input", atualizarCenasEst); });
+        carregarPrecosModelos();
+      })();
+      renderizarSelectPerfis(PERFIL_PADRAO_NOME);
+      restaurarUltimaSessao();
+      bindDrop("dz-narr", uploadNarracao);
+      bindDrop("dz-trilha", uploadTrilha);
+      bindDrop("dz-reais", uploadReais);
+      bindDrop("dz-cena", uploadCenaManual);
+      configurarScrubAgulha();
+      configurarDragCardPreview();
+      carregarListaProjetos();
+      inicializarSlidersNumericos();
+    }
+
+    function inicializarSlidersNumericos() {
+      document.querySelectorAll('input[type="range"]').forEach((slider) => {
+        if (slider.dataset.numSync === "1" || slider.id === "tl-zoom") return;
+        slider.dataset.numSync = "1";
+        const num = document.createElement("input");
+        num.type = "number";
+        num.min = slider.min;
+        num.max = slider.max;
+        num.step = slider.step || "1";
+        num.value = slider.value;
+        num.dataset.syncFor = slider.id || "";
+        num.style.cssText = "width:58px;margin-left:8px;padding:3px 6px;border-radius:6px;border:1px solid #262628;background:#0B0B0C;color:#F4F4F5;font-size:11.5px;text-align:right;flex-shrink:0;";
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "display:flex;align-items:center;gap:4px;";
+        slider.parentNode.insertBefore(wrap, slider);
+        wrap.appendChild(slider);
+        wrap.appendChild(num);
+        slider.style.flex = "1";
+
+        slider.addEventListener("input", () => { num.value = slider.value; });
