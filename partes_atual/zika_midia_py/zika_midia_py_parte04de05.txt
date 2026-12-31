@@ -1,0 +1,284 @@
+### zika_midia.py | PARTE 4/5 ###
+            log("[Vídeo AVISO] não consegui extrair quadros dos clipes da biblioteca (ffmpeg/opencv ausentes); clipes entram sem checagem visual.")
+        return True
+    mos = Path(pasta) / f"verif_{idx:03d}_{item.get('id')}.jpg"
+    mh.criar_mosaico_candidatos(quadros, mos)
+    local = (ficha or {}).get("local") or ""
+    prompt = (
+        f"Você é o Fiscal Visual de B-ROLL de um documentário factual sobre: {assunto} (local: {local}).\n"
+        f"CENA (fala do narrador): {fala}\nBUSCA: {rotulo}\n"
+        "A imagem mostra 1 ou 2 quadros do MESMO clipe de banco de vídeo (tags: " + str(item.get("tags") or "")[:120] + ").\n"
+        "Dê nota 0 a 5 e diga se há DEFEITO (defeito=true) quando o clipe mostrar QUALQUER um destes:\n"
+        "- texto, placas ou letreiros legíveis em outro idioma (chinês, árabe, russo, etc.) ou claramente de outro país;\n"
+        "- cidade, monumento ou paisagem claramente de OUTRO país ou lugar famoso diferente do assunto;\n"
+        "- militares, soldados, armas ou veículos militares;\n"
+        "- casal romântico, formatura, festa, aluno, criança brincando, animais, turismo sem relação;\n"
+        "- marca d'água, texto grande, CGI/animação.\n"
+        "Se a fala cita um LUGAR ou MONUMENTO ESPECÍFICO pelo nome (ex.: uma catedral, uma cidade), só dê nota >= 3 se o clipe for "
+        "inequivocamente aquele lugar; um lugar genérico parecido (outra igreja, outro interior) recebe nota 1.\n"
+        "Nota >= 3 = ilustra o tema com neutralidade sem induzir a erro (fumaça, bombeiros genéricos, multidão anônima sem texto, "
+        "relógio, dinheiro, obra, rio, nuvens).\n"
+        'Retorne SOMENTE JSON: {"nota": 0, "defeito": false, "motivo": "breve"}'
+    )
+    with CRONO.medir("vídeo: fiscal da biblioteca"):
+        r = visao(mos, prompt, cfg.get("modelo_visao", "google/gemini-3.1-flash-lite")) or {}
+    motivo = str(r.get("motivo") or "")
+    if motivo.startswith("sem_chave_visao") or motivo.startswith("erro_visao") or motivo == "resposta_invalida":
+        return True
+    try:
+        nota = float(r.get("nota"))
+    except (TypeError, ValueError):
+        return True
+    ok = nota >= 3.0
+    _CACHE_VERIF[chave] = ok
+    if not ok:
+        if r.get("defeito") is True and ass_n:
+            with BIB.lock:
+                item.setdefault("defeitos", []).append(ass_n)
+                BIB._salvar()
+        log(f"[Vídeo] cena {idx + 1}: clipe da biblioteca id={item.get('id')} recusado pelo fiscal (nota {nota:g}: {motivo[:80]}).")
+    return ok
+
+
+def escolher_video(cena, idx, q_video, q_atm, destino, estado, ids_usados, urls_usadas, hashes_usados, ficha, cfg,
+                   visao, evitar_pessoas=False, log=print, limiar=3.0, queries_extra=None):
+    """B-roll: biblioteca local -> 1a busca na rede -> clima da cena (biblioteca) -> demais buscas.
+    Na rede, tags que batem forte dispensam o fiscal; senão ele avalia as miniaturas (nota 0-5)."""
+    res = {"path": None, "query": q_video, "origem": "", "candidatos": [], "nota": None}
+    assunto = (ficha or {}).get("assunto") or ""
+    cena["_cita_esp"] = _cita_esp(cena, ficha)  # ETAPA3V
+    _VISAO_REF[0] = visao  # ETAPA3AD
+    prazo = time.time() + float(cfg.get("tempo_max_cena_seg", 45))
+    rungs = [q for q in _unicos([q_video] + list(queries_extra or []) + [cena.get("busca_generica_en")]) if _so_ingles(q)]
+    usar_bib = bool(cfg.get("usar_biblioteca", True))
+    permitidos = set(tokens(f"{assunto} {(ficha or {}).get('local') or ''} {q_video} {' '.join(queries_extra or [])}"))
+    permitidos |= {t.replace(" ", "") for t in permitidos}
+
+    def da_biblioteca(item, rotulo, ja_ok=False):
+        with estado.lock:
+            if item["id"] in ids_usados:
+                return False
+            ids_usados.add(item["id"])
+        if not ja_ok and not _clipe_ok(item, rotulo, cena, assunto, ficha, cfg, visao, idx, destino.parent, log):
+            return False
+        if not BIB.copiar(item, destino):
+            with estado.lock:
+                ids_usados.discard(item["id"])
+            return False
+        res.update(path=destino, query=rotulo, origem="Biblioteca (Vídeo)", nota=3.0)
+        res["candidatos"].append({"path": str(destino), "fonte": "Biblioteca (Vídeo)", "titulo": (item.get("tags") or rotulo)[:60], "tipo": "video"})
+        log(f"[Vídeo OK] cena {idx + 1}: '{rotulo}' da biblioteca [id={item['id']}]")
+        return True
+
+    def da_rede(q):
+        with CRONO.medir("vídeo: busca no banco de stock"):
+            cands = mh.listar_candidatos_pixabay(q, limite=12, min_duracao=3.0, filtrar_abstratos=False,
+                                                 ids_usados=ids_usados, urls_usadas=urls_usadas, evitar_pessoas=evitar_pessoas)
+            cands = list(cands) + _candidatos_pexels(q, ids_usados)
+        cands = [c for c in cands if _tags_ok(c.get("tags_full") or c.get("titulo") or "", permitidos) and not _conflito(q, c.get("tags_full") or c.get("titulo") or "", permitidos)]
+        cands.sort(key=lambda c: -rel_tags(q, c.get("tags_full") or c.get("titulo")))
+        for ini in range(0, min(len(cands), 6), 6):  # ETAPA3V: lote de 6 miniaturas
+            if time.time() > prazo:
+                return False
+            lote = cands[ini:ini + 6]
+            fortes = []  # ETAPA3Q: sem atalho por tags; todo clipe do Pixabay passa pelo fiscal visual das miniaturas
+            if fortes:
+                ordem = [(fortes[0], 3.5)]
+            else:
+                with CRONO.medir("vídeo: miniaturas"):
+                    thumbs = _thumbs_paralelo(lote)
+                if thumbs:
+                    if not _gastar_visao(idx, cena, cfg):  # ETAPA3V
+                        return False
+                    with CRONO.medir("vídeo: fiscal visual"):
+                        notas = _pontuar_miniaturas(thumbs, q, cena, assunto, cfg, visao, idx, destino.parent)
+                    ordem = sorted(zip(thumbs, notas), key=lambda p: -p[1])
+                    ordem = [(c, n) for (c, _), n in ordem
+                             if n >= limiar and (n >= 3 or rel_tags(q, c.get("tags_full") or c.get("titulo")) > 0)]
+                else:
+                    ordem = []
+            if not ordem:
+                log(f"[Vídeo] cena {idx + 1}: '{q}' sem clipe com nota >= {limiar:g}.")
+            for c, nota in ordem:
+                vid_id = str(c.get("id") or "").strip()
+                with estado.lock:
+                    if (vid_id and vid_id in ids_usados) or c["video_url"] in urls_usadas:
+                        continue
+                    if vid_id:
+                        ids_usados.add(vid_id)
+                    urls_usadas.add(c["video_url"])
+                with CRONO.medir("vídeo: download do clipe"):
+                    ok = mh.baixar_pixabay_por_url(c["video_url"], destino)
+                if not ok:
+                    continue
+                h = mh.hash_arquivo(destino)
+                with estado.lock:
+                    dup = bool(h and h in hashes_usados)
+                    if h and not dup:
+                        hashes_usados.add(h)
+                if dup:
+                    destino.unlink(missing_ok=True)
+                    continue
+                fonte = f"{c.get('fonte', 'Pixabay')} (Vídeo)"
+                tags = c.get("tags_full") or c.get("titulo") or q
+                log(f"[Vídeo OK] cena {idx + 1}: '{q}' nota {nota:g} [id={vid_id}] ({tags[:50]})")
+                res.update(path=destino, query=q, origem=fonte, nota=nota)
+                res["candidatos"].append({"path": str(destino), "fonte": fonte, "titulo": tags[:60], "tipo": "video"})
+                if usar_bib and nota >= 3.0:
+                    BIB.registrar(vid_id, tags, c.get("fonte", "Pixabay"), c.get("duracao"), destino,
+                                  clima=cena.get("clima"), query=q)
+                return True
+        return False
+
+    def lote_biblioteca(itens, rotulo):  # ETAPA3V: varios clipes numa unica chamada do fiscal
+        itens = [i for i in itens if i["id"] not in ids_usados]
+        if not itens:
+            return False
+        oks = _clipes_ok_lote(itens, rotulo, cena, assunto, ficha, cfg, visao, idx, destino.parent, log)
+        for item, ok in zip(itens, oks):
+            if ok and da_biblioteca(item, rotulo, ja_ok=True):
+                return True
+        return False
+
+    if usar_bib:
+        for q in rungs:
+            if lote_biblioteca(BIB.buscar_varios(q, ids_usados, permitidos=permitidos), q):
+                return res
+    for n, q in enumerate(rungs):
+        if n > 0 and time.time() > prazo:
+            log(f"[Vídeo] cena {idx + 1}: tempo máximo por cena atingido.")
+            break
+        if da_rede(q):
+            return res
+        if n == 0 and usar_bib and cena.get("clima"):
+            item = BIB.por_clima(cena["clima"], ids_usados, permitidos)
+            if item and da_biblioteca(item, f"clima:{cena['clima']}"):
+                return res
+    if usar_bib and cena.get("clima"):
+        item = BIB.por_clima(cena["clima"], ids_usados, permitidos)
+        if item and da_biblioteca(item, f"clima:{cena['clima']}"):
+            return res
+    return res
+
+
+def _eh_vid(c):
+    return str(c.get("midia_path") or "").lower().endswith(VIDEO_EXT)
+
+
+def _pedir_queries_amplas(plano, indices, ficha, cfg, chamar_ia, log):
+    # ETAPA3U: em lotes de 40 cenas (videos longos)
+    out = {}
+    idx_l = list(indices)
+    for k in range(0, len(idx_l), 40):
+        out.update(_pedir_queries_amplas_lote(plano, idx_l[k:k + 40], ficha, cfg, chamar_ia, log))
+    return out
+
+
+def _pedir_queries_amplas_lote(plano, indices, ficha, cfg, chamar_ia, log):
+    itens = [{"i": i, "fala": (plano[i].get("trecho_fala") or "")[:170], "busca_atual": plano[i].get("pexels_query")} for i in indices]
+    prompt = (
+        f"Você escolhe B-ROLL em bancos de vídeo de stock (Pixabay/Pexels) para um documentário sobre: {(ficha or {}).get('assunto', '')}.\n"
+        "Para cada cena, dê 4 consultas em INGLÊS, de 1 a 3 palavras, da mais específica para a mais ampla. "
+        "Use só termos comuns em bancos de stock, sem nomes próprios de pessoas, lugares ou marcas. "
+        "A 4ª consulta deve ser MUITO ampla (ex.: 'smoke', 'fire', 'city', 'river', 'crowd', 'church', 'construction', 'night'). "
+        "Elas devem ilustrar o clima ou a ação da fala sem inventar fatos.\n"
+        f"CENAS: {itens}\n"
+        'Retorne SOMENTE JSON: {"cenas": [{"i": 0, "queries": ["...", "...", "...", "..."]}]}'
+    )
+    try:
+        with CRONO.medir("vídeo: IA de consultas amplas"):
+            res = chamar_ia(prompt, cfg.get("modelo_openrouter", ""))
+        lista = res.get("cenas") if isinstance(res, dict) else res
+        out = {}
+        for it in lista or []:
+            qs = [str(q).strip() for q in (it.get("queries") or []) if str(q).strip()]
+            if qs:
+                out[int(it["i"])] = qs[:4]
+        return out
+    except Exception as e:
+        log(f"[Vídeo] consultas amplas indisponíveis ({e}); usando só as do plano.")
+        return {}
+
+
+def garantir_proporcao_video(plano, turnos_video, pasta_temp, estado, ids_usados, urls_usadas, hashes_usados, ficha, cfg,
+                             visao, chamar_ia, evitar_pessoas=False, log=print):
+    """Garante pelo menos pct_videos% de cenas em VIDEO: tenta de novo as cenas que viraram imagem, com
+    consultas cada vez mais amplas e notas de aceite decrescentes (3 -> 2), sem nunca aceitar clipe 'errado'."""
+    from concurrent.futures import ThreadPoolExecutor
+    n = len(plano)
+    alvo = math.ceil(n * float(cfg.get("pct_videos", 50)) / 100.0)
+    atuais = sum(1 for c in plano if _eh_vid(c))
+    if n == 0 or atuais >= alvo:
+        log(f"[Vídeo] proporção ok: {atuais}/{n} cenas em vídeo.")
+        return
+
+    _ult_pessoas = set()  # ETAPA3R
+    for _e in (ficha or {}).get("mapa_entidades") or (ficha or {}).get("entidades") or []:
+        if isinstance(_e, dict) and str(_e.get("tipo") or "").lower() == "pessoa" and _e.get("nome"):
+            _p = norm(_e["nome"]).split()
+            if _p and len(_p[-1]) >= 5:
+                _ult_pessoas.add(_p[-1])
+
+    def cita_pessoa(c):
+        fala = set(norm(c.get("trecho_fala") or "").replace(",", " ").replace(".", " ").split())
+        return bool(fala & _ult_pessoas)
+
+    def bloqueada(c):
+        if cita_pessoa(c) and not c.get("_pip_pendente") and not c.get("texto_impacto"):
+            return True  # ETAPA3S ETAPA3R: cena que cita uma pessoa mantem a foto, nunca vira video de stock
+        return bool(c.get("texto_tela")) and (c.get("tipo_texto") or "").lower() in ("pessoa", "local")
+
+    def prioridade(i):
+        c = plano[i]
+        if c.get("texto_impacto") or c.get("_pip_pendente"):
+            return 0
+        if i < len(turnos_video) and turnos_video[i]:
+            return 1
+        return 2 if str(c.get("nivel", "")).upper() != "EXATO" else 3
+
+    elegiveis = sorted([i for i, c in enumerate(plano) if i > 0 and not _eh_vid(c) and not bloqueada(c)], key=lambda i: (prioridade(i), i))
+    if not elegiveis:
+        log(f"[Vídeo] {atuais}/{n} em vídeo; nenhuma cena elegível para converter.")
+        return
+    amplas = _pedir_queries_amplas(plano, elegiveis[:alvo * 2 + 6], ficha, cfg, chamar_ia, log)
+
+    def corrida_com(i, vids, max_corrida):
+        s = set(vids) | {i}
+        a = i
+        while a - 1 in s:
+            a -= 1
+        b = i
+        while b + 1 in s:
+            b += 1
+        return b - a + 1 <= max_corrida
+
+    def tentar(i, limiar):
+        c = plano[i]
+        dest = pasta_temp / f"broll_{i:03d}.mp4"
+        qs = list(amplas.get(i) or [])
+        base = qs[0] if qs else (c.get("pexels_query") or "")
+        return i, escolher_video(c, i, base, "", dest, estado, ids_usados, urls_usadas, hashes_usados, ficha, cfg, visao,
+                                 evitar_pessoas=evitar_pessoas, log=log, limiar=limiar, queries_extra=qs[1:])
+
+    for max_corrida in (1, 2):
+        for limiar in (3.0, 2.0):
+            fila = [i for i in elegiveis if not _eh_vid(plano[i]) and (limiar >= 3.0 or not _cita_esp(plano[i], ficha))]  # ETAPA3V
+            while atuais < alvo and fila:
+                vids = {k for k, c in enumerate(plano) if _eh_vid(c)}
+                onda = []
+                for i in list(fila):
+                    if len(onda) >= 4 or atuais + len(onda) >= alvo:
+                        break
+                    if corrida_com(i, vids | {o for o in onda}, max_corrida):
+                        onda.append(i)
+                if not onda:
+                    break
+                for i in onda:
+                    fila.remove(i)
+                with ThreadPoolExecutor(max_workers=len(onda)) as ex:
+                    resultados = list(ex.map(lambda i: tentar(i, limiar), onda))
+                for i, r in resultados:
+                    if r["path"] is None:
+                        continue
+                    c = plano[i]
+                    c["midia_path"], c["origem"], c["query_usada"] = str(r["path"]), r["origem"], r["query"]

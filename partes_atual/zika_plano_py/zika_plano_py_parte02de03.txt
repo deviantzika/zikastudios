@@ -1,0 +1,312 @@
+### zika_plano.py | PARTE 2/3 ###
+    for c in sorted(cands, key=lambda x: x["t"]):
+        gap_tipo = data_min if c["tipo"] == "data" else por_tipo
+        if c["t"] - ult_tipo.get(c["tipo"], -1e9) < gap_tipo or c["t"] - ult_global < global_min:
+            continue
+        janela = [x for x in janela if c["t"] - x < 60.0]
+        if len(janela) >= max_min:
+            continue
+        ok.append(c)
+        janela.append(c["t"])
+        ult_tipo[c["tipo"]] = c["t"]
+        ult_global = c["t"]
+    return ok
+
+
+# ----------------------------------------------------------------------------- montagem
+def _cena_em(cenas, t):
+    for k, c in enumerate(cenas):
+        if c["inicio"] <= t < c["fim_final"]:
+            return k
+    return None
+
+
+def _empurrar_corte(cenas, k, t, pal, ultimo_t, minimo=2.0, antes=0.35, maximo=6.2):
+    """Antecipa o corte k|k+1 para perto de t (fora de palavra), sem deixar a cena k menor que `minimo`
+    nem a cena k+1 maior que `maximo`."""
+    if k + 1 >= len(cenas):
+        return False
+    novo = zs._fora_de_palavra(t - antes, pal)
+    if (novo >= t or novo - cenas[k]["inicio"] < minimo or novo <= ultimo_t.get(k, -1e9) + 0.8
+            or cenas[k + 1]["fim_final"] - novo > maximo):
+        return False
+    cenas[k]["fim_final"] = round(novo, 3)
+    cenas[k + 1]["inicio"] = round(novo, 3)
+    return True
+
+
+def _encaixar(cenas, pal, itens, tipo_item, restante_min, ocupado, ultimo_t, maximo=6.2):
+    """Atribui cada item (card/impacto) a UMA cena que contem o instante da fala, com folga suficiente."""
+    postos = []
+    for it in sorted(itens, key=lambda x: x["t"]):
+        t = it["t"]
+        k = _cena_em(cenas, t)
+        if k is None or cenas[k].get("silencio") and tipo_item == "impacto":
+            continue
+        if cenas[k]["fim_final"] - t < restante_min:
+            if not _empurrar_corte(cenas, k, t, pal, ultimo_t, maximo=maximo):
+                continue
+            k += 1
+        if k in ocupado:
+            continue
+        ocupado[k] = tipo_item
+        ultimo_t[k] = max(ultimo_t.get(k, -1e9), t)
+        postos.append((k, it))
+    return postos
+
+
+def _canonizar(cands, ficha):
+    """Apelidos de pessoa ('Macron') viram o nome completo conhecido ('Emmanuel Macron')."""
+    nomes = [str(e.get("nome")).strip() for e in (ficha or {}).get("mapa_entidades") or []
+             if isinstance(e, dict) and e.get("nome") and str(e.get("tipo") or "").lower() == "pessoa"]
+    nomes += [c["label"] for c in cands if c["tipo"] == "pessoa"]
+    for c in cands:
+        if c["tipo"] != "pessoa":
+            continue
+        a, melhor = set(zs.tokens_significativos(c["label"])), c["label"]
+        for n in nomes:
+            if a < set(zs.tokens_significativos(n)) and len(n) > len(melhor):
+                melhor = n
+        c["label"] = melhor
+        if c.get("entidade"):
+            c["entidade"] = melhor
+    return cands
+
+
+def _parece_nome_proprio(pal, o):
+    """Frase de impacto feita so de nomes proprios (ex.: 'Donald Trump e Volodymyr Zelensky') vira card, nao impacto."""
+    sig = [p for p in pal[o["i0"]:o["i1"] + 1] if len(zs.norm(p.txt)) >= 2 and zs.norm(p.txt) not in zs.STOP]
+    return len(sig) >= 2 and all(p.txt[:1].isupper() for p in sig)
+
+
+def _slots_impacto(itens, t0, t1, alvo, cenas=None):
+    """Divide a narracao em faixas de ~`alvo` s e ordena os candidatos de cada faixa pelo mais central."""
+    n = max(1, int(round((t1 - t0) / alvo)))
+    larg = (t1 - t0) / n
+    slots = []
+    for s in range(n):
+        centro = t0 + (s + 0.5) * larg
+        cs = [i for i in itens if t0 + s * larg <= i["t"] < t0 + (s + 1) * larg]
+        def _exato(i):
+            k = _cena_em(cenas, i["t"]) if cenas else None
+            return 1 if (k is not None and str(cenas[k].get("nivel", "")).upper() == "EXATO") else 0
+        cs.sort(key=lambda i: (_exato(i), abs(i["t"] - centro)))
+        slots.append(cs)
+    return slots
+
+
+def _encaixar_um(cenas, pal, it, tipo_item, restante_min, ocupado, ultimo_t, maximo):
+    t = it["t"]
+    k = _cena_em(cenas, t)
+    if k is None or (cenas[k].get("silencio") and tipo_item == "impacto"):
+        return None
+    precisa_empurrar = cenas[k]["fim_final"] - t < restante_min
+    kf = k + 1 if precisa_empurrar else k
+    if kf in ocupado or kf >= len(cenas):
+        return None
+    if tipo_item == "impacto" and (ocupado.get(kf - 1) in ("impacto", "pip") or ocupado.get(kf + 1) in ("impacto", "pip")):
+        return None
+    if precisa_empurrar and not _empurrar_corte(cenas, k, t, pal, ultimo_t, maximo=maximo):
+        return None
+    ocupado[kf] = tipo_item
+    ultimo_t[kf] = max(ultimo_t.get(kf, -1e9), t)
+    return kf
+
+
+def _candidatos_pip(ficha, mencoes, pal, cenas, postos_cards):
+    """Objetos/pessoas/lugares ESPECIFICOS ditos na narracao, com o instante exato da palavra."""
+    cands = []
+
+    def add(t, label, tipo, query, prio):
+        label = str(label or "").strip()
+        if not label or any(abs(t - c["t"]) < 3.0 and zs.norm(c["label"]) == zs.norm(label) for c in cands):
+            return
+        sig = zs.tokens_significativos(label)
+        cands.append({"t": t, "label": label, "tipo": tipo, "query": str(query or label).strip(), "prio": prio,
+                      "palavra": (sig[0] if sig else label.split()[0])})
+
+    for it in (ficha or {}).get("mapa_entidades") or []:
+        if isinstance(it, dict) and str(it.get("tipo") or "").lower() in ("objeto", "veiculo") and it.get("nome"):
+            for o in zs.ocorrencias(it["nome"], pal):
+                add(o["t"], it["nome"], "objeto", it.get("query_padrao") or it["nome"], 0)
+    # ETAPA3V: pessoas/locais da ficha (fora do tema central) tambem viram candidatos de PIP, se nao tiverem card por perto
+    ass_tok = set(zs.tokens_significativos(str((ficha or {}).get("assunto") or "")))
+    for it in (ficha or {}).get("mapa_entidades") or []:
+        if not isinstance(it, dict) or not it.get("nome") or str(it.get("tipo") or "").lower() not in ("pessoa", "local"):
+            continue
+        sig = set(zs.tokens_significativos(it["nome"]))
+        if not sig or sig <= (ass_tok | set(zs.tokens_significativos(str((ficha or {}).get("local") or "")))):  # ETAPA3Z
+            continue
+        for o in zs.ocorrencias(it["nome"], pal):
+            if any(zs.norm(ci["label"]) in zs.norm(it["nome"]) or zs.norm(it["nome"]) in zs.norm(ci["label"])
+                   for _, ci in postos_cards if abs(ci["t"] - o["t"]) < 12.0):
+                continue
+            add(o["t"], it["nome"], "pessoa" if str(it.get("tipo")).lower() == "pessoa" else "local",
+                it.get("query_padrao") or it["nome"], 1)
+    # ETAPA3Z: a fala quase nunca diz o nome completo ('Macron', 'flecha', 'Sena', 'Ulrich'): casa por palavra-chave da entidade
+    _gen = {"catedral", "igreja", "rio", "ilha", "cidade", "presidente", "arcebispo", "papa", "rei", "rainha"}
+    loc_tok = set(zs.tokens_significativos(str((ficha or {}).get("local") or "")))
+    for it in (ficha or {}).get("mapa_entidades") or []:
+        tp = str(it.get("tipo") or "").lower() if isinstance(it, dict) else ""
+        if tp not in ("pessoa", "local", "objeto") or not it.get("nome"):
+            continue
+        tk = zs.tokens_significativos(it["nome"])
+        if tp == "pessoa":
+            chaves = [tk[-1]] if tk and len(tk[-1]) >= 5 else []
+        else:
+            chaves = [t for t in tk if len(t) >= 4 and t not in _gen and t not in ass_tok and t not in loc_tok]
+        for ch in chaves:
+            for o in zs.ocorrencias(ch, pal):
+                if tp != "objeto" and any(zs.norm(ci["label"]) in zs.norm(it["nome"]) or zs.norm(it["nome"]) in zs.norm(ci["label"])
+                                          for _, ci in postos_cards if abs(ci["t"] - o["t"]) < 12.0):
+                    continue
+                add(o["t"], it["nome"], tp, it.get("query_padrao") or it["nome"], 0 if tp == "objeto" else 1)
+    for m in mencoes:
+        o, st = zs.ancorar(m["frase"], pal, m["ref"][0], m["ref"][1])
+        if not o or st not in ("na_cena", "proxima"):
+            continue
+        if m["tipo"] == "objeto":
+            add(o["t"], m["nome"], "objeto", m["nome"], 0)
+        elif m["tipo"] in ("pessoa", "local") and not (set(zs.tokens_significativos(m["nome"])) <= (ass_tok | set(zs.tokens_significativos(str((ficha or {}).get("local") or ""))))):  # ETAPA3Z: cidade/tema central nao e PIP
+            jacard = any(zs.norm(it["label"]) in zs.norm(m["nome"]) or zs.norm(m["nome"]) in zs.norm(it["label"])
+                         for _, it in postos_cards if abs(it["t"] - o["t"]) < 12.0)
+            if not jacard:
+                add(o["t"], m["nome"], m["tipo"], m["nome"], 1)
+    for k, c in enumerate(cenas):
+        ov = c.get("overlay_factual")
+        if isinstance(ov, dict) and ov.get("query"):
+            alvo = str(ov.get("palavra_alvo") or ov.get("legenda") or ov["query"])
+            o, st = zs.ancorar(alvo, pal, c["inicio"] - 1.5, c["fim_final"] + 1.5)
+            if o and st in ("na_cena", "proxima"):
+                add(o["t"], ov.get("legenda") or ov["query"], "objeto", ov["query"], 0)
+    return cands
+
+
+def _escolher_pips(cands, cenas, ocupado, t0, t1, alvo_seg, min_gap):
+    """Distribui os PIPs ao longo do video (1 a cada ~alvo_seg), so em cenas livres e com tempo para o PIP."""
+    if t1 <= t0 or not cands:
+        return []
+    n = max(1, math.ceil((t1 - t0) / alvo_seg))
+    larg = (t1 - t0) / n
+    escolhidos = []
+    for s in range(n):
+        centro = t0 + (s + 0.5) * larg
+        faixa = [c for c in cands if t0 + s * larg <= c["t"] < t0 + (s + 1) * larg]
+        faixa.sort(key=lambda c: (c["prio"], abs(c["t"] - centro)))
+        for c in faixa:
+            k = _cena_em(cenas, c["t"])
+            if (k is None or k == 0 or cenas[k].get("silencio") or k in ocupado or cenas[k]["fim_final"] - c["t"] < 2.0
+                    or ocupado.get(k - 1) in ("impacto", "pip") or ocupado.get(k + 1) in ("impacto", "pip")):
+                continue
+            if any(abs(c["t"] - e["t"]) < min_gap or zs.norm(c["label"]) == zs.norm(e["label"]) and abs(c["t"] - e["t"]) < 90.0
+                   for e in escolhidos):
+                continue
+            ocupado[k] = "pip"
+            escolhidos.append(dict(c, k=k))
+            break
+    if len(escolhidos) < n:  # ETAPA3T: faixa sem candidato -> usa o melhor candidato livre de outra faixa
+        for c in sorted(cands, key=lambda c: (c["prio"], c["t"])):
+            if len(escolhidos) >= n:
+                break
+            k = _cena_em(cenas, c["t"])
+            if (k is None or k == 0 or cenas[k].get("silencio") or k in ocupado or cenas[k]["fim_final"] - c["t"] < 2.0
+                    or ocupado.get(k - 1) in ("impacto", "pip") or ocupado.get(k + 1) in ("impacto", "pip")):
+                continue
+            if any(abs(c["t"] - e["t"]) < min_gap or zs.norm(c["label"]) == zs.norm(e["label"]) and abs(c["t"] - e["t"]) < 90.0
+                   for e in escolhidos):
+                continue
+            ocupado[k] = "pip"
+            escolhidos.append(dict(c, k=k))
+    return escolhidos
+
+
+# ETAPA3T: frases de impacto com numero, copiadas literalmente da fala (complemento das sugeridas pela IA)
+_FUNC_FIM = {"de", "da", "do", "dos", "das", "em", "e", "a", "o", "as", "os", "que", "para", "com", "na", "no", "nas", "nos",
+             "por", "um", "uma", "ao", "aos", "mas", "ou"}
+
+
+def _impactos_numericos(pal):
+    out, ult_t = [], -99.0
+    for i, p in enumerate(pal):
+        if not re.fullmatch(r"\d{1,3}(?:[.,]\d+)?", p.n or ""):
+            continue
+        prox = pal[i + 1].n if i + 1 < len(pal) else ""
+        prox2 = pal[i + 2].n if i + 2 < len(pal) else ""
+        if prox == "de" and prox2 in MES_N:
+            continue
+        ini = i
+        if i >= 2 and pal[i - 1].n == "de" and pal[i - 2].n in ("mais", "cerca", "menos", "quase"):
+            ini = i - 2
+        elif i >= 1 and pal[i - 1].n in ("cerca", "quase", "mais", "menos"):
+            ini = i - 1
+        fim = i
+        while fim + 1 < len(pal) and fim - ini < 4 and pal[fim].txt.rstrip()[-1:] not in ".,;:!?":
+            fim += 1
+        while fim > i and pal[fim].n in _FUNC_FIM:
+            fim -= 1
+        if fim == i:
+            continue
+        texto = " ".join(re.sub(r"[.,;:!?]+$", "", w.txt) for w in pal[ini:fim + 1]).strip()
+        if len(texto.split()) < 2 or p.ini - ult_t < 4.0:
+            continue
+        ult_t = p.ini
+        out.append({"texto": texto, "frase": texto, "t": p.ini, "num": True})
+    return out
+
+
+def _atribuir_turnos(cenas):
+    """Decide quais cenas sao VIDEO (True) ou IMAGEM (False): impacto exige video; cenas com entidade/card
+    preferem imagem; nunca dois videos seguidos; mantem ~50/50."""
+    n = len(cenas)
+    t = [None] * n
+    for k, c in enumerate(cenas):
+        pip_ok = isinstance(c.get("overlay_factual"), dict) and c["overlay_factual"].get("query")
+        if (c.get("texto_impacto") or pip_ok) and k > 0:
+            t[k] = True
+    t[0] = False
+    qv = qi = 0
+    for k, c in enumerate(cenas):
+        if t[k] is None:
+            ant = k > 0 and t[k - 1] is True
+            prox = k + 1 < n and t[k + 1] is True
+            if ant or prox or c.get("texto_tela") or (c.get("entidade_alvo") and c.get("nivel") == "EXATO"):
+                t[k] = False
+            else:
+                t[k] = qv <= qi
+        qv += 1 if t[k] else 0
+        qi += 0 if t[k] else 1
+    return t
+
+
+def _video_q_variada(c, i, anterior):
+    q = c.get("busca_video_en") or VIDEO_GENERICO[i % 8]
+    if anterior and q.strip().lower() == anterior.strip().lower():
+        q = c.get("busca_generica_en") or VIDEO_GENERICO[(i + 3) % 8]
+    return q
+
+
+def planejar(transcricao, arquivos_reais, duracao_audio, idioma_nome, ficha, cfg, chamar_ia_json, atraso, log=print):
+    """Devolve a lista de cenas no formato atual do plano.json (campos extras sao opcionais)."""
+    pal = zs.construir_indice(transcricao, atraso)
+    if not pal:
+        return []
+    trechos = zs.segmentar_em_trechos(pal)
+    cfg = dict(cfg)
+    cfg["cena_min_seg"], cfg["cena_max_seg"] = 3.0, 5.0  # ETAPA3U: faixa fixa de 3 a 5 s
+    cmin, cmax = float(cfg.get("cena_min_seg", 3)), float(cfg.get("cena_max_seg", 5))
+    ctx = contexto_busca(ficha)
+    grupos = _pedir_grupos(trechos, ficha, cfg, idioma_nome, arquivos_reais, chamar_ia_json, ctx, log)
+
+    impactos = []
+    mencoes = []
+    pre = []
+    for g in grupos:
+        ini, fim = trechos[g["a"]]["ini"], trechos[g["b"]]["fim"]
+        for m in g.get("mencoes") or []:
+            nome = str(m.get("nome") or "").strip()[:40]
+            if nome:
+                mencoes.append({"nome": nome, "tipo": str(m.get("tipo") or "").lower(),
+                                "frase": str(m.get("frase_ancora") or nome).strip(), "ref": (ini, fim)})
+        if g.get("impacto") and (g["impacto"].get("texto") or "").strip():
+            imp = g["impacto"]
+            impactos.append({"texto": str(imp["texto"]).strip(), "frase": str(imp.get("frase_ancora") or imp["texto"]).strip(),

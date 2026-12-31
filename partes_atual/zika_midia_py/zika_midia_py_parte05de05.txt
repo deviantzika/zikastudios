@@ -1,0 +1,187 @@
+### zika_midia.py | PARTE 5/5 ###
+                    c["candidatos"] = (c.get("candidatos") or []) + r["candidatos"]
+                    c["evidencia_card"] = None
+                    c["zoom_alt"] = 0
+                    atuais += 1
+                    log(f"[Vídeo] cena {i + 1} convertida para vídeo ({r['origem']}, nota {r['nota']:g}): {atuais}/{alvo}")
+            if atuais >= alvo:
+                break
+        if atuais >= alvo:
+            break
+    log(f"[Vídeo] resultado final: {atuais}/{n} cenas em vídeo (meta {alvo}).")
+
+
+# ETAPA3AD: PIP prefere imagem horizontal/quadrada; vertical so entra recortada com precisao (ou inteira)
+_VISAO_REF = [None]
+
+
+def _ar_img(o):
+    try:
+        w, h = o["image_obj"].size
+        return w / max(1, h)
+    except Exception:
+        return 1.0
+
+
+def _enquadrar_pip(path, legenda, cfg, pasta, idx, log):
+    # Imagem vertical do PIP: pede a caixa do assunto principal, recorta uma janela quadrada (ou 9:10) centrada nele e
+    # CONFERE o recorte; qualquer duvida devolve a imagem original inteira (o render mostra inteira, sem cortar).
+    try:
+        im = Image.open(path).convert("RGB")
+    except Exception:
+        return path
+    w, h = im.size
+    if w / max(1, h) >= 0.85:
+        return path
+    visao = _VISAO_REF[0]
+    if visao is None:
+        return path
+    modelo = cfg.get("modelo_visao", "google/gemini-3.1-flash-lite")
+    pasta = Path(pasta)
+    try:
+        peq = im.copy()
+        peq.thumbnail((1024, 1024))
+        p_peq = pasta / f"pipbox_{idx:03d}.jpg"
+        peq.save(p_peq, "JPEG", quality=90)
+        prompt = (
+            f'Esta imagem e VERTICAL. O assunto do destaque e: "{legenda}". Devolva a caixa JUSTA que contem o assunto principal '
+            "INTEIRO, em coordenadas de 0 a 1000 (x0,y0 = canto superior esquerdo; x1,y1 = canto inferior direito). "
+            'Se o assunto nao aparece de forma clara, ou aparece cortado pela borda da imagem, responda "inteiro": false. '
+            'Retorne SOMENTE JSON: {"x0": 0, "y0": 0, "x1": 1000, "y1": 1000, "inteiro": true}'
+        )
+        r = visao(p_peq, prompt, modelo) or {}
+        if r.get("inteiro") is not True:
+            return path
+        x0, y0, x1, y1 = [float(r[k]) / 1000.0 for k in ("x0", "y0", "x1", "y1")]
+    except Exception:
+        return path
+    if not (0.0 <= x0 < x1 <= 1.0 and 0.0 <= y0 < y1 <= 1.0):
+        return path
+    topo_c, base_c = y0 * h, y1 * h
+    margem = 0.03 * h
+    for ar_t in (1.0, 0.9):
+        jan_h = w / ar_t
+        if jan_h >= h * 0.98:
+            break
+        if (base_c - topo_c) + 2 * margem > jan_h:
+            continue
+        topo = min(max(0.0, (topo_c + base_c) / 2 - jan_h / 2), h - jan_h)
+        if topo > topo_c - margem + 1e-6 or topo + jan_h < base_c + margem - 1e-6:
+            topo = min(max(0.0, topo_c - margem), h - jan_h)
+            if topo + jan_h < base_c + margem - 1e-6:
+                continue
+        rec = im.crop((0, int(topo), w, int(topo + jan_h)))
+        p_rec = pasta / f"pipcrop_{idx:03d}.jpg"
+        try:
+            rec.save(p_rec, "JPEG", quality=92)
+            prompt2 = (
+                f'Esta imagem e o recorte de destaque para "{legenda}". O assunto aparece INTEIRO (nenhuma parte essencial cortada pela '
+                'borda), bem enquadrado e reconhecivel? Retorne SOMENTE JSON: {"ok": true}'
+            )
+            r2 = visao(p_rec, prompt2, modelo) or {}
+        except Exception:
+            return path
+        if r2.get("ok") is True:
+            log(f"[PIP] cena {idx + 1}: imagem vertical recortada em torno de '{legenda}' ({w}x{int(jan_h)}).")
+            return str(p_rec)
+    return path
+
+
+def construir_pip(cena, idx, ov_raw, ficha, cfg, idioma, pasta_temp, estado, urls_usadas, fiscal, achar_tempo,
+                  transcricao, atraso_voz, antecipacao=0.15, log=print):
+    """PIP (foto ao lado do texto): so entra com foto que COMPROVE o nome (titulo/pagina + fiscal) e sem repetir foto."""
+    cena["imagem_overlay"] = None
+    legenda = str(ov_raw.get("legenda") or ov_raw.get("query") or "").strip()
+    if not legenda:
+        return None
+    c_ini, c_fim = float(cena.get("inicio", 0.0)), float(cena.get("fim", 0.0))
+    t_fala = ov_raw.get("t_fala")
+    alvo = str(ov_raw.get("palavra_alvo") or legenda.split()[0])
+    ti_ov = c_ini
+    if t_fala is None:
+        ti_ov, _, t_fala = achar_tempo(alvo, transcricao, atraso_voz, c_ini, c_fim, eh_impacto=False)
+    inicio = round(max(c_ini + 0.25, (float(t_fala) - antecipacao) if t_fala else float(ti_ov)), 2)
+    dur = max(1.6, min(3.2, float(ov_raw.get("duracao") or 2.4)))
+    if c_fim - inicio < 1.6:
+        log(f"[PIP] cena {idx + 1}: sem tempo para '{legenda}' ({c_fim - inicio:.1f}s restantes); descartado.")
+        return None
+    tipo = "pessoa" if str(ov_raw.get("tipo") or "").lower() == "pessoa" else "local"
+    c2 = {"nivel": "EXATO", "entidade_alvo": legenda, "texto_tela": legenda, "tipo_texto": tipo,
+          "trecho_fala": cena.get("trecho_fala"), "buscas": []}
+    q = str(ov_raw.get("query") or legenda)
+    r = escolher_imagem(c2, idx, ficha, cfg, idioma, pasta_temp, q, q, estado, urls_usadas, fiscal, False, log,
+                        prefixo=f"ov{idx:03d}", extras=(q,), prefer_h=True)
+    if r["path"] is None or r["evidencia"] is not True:
+        log(f"[PIP] cena {idx + 1}: sem foto comprovada de '{legenda}'; PIP descartado.")
+        return None
+    _pip_path = _enquadrar_pip(r["path"], legenda, cfg, pasta_temp, idx, log)  # ETAPA3AD
+    with estado.lock:
+        n = getattr(estado, "pips", 0)
+        estado.pips = n + 1
+    cena["imagem_overlay"] = {
+        "path": str(_pip_path), "query": q, "palavra_alvo": alvo, "legenda": legenda, "inicio": inicio,
+        "duracao": round(dur, 2), "direcao": ("left", "right")[n % 2], "anim_midia": ("zoom_in", "zoom_out")[n % 2],
+        "candidatos": [{"path": c["path"], "url": "", "titulo": c.get("titulo", ""), "fonte": c.get("fonte", "Web")}
+                       for c in r["candidatos"] if c.get("path")][:10],
+    }
+    log(f"[PIP] cena {idx + 1} (VID): '{legenda}' em {inicio:.2f}s (dir={cena['imagem_overlay']['direcao']})")
+    return cena["imagem_overlay"]
+
+
+def pips_pendentes(plano, ficha, cfg, idioma, pasta_temp, estado, urls_usadas, fiscal, achar_tempo, transcricao,
+                   atraso_voz, antecipacao=0.15, log=print):
+    """PIPs de cenas que so viraram VIDEO depois (passada de proporcao); os demais pendentes sao descartados."""
+    n = 0
+    for i, c in enumerate(plano):
+        ov = c.pop("_pip_pendente", None)
+        if not isinstance(ov, dict) or not ov.get("query"):
+            continue
+        if _eh_vid(c) and not c.get("texto_impacto"):
+            if construir_pip(c, i, ov, ficha, cfg, idioma, pasta_temp, estado, urls_usadas, fiscal, achar_tempo,
+                             transcricao, atraso_voz, antecipacao, log):
+                n += 1
+        else:
+            log(f"[PIP] cena {i + 1}: ficou em imagem; PIP '{ov.get('legenda') or ov.get('query')}' descartado.")
+    return n
+
+
+def filtrar_overlay(opcoes, legenda, estado):
+    """PIP: so imagens com o nome do objeto no titulo e que nao repitam foto ja usada."""
+    out = []
+    for o in opcoes or []:
+        if not evidencia(legenda, "local", o.get("titulo"), o.get("url"), o.get("pagina")):
+            continue
+        if o.get("image_obj") is not None and estado.parecida(dhash(o["image_obj"])):
+            continue
+        out.append(o)
+    return out
+
+
+def auditar_cards(plano, log=print):
+    """Ultima trava: card de pessoa/local so fica se a imagem da cena tem a entidade comprovada."""
+    for c in plano:
+        c.pop("_fiscal_motivo", None)
+        c.pop("_relaxar", None)
+    for i, c in enumerate(plano):
+        if not c.get("texto_tela") or (c.get("tipo_texto") or "").lower() not in ("pessoa", "local"):
+            continue
+        origem = str(c.get("origem") or "")
+        confiavel = origem.startswith(("01_REAIS", "Notícia")) or c.get("evidencia_card") is True
+        eh_video = str(c.get("midia_path") or "").lower().endswith((".mp4", ".mov", ".mkv", ".webm"))
+        if not confiavel or eh_video:
+            log(f"[Card] removido da cena {i + 1}: sem imagem comprovada de '{c.get('texto_tela')}' ({origem or 'sem mídia'})")
+            c["texto_tela"] = None
+            c["tipo_texto"] = None
+    _avisar_repeticoes(plano, log)
+
+
+def _avisar_repeticoes(plano, log=print, janela=6):
+    """Avisa (no log) quando o mesmo arquivo aparece em cenas proximas."""
+    ult = {}
+    for i, c in enumerate(plano):
+        p = str(c.get("midia_path") or "")
+        if not p:
+            continue
+        if p in ult and i - ult[p] <= janela:
+            log(f"[Repetição] a mesma mídia aparece nas cenas {ult[p] + 1} e {i + 1} ({Path(p).name}).")
+        ult[p] = i

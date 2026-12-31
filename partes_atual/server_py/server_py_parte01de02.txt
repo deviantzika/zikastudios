@@ -1,0 +1,433 @@
+### server.py | PARTE 1/2 ###
+import asyncio
+import json
+import logging
+import os
+import re
+import shutil
+import sys
+import threading
+import time
+import webbrowser
+from pathlib import Path
+from datetime import datetime
+
+from fastapi import FastAPI, File, Form, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from editor import (
+    CONFIG_PADRAO,
+    FONTES_LISTA,
+    IDIOMAS_MAP,
+    MODELOS_LISTA,
+    PROJETOS_DIR,
+    SFX_DIR,
+    encontrar_trilha,
+    extrair_ficha_contexto,
+    nome_idioma_legivel,
+    obter_duracao_audio,
+    preparar_projeto,
+    renderizar_plano_remotion,
+    transcrever_audio,
+)
+from media_hunter import baixar_pixabay_por_url, buscar_alternativas_midia, extrair_imagens_de_urls
+
+try:  # opcional: so existe se o editor.py tiver essa funcao
+    from editor import obter_aviso_por_idioma
+except ImportError:
+    obter_aviso_por_idioma = None
+
+BASE_DIR = Path(r"C:\ZikaStudios")
+STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
+PROJETOS_DIR.mkdir(parents=True, exist_ok=True)
+SFX_DIR.mkdir(parents=True, exist_ok=True)
+
+
+class SilenciarProgresso(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = record.getMessage()
+        if "/api/progresso" in msg:
+            return False
+        # o preview procura .jpg e .png; quem nao existe da 404 e polui o terminal
+        if "/static/preview/" in msg and '" 404' in msg:
+            return False
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(SilenciarProgresso())
+
+# Silencia ConnectionResetError (WinError 10054) do asyncio no Windows
+if sys.platform == "win32":
+    from asyncio.proactor_events import _ProactorBasePipeTransport
+
+    _orig_call_connection_lost = _ProactorBasePipeTransport._call_connection_lost
+
+    def _silent_call_connection_lost(self, exc):
+        if isinstance(exc, (ConnectionResetError, BrokenPipeError)):
+            return
+        try:
+            _orig_call_connection_lost(self, exc)
+        except (ConnectionResetError, BrokenPipeError):
+            pass
+
+    _ProactorBasePipeTransport._call_connection_lost = _silent_call_connection_lost
+
+app = FastAPI(title="ZikaStudios")
+
+
+@app.middleware("http")
+async def _sem_cache(request, call_next):  # ETAPA3I
+    resp = await call_next(request)
+    p = request.url.path
+    if p == "/" or p.endswith((".html", ".js", ".css")):
+        resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+PROGRESSO = {"ativo": False, "pct": 0, "msg": "", "erro": "", "fase": ""}
+
+
+def set_prog(pct: int, msg: str, ativo: bool = True, fase: str = "", erro: str = ""):
+    PROGRESSO.update({"pct": pct, "msg": msg, "ativo": ativo, "fase": fase or PROGRESSO["fase"], "erro": erro})
+
+
+def sanitizar_nome(nome: str) -> str:
+    n = re.sub(r'[\\/:*?"<>|]+', "_", (nome or "").strip()).strip(". ")
+    return n or "Novo_Projeto"
+
+
+def garantir_projeto(pid: str) -> Path:
+    p = PROJETOS_DIR / sanitizar_nome(pid)
+    (p / "01_REAIS").mkdir(parents=True, exist_ok=True)
+    (p / "output" / "_temp").mkdir(parents=True, exist_ok=True)
+    return p
+
+
+@app.get("/")
+def home():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    for name in ("favicon.png", "favicon.ico"):
+        fp = STATIC_DIR / name
+        if fp.exists():
+            return FileResponse(fp)
+    return JSONResponse({}, status_code=204)
+
+
+@app.get("/api/init")
+def api_init():
+    return {
+        "modelos": MODELOS_LISTA,
+        "idiomas": IDIOMAS_MAP,
+        "config_padrao": CONFIG_PADRAO,
+        "fontes": FONTES_LISTA,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Precos dos modelos (OpenRouter) para a calculadora de custo do index.html
+# ---------------------------------------------------------------------------
+PRECOS_TTL_SEG = 6 * 3600
+_PRECOS_CACHE = {"ts": 0.0, "dados": None}
+_PRECOS_LOCK = threading.Lock()
+
+
+def _baixar_precos_openrouter() -> dict:
+    import requests
+
+    r = requests.get("https://openrouter.ai/api/v1/models", timeout=20)
+    r.raise_for_status()
+    saida = {}
+    for m in r.json().get("data", []):
+        mid = m.get("id")
+        if not mid:
+            continue
+        pr = m.get("pricing") or {}
+        try:
+            p_in = float(pr.get("prompt") or 0)
+            p_out = float(pr.get("completion") or 0)
+        except (TypeError, ValueError):
+            continue
+        saida[mid] = {
+            "nome": m.get("name", ""),
+            "prompt": p_in,
+            "completion": p_out,
+            "prompt_por_milhao": round(p_in * 1_000_000, 4),
+            "completion_por_milhao": round(p_out * 1_000_000, 4),
+            "contexto": m.get("context_length"),
+        }
+    return saida
+
+
+@app.get("/api/precos")
+def api_precos(forcar: bool = False):
+    """Precos em USD por token (e por milhao de tokens). Cache de 6 horas."""
+    agora = time.time()
+    with _PRECOS_LOCK:
+        dados, ts = _PRECOS_CACHE["dados"], _PRECOS_CACHE["ts"]
+    if dados and not forcar and (agora - ts) < PRECOS_TTL_SEG:
+        return {"ok": True, "origem": "cache", "moeda": "USD", "atualizado_em": ts, "modelos": dados}
+    try:
+        novos = _baixar_precos_openrouter()
+    except Exception as e:
+        if dados:
+            return {"ok": True, "origem": "cache_antigo", "aviso": str(e), "moeda": "USD", "atualizado_em": ts, "modelos": dados}
+        return JSONResponse({"ok": False, "erro": f"Não consegui consultar os preços: {e}"}, status_code=502)
+    with _PRECOS_LOCK:
+        _PRECOS_CACHE["dados"] = novos
+        _PRECOS_CACHE["ts"] = agora
+    return {"ok": True, "origem": "openrouter", "moeda": "USD", "atualizado_em": agora, "modelos": novos}
+
+
+@app.get("/api/avisos")
+def api_avisos():
+    """Titulo e texto do aviso inicial em cada idioma conhecido."""
+    if obter_aviso_por_idioma is None:
+        return {"ok": False, "erro": "O editor.py não tem obter_aviso_por_idioma.", "avisos": {}}
+    codigos = list(IDIOMAS_MAP.keys()) if isinstance(IDIOMAS_MAP, dict) else [str(x) for x in IDIOMAS_MAP]
+    saida = {}
+    for cod in codigos:
+        try:
+            res = obter_aviso_por_idioma(cod)
+            if isinstance(res, dict):
+                titulo, texto = res.get("titulo", ""), res.get("texto", "")
+            else:
+                titulo, texto = res[0], res[1]
+            saida[str(cod)] = {"titulo": titulo, "texto": texto}
+        except Exception:
+            continue
+    return {"ok": True, "avisos": saida}
+
+
+@app.get("/api/projetos")
+def listar_projetos():
+    pasta_base = PROJETOS_DIR
+    if not pasta_base.exists():
+        return {"projetos": []}
+
+    lista = []
+    for p in sorted(pasta_base.iterdir(), key=lambda x: x.stat().st_mtime, reverse=True):
+        if not p.is_dir():
+            continue
+        out_dir = p / "output"
+        plano_file = out_dir / "plano.json"
+        if not plano_file.exists():
+            plano_file = p / "plano.json"
+
+        # Só lista projetos que já têm timeline gerada (plano.json)
+        if not plano_file.exists():
+            continue
+
+        tem_narr = any((p / fn).exists() for fn in ["narracao.mp3", "narracao.wav", "narracao.m4a", "narracao.ogg", "audio.mp3"]) or any(p.glob("*.mp3"))
+        tem_trilha = encontrar_trilha(p) is not None
+        data_mod = datetime.fromtimestamp(p.stat().st_mtime).strftime("%d/%m/%Y %H:%M")
+
+        lista.append({
+            "nome": p.name,
+            "data": data_mod,
+            "tem_narracao": tem_narr,
+            "tem_trilha": tem_trilha,
+        })
+    return {"projetos": lista}
+
+
+@app.get("/api/carregar_projeto/{nome}")
+def carregar_projeto(nome: str):
+    p = PROJETOS_DIR / sanitizar_nome(nome)
+    if not p.exists() or not p.is_dir():
+        return {"ok": False, "erro": "Projeto não encontrado."}
+
+    out_dir = p / "output"
+    plano_file = out_dir / "plano.json"
+    if not plano_file.exists():
+        plano_file = p / "plano.json"
+    if not plano_file.exists():
+        return {"ok": False, "erro": "Arquivo plano.json não encontrado neste projeto."}
+
+    with open(plano_file, "r", encoding="utf-8") as f:
+        plano_data = json.load(f)
+
+    # Carrega transcrição se existir
+    transcricao = []
+    for t_path in [out_dir / "transcricao.json", p / "transcricao.json"]:
+        if t_path.exists():
+            with open(t_path, "r", encoding="utf-8") as f:
+                transcricao = json.load(f)
+            break
+
+    # Carrega ficha se existir
+    ficha = {}
+    for f_path in [out_dir / "ficha.json", p / "ficha.json"]:
+        if f_path.exists():
+            with open(f_path, "r", encoding="utf-8") as f:
+                ficha = json.load(f)
+            break
+
+    # Carrega config salva se existir
+    config = {}
+    for c_path in [out_dir / "config.json", p / "config.json"]:
+        if c_path.exists():
+            with open(c_path, "r", encoding="utf-8") as f:
+                config = json.load(f)
+            break
+
+    # Carrega eventos de SFX se existir
+    sfx_eventos = []
+    for s_path in [out_dir / "sfx_eventos.json", p / "sfx_eventos.json"]:
+        if s_path.exists():
+            with open(s_path, "r", encoding="utf-8") as f:
+                sfx_eventos = json.load(f)
+            break
+
+    tem_trilha = encontrar_trilha(p) is not None
+    return {
+        "ok": True,
+        "projeto": nome,
+        "plano": plano_data,
+        "transcricao": transcricao,
+        "ficha": ficha,
+        "config": config,
+        "sfx_eventos": sfx_eventos,
+        "tem_trilha": tem_trilha,
+    }
+
+PERFIS_PATH = BASE_DIR / "perfis_zikastudios.json"  # ETAPA3AG
+
+
+@app.get("/api/perfis")
+def api_get_perfis():
+    try:
+        if PERFIS_PATH.is_file():
+            d = json.loads(PERFIS_PATH.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                return {"ok": True, "perfis": d}
+    except Exception:
+        pass
+    return {"ok": True, "perfis": {}}
+
+
+@app.post("/api/perfis")
+def api_set_perfis(payload: dict):
+    perfis = payload.get("perfis")
+    if not isinstance(perfis, dict):
+        return JSONResponse({"ok": False, "erro": "formato invalido"}, status_code=400)
+    try:
+        if PERFIS_PATH.is_file():
+            shutil.copy2(PERFIS_PATH, PERFIS_PATH.with_suffix(".bak"))
+        tmp = PERFIS_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(perfis, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp, PERFIS_PATH)
+    except Exception as e:
+        return JSONResponse({"ok": False, "erro": str(e)}, status_code=500)
+    return {"ok": True, "total": len(perfis)}
+
+
+@app.get("/api/progresso")
+def api_progresso():
+    return PROGRESSO
+
+
+@app.post("/api/upload_narracao")
+def api_upload_narracao(projeto: str = Form(...), file: UploadFile = File(...), modelo_openrouter: str = Form("")):
+    pid = sanitizar_nome(projeto)
+    p = garantir_projeto(pid)
+    destino = p / "narracao.mp3"
+    try:
+        with open(destino, "wb") as f:
+            shutil.copyfileobj(file.file, f)
+        dur = obter_duracao_audio(destino)
+        modelo_w = CONFIG_PADRAO.get("modelo_whisper", "large-v3-turbo")
+        transcricao, idioma_cod = transcrever_audio(destino, modelo_w, "auto")
+        ficha = extrair_ficha_contexto(transcricao, idioma_cod, modelo_openrouter)
+        (p / "output" / "transcricao.json").write_text(json.dumps(transcricao, ensure_ascii=False), encoding="utf-8")
+        (p / "output" / "ficha.json").write_text(json.dumps(ficha, ensure_ascii=False), encoding="utf-8")
+        (p / "output" / "idioma.txt").write_text(idioma_cod, encoding="utf-8")
+        return {
+            "ok": True,
+            "projeto": pid,
+            "idioma_cod": idioma_cod,
+            "idioma_nome": nome_idioma_legivel(idioma_cod),
+            "duracao_seg": round(dur, 2),
+            "ficha": ficha,
+            "nome": Path(file.filename or "narracao.mp3").name,
+            "transcricao": transcricao,
+        }
+    except Exception as e:
+        return JSONResponse({"ok": False, "erro": str(e)}, status_code=500)
+
+
+@app.post("/api/upload_trilha")
+def api_upload_trilha(projeto: str = Form(...), file: UploadFile = File(...)):
+    pid = sanitizar_nome(projeto)
+    p = garantir_projeto(pid)
+    for antigo in p.glob("trilha.*"):
+        try:
+            antigo.unlink()
+        except Exception:
+            pass
+    ext = Path(file.filename or "trilha.mp3").suffix.lower() or ".mp3"
+    with open(p / f"trilha{ext}", "wb") as f:
+        shutil.copyfileobj(file.file, f)
+    return {"ok": True, "projeto": pid, "nome": Path(file.filename or f"trilha{ext}").name}
+
+@app.post("/api/extrair_links_noticia")
+def api_extrair_links_noticia(payload: dict):
+    pid = sanitizar_nome(payload.get("projeto", ""))
+    urls_raw = payload.get("urls") or []
+    if isinstance(urls_raw, str):
+        urls = [u.strip() for u in urls_raw.splitlines() if u.strip()]
+    else:
+        urls = [str(u).strip() for u in urls_raw if str(u).strip()]
+    if not urls:
+        return JSONResponse({"ok": False, "erro": "Cole pelo menos 1 link de matéria."}, status_code=400)
+
+    p = garantir_projeto(pid)
+    pasta_noticia = p / "02_NOTICIA"
+    pasta_noticia.mkdir(parents=True, exist_ok=True)
+    res = extrair_imagens_de_urls(urls, pasta_noticia)
+    meta_path = pasta_noticia / "noticia_meta.json"
+    meta_path.write_text(json.dumps(res.get("imagens", []), ensure_ascii=False, indent=2), encoding="utf-8")
+    return {
+        "ok": True,
+        "projeto": pid,
+        "imagens": res.get("imagens", []),
+        "avisos": res.get("avisos", []),
+        "falhas": res.get("falhas", []),
+        "total": res.get("total", 0),
+    }
+
+
+@app.post("/api/salvar_midias_noticia")
+def api_salvar_midias_noticia(payload: dict):
+    pid = sanitizar_nome(payload.get("projeto", ""))
+    imagens = payload.get("imagens") or payload.get("midias") or []
+    p = garantir_projeto(pid)
+    pasta_noticia = p / "02_NOTICIA"
+    pasta_noticia.mkdir(parents=True, exist_ok=True)
+    meta_path = pasta_noticia / "noticia_meta.json"
+    meta_path.write_text(json.dumps(imagens, ensure_ascii=False, indent=2), encoding="utf-8")
+    aprovadas = sum(1 for it in imagens if it.get("aprovada", True))
+    return {"ok": True, "total": len(imagens), "aprovadas": aprovadas}
+
+@app.post("/api/upload_reais")
+def api_upload_reais(projeto: str = Form(...), files: list[UploadFile] = File(...)):
+    pid = sanitizar_nome(projeto)
+    p = garantir_projeto(pid) / "01_REAIS"
+    for file in files:
+        nome_seguro = Path(file.filename or "arquivo").name
+        with open(p / nome_seguro, "wb") as f:
+            shutil.copyfileobj(file.file, f)
+    return {"ok": True, "projeto": pid, "arquivos": sorted([x.name for x in p.iterdir() if x.is_file()])}
+
+
+@app.post("/api/preparar")
+def api_preparar(payload: dict):
+    pid = sanitizar_nome(payload["projeto"])
+    cfg = payload.get("config", {})
+    p = garantir_projeto(pid)

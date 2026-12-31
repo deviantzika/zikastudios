@@ -1,0 +1,326 @@
+### index.html | PARTE 16/19 ###
+        if (audio.src && tempoAtual >= offset && tempoAtual < offset + durAudioReal) {
+          audio.currentTime = tempoAtual - offset;
+          audio.play().catch(() => { });
+        }
+        if (audioBgm.src) {
+          audioBgm.currentTime = tempoAtual % Math.max(1, audioBgm.duration || 60);
+          audioBgm.play().catch(() => { });
+        }
+        rafId = requestAnimationFrame(stepPlay);
+      } else {
+        audio.pause(); audioBgm.pause();
+        ["mon-vid", "mon-vid-b"].forEach(id => {
+          const v = document.getElementById(id);
+          if (v && !v.paused) v.pause();
+        });
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+    }
+
+    async function buscarAlt(modo) {
+      const q = document.getElementById("alt-query").value.trim(); if (!q) return;
+      const st = document.getElementById("alt-status");
+      st.textContent = modo === "pixabay" ? "Buscando vídeos no Pixabay..." : "Buscando fotos...";
+      const res = await (await fetch("/api/alternativas", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projeto, query: q, idx: idxSel, modo })
+      })).json();
+      st.textContent = (res.opcoes || []).length ? `${res.opcoes.length} opção(ões) encontrada(s):` : "Nenhuma opção encontrada.";
+      desenharCardsAlternativas(res.opcoes || []);
+    }
+
+    async function uploadCenaManual(files) {
+      if (!files[0] || !plano[idxSel]) return;
+      const fd = new FormData(); fd.append("projeto", projeto); fd.append("idx", idxSel); fd.append("file", files[0]);
+      const res = await (await fetch("/api/upload_cena", { method: "POST", body: fd })).json();
+      salvarSnapshot();
+      plano[idxSel].midia_path = res.path; plano[idxSel].origem = "Manual";
+      ultimaMidiaUrl = ""; desenharTimeline(); atualizarPreview(tempoAtual);
+    }
+
+    async function renderizar() {
+      if (!plano.length) return;
+      const btn = document.getElementById("btn-render-top");
+      const txtOrig = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Renderizando...`;
+      iniciarPollingProgresso();
+      try {
+        const res = await (await fetch("/api/renderizar", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ projeto, plano, config: coletarConfig() })
+        })).json();
+        if (res.ok) {
+          document.getElementById("modal-fim-path").textContent = res.video_final;
+          document.getElementById("modal-fim").style.display = "flex";
+        } else alert("Erro: " + res.erro);
+      } finally {
+        btn.disabled = false; btn.innerHTML = txtOrig;
+      }
+    }
+
+    function aoClicarLogo() {
+      if (projeto || plano.length) {
+        document.getElementById("modal-voltar-inicio").style.display = "flex";
+      } else {
+        mostrarView("setup");
+      }
+    }
+
+    function fecharModalVoltarInicio() {
+      document.getElementById("modal-voltar-inicio").style.display = "none";
+    }
+
+    async function confirmarVoltarInicio() {
+      fecharModalVoltarInicio();
+      if (projeto) {
+        await descartarProjeto(true);
+      } else {
+        mostrarView("setup");
+      }
+    }
+
+    async function descartarProjeto(forcar = false) {
+      if (!projeto) return;
+      if (!forcar) {
+        document.getElementById("modal-voltar-inicio").style.display = "flex";
+        return;
+      }
+      await fetch("/api/descartar_projeto", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projeto })
+      });
+      projeto = ""; plano = []; transcricao = []; sfxEventos = []; wfVozData = null; wfBgmData = null;
+      ultimaMidiaUrl = ""; ultimaMidiaUrlB = ""; ultimaPreloadUrl = "";
+      cenaNaCamada = { a: -1, b: -1 }; urlNaCamada = { a: "", b: "" }; camadaAtivaId = "a";
+      document.getElementById("modal-fim").style.display = "none";
+      document.getElementById("hdr-proj").textContent = "Sem projeto ativo";
+      document.getElementById("cfg-nome-projeto").value = "";
+      mostrarView("setup");
+    }
+
+    async function abrirModalConfig() {
+      try {
+        const r = await (await fetch("/api/env")).json();
+        document.getElementById("api-openrouter").value = r.OPENROUTER_API_KEY || "";
+        document.getElementById("api-pixabay").value = r.PIXABAY_API_KEY || "";
+        document.getElementById("api-pexels").value = r.PEXELS_API_KEY || "";
+        document.getElementById("api-gemini").value = r.GEMINI_API_KEY || "";
+      } catch (_) { }
+      document.getElementById("modal-api").style.display = "flex";
+    }
+
+    function fecharModalConfig() {
+      document.getElementById("modal-api").style.display = "none";
+    }
+
+    async function salvarConfigApi() {
+      const payload = {
+        OPENROUTER_API_KEY: document.getElementById("api-openrouter").value.trim(),
+        PIXABAY_API_KEY: document.getElementById("api-pixabay").value.trim(),
+        PEXELS_API_KEY: document.getElementById("api-pexels").value.trim(),
+        GEMINI_API_KEY: document.getElementById("api-gemini").value.trim(),
+      };
+      const res = await (await fetch("/api/env", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })).json();
+      if (res.ok) {
+        fecharModalConfig();
+        alert("Chaves salvas com sucesso!");
+      }
+    }
+
+    function abrirPasta() { fetch("/api/abrir_pasta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projeto }) }); }
+    // Zoom na timeline com Ctrl + Scroll sobre a área das faixas
+    (() => {
+      const tlScrollEl = document.getElementById("tl-scroll");
+      if (!tlScrollEl) return;
+      tlScrollEl.addEventListener("wheel", (e) => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        const slider = document.getElementById("tl-zoom");
+        if (!slider) return;
+        const minZ = parseInt(slider.min) || 14;
+        const maxZ = parseInt(slider.max) || 75;
+        const curZ = parseInt(slider.value) || 32;
+        const passo = e.deltaY < 0 ? 4 : -4; // roda p/ frente = zoom in, p/ trás = zoom out
+        const novoZ = Math.max(minZ, Math.min(maxZ, curZ + passo));
+        if (novoZ !== curZ) {
+          slider.value = String(novoZ);
+          desenharTimeline();
+        }
+      }, { passive: false });
+    })();
+  
+    /* ==================== CORRECOES ZIKASTUDIOS (preview real na pagina inicial, ajustes finos) ==================== */
+    (function () {
+      function envolver(nome, antes, depois) {
+        const orig = window[nome];
+        if (typeof orig !== "function") return;
+        window[nome] = function () {
+          if (antes) { try { antes.apply(this, arguments); } catch (e) { console.error("[zika]", nome, e); } }
+          const r = orig.apply(this, arguments);
+          if (depois) { try { depois.apply(this, arguments); } catch (e) { console.error("[zika]", nome, e); } }
+          return r;
+        };
+      }
+
+      function sincronizarCaixasNumericas(ids) {
+        document.querySelectorAll('input[type="number"][data-sync-for]').forEach((n) => {
+          const id = n.dataset.syncFor;
+          if (!id || (ids && !ids.includes(id))) return;
+          const s = byId(id);
+          if (s && n.value !== s.value) n.value = s.value;
+        });
+      }
+
+      function ajustarCardComoRender() {
+        const c = byId("ov-card");
+        if (!c) return;
+        const cor = byId("card-cor-barra")?.value || "#E60000";
+        const p = cardPresetAtual;
+        if (p === "jornal" || p === "breaking" || p === "arquivo") {
+          c.style.borderTop = "none"; c.style.borderRight = "none"; c.style.borderBottom = "none";
+          c.style.textShadow = "none";
+        }
+        if (p === "tech") {
+          const b = `1px solid ${cor}`;
+          c.style.borderTop = b; c.style.borderRight = b; c.style.borderBottom = b;
+          c.style.clipPath = "polygon(0.94cqw 0, 100% 0, 100% calc(100% - 0.94cqw), calc(100% - 0.94cqw) 100%, 0 100%, 0 0.94cqw)";
+        }
+        if (p === "arquivo") c.style.borderLeft = `0.32cqw double ${cor}`;
+      }
+
+      /* ---------- Preview real da pagina inicial ---------- */
+      const HP_PARES = [
+        ["hp-card-cor-barra", "card-cor-barra", "input"], ["hp-card-cor-fundo", "card-cor-fundo", "input"],
+        ["hp-card-cor-fonte", "card-cor-fonte", "input"], ["hp-card-tam", "card-tamanho-fonte", "input"],
+        ["hp-txt-fonte", "txt-fonte", "change"], ["hp-txt-peso", "txt-peso", "change"],
+        ["hp-txt-tam", "txt-tamanho", "input"], ["hp-txt-dest", "txt-destaque-on", "change"],
+        ["hp-txt-cor", "txt-cor-destaque", "input"],
+      ];
+      let hpModo = "ambos", hpImagens = null, hpUltimo = "";
+
+      function espelhar(hpId, realId, evento) {
+        const hp = byId(hpId), real = byId(realId);
+        if (!hp || !real) return;
+        hp.addEventListener(evento, () => {
+          if (hp.type === "checkbox") real.checked = hp.checked; else real.value = hp.value;
+          real.dispatchEvent(new Event(evento, { bubbles: true }));
+        });
+      }
+
+      function sincronizarHomePreview() {
+        const stage = byId("hp-stage");
+        if (!stage) return;
+        HP_PARES.forEach(([hpId, realId]) => {
+          const hp = byId(hpId), real = byId(realId);
+          if (!hp || !real) return;
+          if (hp.tagName === "SELECT" && hp.innerHTML !== real.innerHTML) hp.innerHTML = real.innerHTML;
+          if (hp.type === "checkbox") hp.checked = real.checked;
+          else if (hp.value !== real.value) hp.value = real.value;
+        });
+        const wrapReal = byId("txt-peso-wrap"), wrapHp = byId("hp-txt-peso-wrap");
+        if (wrapHp && wrapReal) wrapHp.style.display = wrapReal.style.display === "none" ? "none" : "flex";
+
+        const ov = byId("ov-card"), hc = byId("hp-card");
+        ["background", "color", "backdropFilter", "webkitBackdropFilter", "borderLeft", "borderTop", "borderRight",
+          "borderBottom", "borderRadius", "boxShadow", "textShadow", "clipPath"].forEach((p) => { hc.style[p] = ov.style[p]; });
+        hc.textContent = "Interlagos, São Paulo · 1991";
+        hc.style.fontSize = (lerInt("card-tamanho-fonte", 48) / 1920 * 100).toFixed(2) + "cqw";
+        const pos = (typeof cardPosicoes === "object" && cardPosicoes) ? cardPosicoes.local : null;
+        if (pos) { hc.style.left = pos.leftPct + "%"; hc.style.top = pos.topPct + "%"; hc.style.bottom = ""; }
+        else {
+          hc.style.left = (lerInt("card-margem-lat", 64) / 1920 * 100).toFixed(2) + "%";
+          hc.style.bottom = (lerInt("card-margem-inf", 70) / 1080 * 100).toFixed(2) + "%";
+          hc.style.top = "";
+        }
+
+        const it = byId("hp-imp-txt"), oi = byId("ov-imp-txt");
+        renderizarTextoComDestaque(it, "O maior segredo jamais contado", "");
+        it.style.fontSize = oi.style.fontSize || ((lerInt("txt-tamanho", 86) / 1920 * 100).toFixed(2) + "cqw");
+        it.style.textShadow = oi.style.textShadow || "";
+        it.style.fontWeight = oi.style.fontWeight || "800";
+
+        byId("hp-card").style.display = hpModo !== "impacto" ? "block" : "none";
+        byId("hp-imp").style.display = hpModo !== "card" ? "flex" : "none";
+        byId("hp-bg").style.filter = hpModo !== "card" ? "brightness(.72) blur(2px)" : "none";
+      }
+      window.sincronizarHomePreview = sincronizarHomePreview;
+
+      window.definirModoHomePreview = function (m) {
+        hpModo = m;
+        document.querySelectorAll("#hp-modo button").forEach((b) => b.classList.toggle("ativo", b.dataset.modo === m));
+        sincronizarHomePreview();
+      };
+
+      async function descobrirImagensHomePreview() {
+        if (hpImagens) return hpImagens;
+        const candidatos = [];
+        for (let n = 1; n <= 3; n++) candidatos.push(`/static/preview/preview${n}.jpg`); // ETAPA3T: so .jpg
+        const testes = await Promise.all(candidatos.map((src) => new Promise((res) => {
+          const im = new Image();
+          im.onload = () => res(src);
+          im.onerror = () => res(null);
+          im.src = src;
+        })));
+        hpImagens = testes.filter(Boolean);
+        return hpImagens;
+      }
+
+      window.trocarFundoHomePreview = async function () {
+        const bg = byId("hp-bg"), info = byId("hp-bg-info");
+        if (!bg) return;
+        const lista = await descobrirImagensHomePreview();
+        if (!lista.length) {
+          bg.style.backgroundImage = "none";
+          if (info) info.textContent = "Coloque até 3 imagens em static/preview/ (preview1.jpg, preview2.jpg, preview3.jpg).";
+          return;
+        }
+        let opcoes = lista.filter((s) => s !== hpUltimo);
+        if (!opcoes.length) opcoes = lista;
+        const esc = opcoes[Math.floor(Math.random() * opcoes.length)];
+        hpUltimo = esc;
+        bg.style.backgroundImage = `url("${esc}")`;
+        if (info) info.textContent = "Imagem do preview: " + esc.split("/").pop() + " (muda a cada vez que a página inicial abre)";
+      };
+
+      HP_PARES.forEach(([a, b, ev]) => espelhar(a, b, ev));
+
+      envolver("aplicarEstiloTextoPreview", prepararPesoTexto, () => { aplicarPesoTextoPreview(); sincronizarHomePreview(); });
+      envolver("atualizarPosicaoCardUI", null, () => { ajustarCardComoRender(); sincronizarHomePreview(); });
+      envolver("aplicarPresetCard", null, sincronizarHomePreview);
+      envolver("popularFontes", null, sincronizarHomePreview);
+      envolver("aplicarEsteticaNaUI", null, () => { sincronizarCaixasNumericas(); atualizarCenasEst(); sincronizarHomePreview(); });
+      envolver("mostrarView", null, (v) => { if (v === "setup") window.trocarFundoHomePreview(); });
+
+      ["card-margem-lat", "card-margem-sup", "card-margem-inf"].forEach((id) => {
+        const el = byId(id);
+        if (el) el.addEventListener("input", () => {
+          if (cardPosicoes && Object.keys(cardPosicoes).length) {
+            cardPosicoes = {};
+            atualizarPreview(tempoAtual);
+            sincronizarHomePreview();
+          }
+        });
+      });
+      const ovCardEl = byId("ov-card");
+      if (ovCardEl) ovCardEl.addEventListener("pointermove", () => requestAnimationFrame(() => {
+        sincronizarCaixasNumericas(["card-margem-lat", "card-margem-sup", "card-margem-inf"]);
+      }));
+
+      window.trocarFundoHomePreview();
+    })();
+  </script>
+<style id="zk-zoom-setup">/* ETAPA3N: interface inicial 12,5% menor (0.85 = 15%, 0.90 = 10%) */
+:root { --zk-zoom: 1.08; } /* ETAPA3AB: ZOOM UNICO da pagina inicial - mude so este numero */
+#view-setup { zoom: var(--zk-zoom); }
+</style>
+<!-- ZK-LAYOUT-V2:BEGIN -->
+<style id="zk-layout-v2-css">
+/* ====== ZikaStudios — Layout v2 (tudo escopado em body.zk-v2; sem a classe, o visual antigo continua) ====== */
+body.zk-v2 #view-setup .projects-sidebar { width: clamp(190px, 12.5vw, 270px); }
+body.zk-v2 #view-setup, body.zk-v2 #view-setup * { scrollbar-width: none; -ms-overflow-style: none; }

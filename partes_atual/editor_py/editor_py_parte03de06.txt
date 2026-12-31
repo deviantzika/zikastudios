@@ -1,0 +1,253 @@
+### editor.py | PARTE 3/6 ###
+def chamar_visao_mosaico(mosaico_path: Path, prompt: str, modelo_visao: str = "google/gemini-3.1-flash-lite") -> dict:
+    if not OPENROUTER_API_KEY or not mosaico_path.is_file():
+        return {"escolha": 1, "motivo": "sem_chave_visao"}
+    b64 = base64.b64encode(mosaico_path.read_bytes()).decode("ascii")
+    ultimo_erro = ""
+    for tentativa in range(3):
+        try:
+            r = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"},
+                json={
+                    "model": modelo_visao,
+                    "temperature": 0.0,
+                    **_extra_visao(modelo_visao),
+                    "messages": [{
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": prompt},
+                            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                        ],
+                    }],
+                },
+                timeout=45,
+            )
+            if r.status_code == 400 and _extra_visao(modelo_visao):  # ETAPA3AE: o modelo nao aceita desligar o raciocinio
+                _VISAO_SEM_RACIOCINIO.add((modelo_visao or "").lower())
+                continue
+            if r.status_code in (429, 500, 502, 503, 504):
+                ultimo_erro = f"HTTP {r.status_code}"
+                time.sleep(2.0 * (tentativa + 1))
+                continue
+            r.raise_for_status()
+            res = extrair_json_limpo(r.json()["choices"][0]["message"]["content"])
+            _somar_custo("visao", (r.json() or {}).get("usage") or {})
+            if not isinstance(res, dict):
+                _FALHAS_VISAO[0] += 1
+                return {"escolha": 0, "motivo": "resposta_invalida"}
+            return res
+        except Exception as e:
+            ultimo_erro = str(e)
+            time.sleep(1.5 * (tentativa + 1))
+    _FALHAS_VISAO[0] += 1
+    return {"escolha": 0, "motivo": f"erro_visao: {ultimo_erro}"}
+
+
+def _amostra_texto(texto: str, limite: int = 24000, janelas: int = 6) -> str:
+    # ETAPA3U: roteiro longo -> janelas espalhadas do comeco ao fim (a ficha enxerga o video inteiro)
+    if len(texto) <= limite:
+        return texto
+    tam = limite // janelas
+    passo = (len(texto) - tam) / max(1, janelas - 1)
+    return "\n[...]\n".join(texto[int(i * passo):int(i * passo) + tam] for i in range(janelas))
+
+
+def extrair_ficha_contexto(transcricao: list[dict], idioma: str, modelo_openrouter: str = "") -> dict:
+    texto = " ".join([s["texto"] for s in transcricao]).strip()
+    idioma_nome = nome_idioma_legivel(idioma)
+    prompt = f"""
+Você é um diretor factual de documentários. Leia a transcrição INTEIRA abaixo e crie a FICHA GLOBAL + MAPA DE ENTIDADES DO CASO.
+
+REGRAS DE IDIOMA (MUITO IMPORTANTE):
+1. Os campos de visualização para o usuário brasileiro ("assunto", "objeto_principal", "local", "epoca_ou_data", "orgao_ou_fonte", "nicho", "estilo_visual", "instrucoes_editoriais", "evitar_imagens") devem ser escritos SEMPRE em PORTUGUÊS-BR, independentemente do idioma da narração.
+2. Os campos "idioma_nativo" e "pais_contexto" devem refletir o idioma ("{idioma_nome}") e o país principal do assunto.
+3. Dentro de "mapa_entidades", os campos "nome", "ancora", "query_padrao" e "query_fallback" devem ser mantidos OBRIGATORIAMENTE no IDIOMA ORIGINAL mais eficiente para encontrar fotos reais do caso ({idioma_nome}, ou inglês apenas para marcas/modelos globais).
+
+REGRAS DE QUALIDADE PARA "mapa_entidades":
+- Liste apenas entidades concretas e fotografáveis (pessoas reais, veículos/modelos, empresas/fábricas, locais, objetos históricos).
+- Nunca invente entidades genéricas (ex.: "o engenheiro", "o carro"). Sempre resolva para o nome próprio exato citado no roteiro. EXCEÇÃO: se a transcrição de voz escreveu errado o nome de uma pessoa, lugar ou obra conhecida (ex.: ouviu-se 'Lorraine Ulrich', mas o arcebispo de Paris se chama Laurent Ulrich), use em "nome" a grafia correta e oficial e coloque a grafia ouvida em "termos_referencia".
+- Em "query_padrao": 3 a 6 palavras objetivas (Nome + Âncora). Proibido usar adjetivos cinematográficos ("archival", "portrait", "epic", "cinematic").
+- Em "query_fallback": versão mais curta (2 a 4 palavras) mantendo OBRIGATORIAMENTE o nome próprio/modelo exato, apenas removendo ano ou detalhe secundário.
+
+Campos do JSON:
+- "assunto": título curto e exato do caso/evento (em Português-BR)
+- "objeto_principal": nome exato do objeto, marca ou modelo principal (em Português-BR, ou "nenhum")
+- "local": cidade, região e país exatos (em Português-BR)
+- "epoca_ou_data": século, ano ou data citada (em Português-BR)
+- "orgao_ou_fonte": museu, empresa, fábrica ou órgão citado (em Português-BR, ou "não informado")
+- "idioma_nativo": "{idioma_nome}"
+- "pais_contexto": país/região principal da história (em Português-BR)
+- "nicho": nicho do vídeo (em Português-BR)
+- "estilo_visual": tom visual recomendado (em Português-BR)
+- "instrucoes_editoriais": 2 frases curtas sobre o que mostrar e o clima visual (em Português-BR)
+- "evitar_imagens": lista separada por vírgula de elementos visuais concretos que NÃO devem aparecer (ex.: marcas d'água, miniaturas, modelos de outro ano, textos/banners sobrepostos) (em Português-BR)
+- "mapa_entidades": lista de objetos com:
+  - "nome": nome próprio exato (no idioma original)
+  - "tipo": "pessoa" | "veiculo" | "objeto" | "empresa" | "local" | "evento"
+  - "termos_referencia": lista curta de apelidos ou descrições usadas na narração para se referir a esta entidade (ex.: ["o engenheiro", "fundador"])
+  - "ancora": 1 a 3 palavras de contexto para evitar homônimos (no idioma original)
+  - "query_padrao": consulta curta de 3 a 6 palavras (no idioma original)
+  - "query_fallback": consulta mais curta de 2 a 4 palavras mantendo o nome/modelo exato (no idioma original)
+
+TRANSCRIÇÃO:
+\"\"\"{_amostra_texto(texto)}\"\"\"
+Retorne SOMENTE JSON válido.
+"""
+    res = chamar_ia_json(prompt, modelo_openrouter)
+    return res if isinstance(res, dict) else {}
+
+
+
+_TERMOS_METALINGUAGEM = (
+    "registro editorial", "menção", "incompleta", "sem imagens",
+    "placeholder", "não encontrado", "erro", "trecho", "nota editorial",
+)
+
+
+def _limpar_metalinguagem(q: str, fallback: str = "") -> str:
+    ql = (q or "").lower()
+    if any(t in ql for t in _TERMOS_METALINGUAGEM):
+        return (fallback or "").strip()
+    return (q or "").strip()
+
+
+def _garantir_query_entidade(cena: dict, ficha: dict) -> str:
+    q_raw = (cena.get("busca_exata") or "").strip()
+    ent_alvo = (cena.get("entidade_alvo") or "").strip()
+    mapa = ficha.get("mapa_entidades") or []
+
+    if ent_alvo:
+        for item in mapa:
+            if not isinstance(item, dict):
+                continue
+            nome = (item.get("nome") or "").strip()
+            qp = (item.get("query_padrao") or "").strip()
+            if nome and (nome.lower() in ent_alvo.lower() or ent_alvo.lower() in nome.lower()):
+                if not q_raw or nome.lower().split()[0] not in q_raw.lower():
+                    return qp or f"{nome} {item.get('ancora', '')}".strip()
+        if ent_alvo.lower().split()[0] not in q_raw.lower():
+            return f"{ent_alvo} {ficha.get('objeto_principal', '') if ficha.get('objeto_principal') not in ('', 'nenhum') else ''}".strip()
+
+    card_txt = (cena.get("texto_tela") or "").strip()
+    if card_txt and cena.get("tipo_texto") == "pessoa" and card_txt.lower().split()[0] not in q_raw.lower():
+        return f"{card_txt} {ficha.get('objeto_principal', '') if ficha.get('objeto_principal') not in ('', 'nenhum') else ''}".strip()
+
+    return q_raw or (cena.get("busca_atmosfera") or "").strip()
+
+
+def _sanear_plano_ia(res, bloco_ini: float, bloco_fim: float) -> list[dict]:
+    """Aceita a resposta da IA mesmo embrulhada em {"cenas": [...]}, descarta itens invalidos e ordena por tempo."""
+    if isinstance(res, dict):
+        for chave in ("cenas", "plano", "scenes", "items"):
+            if isinstance(res.get(chave), list):
+                res = res[chave]
+                break
+    if not isinstance(res, list):
+        return []
+    limpo: list[dict] = []
+    for item in res:
+        if not isinstance(item, dict):
+            continue
+        try:
+            ini = float(item.get("inicio"))
+            fim = float(item.get("fim"))
+        except (TypeError, ValueError):
+            continue
+        ini = max(float(bloco_ini), ini)
+        fim = min(float(bloco_fim), fim)
+        if fim - ini < 0.5:
+            continue
+        item["inicio"], item["fim"] = round(ini, 2), round(fim, 2)
+        limpo.append(item)
+    limpo.sort(key=lambda c: c["inicio"])
+    return limpo
+
+
+def _planejar_bloco_ia(
+    trans_bloco: list[dict],
+    arquivos_reais: list[str],
+    bloco_ini: float,
+    bloco_fim: float,
+    idioma: str,
+    ficha: dict,
+    cfg: dict,
+) -> list[dict]:
+    idioma_nome = nome_idioma_legivel(idioma)
+    trans_simples = [{"inicio": s["inicio"], "fim": s["fim"], "texto": s["texto"]} for s in trans_bloco]
+    prompt = f"""
+Você é um editor factual rigoroso de documentários. Planeje cenas cobrindo de {bloco_ini:.2f}s até {bloco_fim:.2f}s sem buracos.
+Idioma da narração: {idioma_nome}.
+FICHA GLOBAL E MAPA DE ENTIDADES:
+{json.dumps(ficha, ensure_ascii=False)}
+
+ARQUIVOS REAIS FORNECIDOS PELO USUÁRIO:
+{json.dumps(arquivos_reais, ensure_ascii=False)}
+
+TRANSCRIÇÃO DO BLOCO (os tempos abaixo já estão deslocados com o atraso da voz):
+{json.dumps(trans_simples, ensure_ascii=False)}
+
+REGRAS CRÍTICAS DE PLANEJAMENTO:
+1. Cada cena entre {int(cfg['cena_min_seg'])} e {int(cfg['cena_max_seg'])}s.
+2. "nivel": "EXATO" (entidade/pessoa/marca/modelo real), "CONTEXTO" ou "GENERICA".
+3. NUNCA repita a mesma "busca_exata" em duas cenas diferentes; varie o ângulo ou o elemento citado na frase.
+4. GUIA DE BUSCA DO PIXABAY ("pexels_query" — 2 a 3 palavras literais em INGLÊS):
+   - É PROIBIDO buscar o fato histórico, marca, modelo ou pessoa específica no Pixabay (isso traz erro/desinformação).
+   - É PROIBIDO usar palavras soltas ambíguas como "hands", "flag", "trophy", "podium".
+   - Pense no contexto geral do briefing factual e peça cenas paralelas literais e visuais:
+     * Automobilismo / F1 -> "race track asphalt", "mechanic engine garage", "car steering wheel", "stopwatch timer", "wet road rain".
+     * Pesca / rio -> "fishing boat river", "calm water morning", "fishing net wood".
+     * História / guerra -> "old map table", "compass vintage", "archive paper".
+   - PROIBIDO termos abstratos: "3d", "animation", "cgi", "abstract", "space", "neon", "futuristic".
+5. SEPARAÇÃO EDITORIAL (CARDS x TEXTOS DE IMPACTO):
+   - "texto_tela" / "tipo_texto" ("data", "local", "pessoa"): OBRIGATÓRIO criar um card toda vez que a narração citar o nome próprio de uma PESSOA específica (ex.: "Ayrton Senna", "João Gurgel") ou de um LOCAL específico (ex.: "Autódromo de Interlagos", "São Paulo", "Brasil"), independentemente de a cena ser IMG ou VID. Datas e objetos/modelos também devem ganhar card quando agregarem contexto.
+   - "texto_impacto": menos frequente que os cards, mas deve marcar as frases de maior impacto/evidência ao longo do vídeo (em cenas de VÍDEO/VID sempre que possível). COPIE LITERALMENTE de 2 a 5 palavras fortes que o narrador realmente diz em "trecho_fala" (ZERO invenção genérica). Nunca coloque em duas cenas seguidas e nunca na mesma cena que texto_tela.
+6. OVERLAY FACTUAL EM CENA DE VÍDEO ("imagem_overlay" — SELETIVIDADE RIGOROSA):
+   - Na maioria das cenas deixe "imagem_overlay": null.
+   - Só preencha se o narrador citar um OBJETO, VEÍCULO/MODELO, LOCAL ou PESSOA MUITO ESPECÍFICA que valha mostrar a foto real por cima do vídeo B-roll (ex.: "McLaren MP4/6").
+   - Se for frase abstrata/genérica (ex.: "momento histórico"), deixe null.
+   - Campo "legenda": deve ser o NOME REAL, COMPLETO E ESPECÍFICO do objeto exibido (ex.: "McLaren MP4/6", "Estádio do Maracanã"). NÃO adicione ano/data nem nome de pessoa se não fizer parte do modelo, e NÃO encurte só para a marca genérica.
+   - Formato quando ativar: {{"query": "McLaren MP4/6 1991", "palavra_alvo": "McLaren", "legenda": "McLaren MP4-6", "duracao": 2.0}}
+
+Retorne SOMENTE JSON array:
+[{{"inicio": {bloco_ini:.2f}, "fim": {min(bloco_fim, bloco_ini + 5):.2f}, "nivel": "EXATO", "entidade_alvo": "...", "arquivo": null, "busca_exata": "...", "busca_atmosfera": "...", "pexels_query": "mechanic engine garage", "trecho_fala": "...", "texto_tela": null, "tipo_texto": null, "texto_impacto": null, "destaque_texto": null, "imagem_overlay": null}}]
+"""
+    res = chamar_ia_json(prompt, cfg.get("modelo_openrouter", ""))
+    return _sanear_plano_ia(res, bloco_ini, bloco_fim)
+
+
+def planejar_edicao_ia(transcricao: list[dict], arquivos_reais: list[str], duracao_audio_total: float, idioma: str, ficha: dict, cfg: dict) -> list[dict]:
+    """Planejamento v2: a IA agrupa trechos numerados e descreve o que mostrar; o tempo vem das palavras do Whisper."""
+    import zika_plano
+    return zika_plano.planejar(
+        transcricao, arquivos_reais, duracao_audio_total, nome_idioma_legivel(idioma), ficha, cfg,
+        chamar_ia_json, obter_atraso_voz_efetivo(cfg), log=print,
+    )
+
+
+def verificar_escolha_com_visao(opcoes: list[dict], cena: dict, ficha: dict, pasta_temp: Path, idx: int, cfg: dict, idioma: str = "auto") -> dict | None:
+    if not opcoes:
+        return None
+    if not cfg.get("usar_fiscal_visao", True):
+        return opcoes[0]
+    mosaico = criar_mosaico_candidatos([o["image_obj"] for o in opcoes], pasta_temp / f"mosaico_{idx:03d}.jpg")
+    desc_opcoes = "\n".join([f"{i+1}. [{o['fonte']}] {o['titulo']}" for i, o in enumerate(opcoes[:4])])
+    idioma_nome = nome_idioma_legivel(idioma)
+    local_caso = ficha.get("local") or ""
+    _card_t = (cena.get("texto_tela") or "").strip()
+    _card_k = (cena.get("tipo_texto") or "").lower()
+    _ent_t = (cena.get("entidade_alvo") or "").strip() if (cena.get("nivel") or "").upper() == "EXATO" else ""
+    regra_card = ""
+    if _card_t and _card_k in ("pessoa", "local"):
+        regra_card = (
+            f"\nCARD NA TELA: esta cena exibirá o card '{_card_t}' ({_card_k}). A imagem escolhida DEVE mostrar claramente "
+            f"{_card_t} (ou algo inequivocamente ligado a isso). Se nenhuma opção mostrar isso, retorne obrigatoriamente "
+            '{"escolha": 0, "motivo": "nao_mostra_card"}.'
+        )
+    elif _ent_t:
+        regra_card = f"\nENTIDADE DA CENA: {_ent_t}. Prefira a opção que realmente mostra {_ent_t}."
+    if cena.get("_relaxar") and _card_t:
+        regra_card = (
+            f"\nCARD NA TELA: '{_card_t}'. Os títulos das opções já confirmam o nome; NÃO tente identificar ninguém pelo rosto. "
+            "Escolha a opção mais nítida e limpa (retrato ou evento). Retorne escolha=0 só se TODAS tiverem marca d'água, "
+            "texto grande, forem meme/infográfico ou mostrarem claramente outra coisa."
