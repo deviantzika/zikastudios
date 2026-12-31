@@ -1,0 +1,8 @@
+editor.py: 93206 caracteres, 7 parte(s), md5 aaa7fd56ae (editor.py)
+media_hunter.py: 40673 caracteres, 3 parte(s), md5 6a95b99e93 (media_hunter.py)
+server.py: 22463 caracteres, 2 parte(s), md5 441edb5a35 (server.py)
+zika_plano.py: 38605 caracteres, 3 parte(s), md5 27701659fe (zika_plano.py)
+zika_sync.py: 10273 caracteres, 1 parte(s), md5 7715526ea4 (zika_sync.py)
+zika_midia.py: 67023 caracteres, 5 parte(s), md5 e8458244aa (zika_midia.py)
+index.html: 270294 caracteres, 19 parte(s), md5 c52d0543df (static\index.html)
+ZikaVideo.tsx: 37568 caracteres, 3 parte(s), md5 9d0e6f94b2 (remotion-studio\src\ZikaVideo.tsx)

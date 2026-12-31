@@ -1,0 +1,272 @@
+### zika_sync.py | PARTE 1/1 ###
+# -*- coding: utf-8 -*-
+"""zika_sync.py - motor de sincronia do ZikaStudios (sem rede, sem IA).
+Tempo = palavras do Whisper. Cortes so entre palavras. Ancoras por frase inteira."""
+import bisect
+import difflib
+import re
+import unicodedata
+from dataclasses import dataclass
+
+STOP = {
+    "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", "um", "uma", "uns", "umas",
+    "ao", "aos", "por", "para", "com", "sem", "que", "se", "ou", "os", "as", "e", "o", "a",
+    "the", "of", "in", "on", "at", "to", "and", "or", "la", "le", "les", "el", "los", "las",
+}
+FIM_FRASE = (".", "!", "?", "\u2026", ";", ":")
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", str(s or "").lower())
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
+def tokens_significativos(frase):
+    bruto = [norm(t) for t in re.split(r"\s+", str(frase or "").strip())]
+    bruto = [t for t in bruto if len(t) >= 2]
+    sig = [t for t in bruto if t not in STOP]
+    return sig or bruto
+
+
+@dataclass
+class Palavra:
+    i: int
+    txt: str
+    n: str
+    ini: float
+    fim: float
+
+
+def construir_indice(transcricao, atraso=0.0):
+    """Lista plana de palavras com tempo ja somado ao atraso da voz."""
+    out = []
+    for seg in transcricao or []:
+        ws = seg.get("words") or []
+        if not ws:
+            toks = [t for t in re.split(r"\s+", (seg.get("texto") or "").strip()) if t]
+            if not toks:
+                continue
+            ini, fim = float(seg.get("inicio", 0)), float(seg.get("fim", 0))
+            tam = sum(len(t) for t in toks) or 1
+            cur = ini
+            ws = []
+            for t in toks:
+                d = (fim - ini) * len(t) / tam
+                ws.append({"p": t, "ini": cur, "fim": cur + d})
+                cur += d
+        for w in ws:
+            n = norm(w.get("p"))
+            if not n:
+                continue
+            out.append(Palavra(len(out), str(w.get("p")), n, float(w["ini"]) + atraso, float(w["fim"]) + atraso))
+    out.sort(key=lambda p: (p.ini, p.fim))
+    for k, p in enumerate(out):
+        p.i = k
+    return out
+
+
+def segmentar_em_trechos(pal, pausa=0.30, max_pal=14, max_seg=5.5, min_pal=3):
+    """Frases curtas numeradas: fim de frase, pausa >= `pausa`, ou limite de tamanho."""
+    if not pal:
+        return []
+    cortes, ini_t = [], 0
+    for k in range(len(pal) - 1):
+        gap = pal[k + 1].ini - pal[k].fim
+        fim_frase = pal[k].txt.rstrip("\"')]").endswith(FIM_FRASE)
+        tam = k - ini_t + 1
+        dur = pal[k].fim - pal[ini_t].ini
+        if fim_frase or gap >= pausa or tam >= max_pal or dur >= max_seg:
+            cortes.append(k)
+            ini_t = k + 1
+    cortes.append(len(pal) - 1)
+    trechos, a = [], 0
+    for c in cortes:
+        trechos.append([a, c])
+        a = c + 1
+    fund = []
+    for t in trechos:
+        if fund and (t[1] - t[0] + 1) < min_pal and (pal[t[0]].ini - pal[fund[-1][1]].fim) < 0.6:
+            fund[-1][1] = t[1]
+        else:
+            fund.append(t)
+    return [{"id": n, "i0": a, "i1": b, "ini": pal[a].ini, "fim": pal[b].fim,
+             "texto": " ".join(p.txt for p in pal[a:b + 1])} for n, (a, b) in enumerate(fund)]
+
+
+def dividir_cena_longa(cena, trechos, pal, cena_max=5.0, parte_min=1.8):
+    """Cena maior que o maximo: divide na maior pausa entre palavras perto do meio,
+    exigindo partes com pelo menos `parte_min` s quando possivel. Termina sempre."""
+    w0 = cena.get("w0", trechos[cena["trechos"][0]]["i0"])
+    w1 = cena.get("w1", trechos[cena["trechos"][1]]["i1"])
+
+    def rec(a, b, dividida):
+        dur = pal[b].fim - pal[a].ini
+        if dur <= cena_max + 0.8 or (b - a) < 3:
+            return [dict(cena, ini=pal[a].ini, fim=pal[b].fim, w0=a, w1=b, divisao=dividida)]
+        meio = (pal[a].ini + pal[b].fim) / 2
+        cand = [x for x in range(a + 1, b)
+                if pal[x].fim - pal[a].ini >= parte_min and pal[b].fim - pal[x + 1].ini >= parte_min]
+        if not cand:
+            return [dict(cena, ini=pal[a].ini, fim=pal[b].fim, w0=a, w1=b, divisao=dividida)]
+        k = max(cand, key=lambda x: (pal[x + 1].ini - pal[x].fim) - 0.05 * abs(pal[x].fim - meio))
+        return rec(a, k, True) + rec(k + 1, b, True)
+
+    return rec(w0, w1, False)
+
+
+def fundir_cenas_curtas(cenas, pal, minimo=2.0, cena_max=5.0):
+    """Cenas abaixo de `minimo` s sao unidas ao vizinho mais curto, se o resultado couber."""
+    mudou = True
+    while mudou and len(cenas) > 1:
+        mudou = False
+        for k, c in enumerate(cenas):
+            if c["fim"] - c["ini"] >= minimo:
+                continue
+            viz = [j for j in (k - 1, k + 1) if 0 <= j < len(cenas)]
+            viz.sort(key=lambda j: cenas[j]["fim"] - cenas[j]["ini"])
+            for j in viz:
+                a, b = (cenas[j], c) if j < k else (c, cenas[j])
+                if b["fim"] - a["ini"] <= cena_max + 1.2:
+                    fund = dict(a, ini=a["ini"], fim=b["fim"], w1=b.get("w1", a.get("w1")),
+                                trechos=[a["trechos"][0], b["trechos"][1]], divisao=True)
+                    cenas[min(k, j):max(k, j) + 1] = [fund]
+                    mudou = True
+                    break
+            if mudou:
+                break
+    return cenas
+
+
+def preencher_silencios(cenas, pal, cena_max=5.0, cauda_min=1.0, folga=0.3):
+    """Cena com cauda silenciosa longa (pausa na narracao): separa a fala da pausa e divide a pausa
+    em cenas de ate `cena_max` (marcadas silencio=True; a midia vem do contexto vizinho)."""
+    saida = []
+    for k, c in enumerate(cenas):
+        fim_cena = c.get("fim_final", c["fim"])
+        fala_fim = c["fim"]
+        cauda = fim_cena - fala_fim
+        if (fim_cena - c["inicio"]) <= cena_max + 0.8 or cauda < cauda_min:
+            saida.append(c)
+            continue
+        corte0 = _fora_de_palavra(fala_fim + folga, pal)
+        c1 = dict(c, fim_final=round(corte0, 3))
+        saida.append(c1)
+        resto = fim_cena - corte0
+        n = max(1, int(-(-resto // cena_max)))
+        passo = resto / n
+        for q in range(n):
+            ini_q = corte0 + q * passo
+            saida.append(dict(c, inicio=round(ini_q, 3), fim_final=round(ini_q + passo, 3),
+                              ini=ini_q, fim=ini_q + passo, silencio=True, divisao=True))
+    return saida
+
+
+def _fora_de_palavra(t, pal, tol=0.01):
+    """Se t cair dentro de uma palavra, move para o limite mais proximo (inicio ou fim dela)."""
+    inis = [p.ini for p in pal]
+    k = bisect.bisect_right(inis, t) - 1
+    for j in range(max(0, k - 3), min(len(pal), k + 2)):
+        p = pal[j]
+        if p.ini + tol < t < p.fim - tol:
+            return p.ini if (t - p.ini) <= (p.fim - t) else p.fim
+    return t
+
+
+def calcular_cortes(cenas, pal, inicio_primeira, fim_total, lead=0.15):
+    """Corte entre cenas A|B: nunca dentro de palavra. Define inicio/fim finais de cada cena."""
+    ultimo = inicio_primeira
+    for k, c in enumerate(cenas):
+        if k == 0:
+            c["inicio"] = round(inicio_primeira, 2)
+            continue
+        ant = cenas[k - 1]
+        prox_ini, ant_fim = c["ini"], ant["fim"]
+        corte = min(prox_ini, max(prox_ini - lead, ant_fim + 0.02))
+        corte = _fora_de_palavra(corte, pal)
+        corte = max(corte, ultimo + 0.5)
+        corte = _fora_de_palavra(corte, pal)
+        ultimo = corte
+        c["inicio"] = round(corte, 3)
+        ant["fim_final"] = round(corte, 3)
+    cenas[-1]["fim_final"] = round(fim_total, 2)
+    return cenas
+
+
+def cortes_no_meio_de_palavra(tempos, pal, tol=0.01):
+    ruins = []
+    for t in tempos:
+        for p in pal:
+            if p.ini + tol < t < p.fim - tol:
+                ruins.append((round(t, 3), p.txt))
+                break
+    return ruins
+
+
+def _sim(a, b):
+    if a == b:
+        return 1.0
+    if len(a) >= 4 and len(b) >= 4 and (a.startswith(b) or b.startswith(a)):
+        return 0.85
+    if min(len(a), len(b)) >= 4 and difflib.SequenceMatcher(None, a, b).ratio() >= 0.84:
+        return 0.8
+    return 0.0
+
+
+def ocorrencias(frase, pal, nota_min=0.80):
+    """Todas as ocorrencias da FRASE INTEIRA (ordem preservada, tolerancia a erros do Whisper)."""
+    toks = tokens_significativos(frase)
+    if not toks:
+        return []
+    res, n = [], len(pal)
+    for i in range(n):
+        s0 = _sim(toks[0], pal[i].n)
+        if s0 < 0.8:
+            continue
+        pos, soma, ok, ultimo = i, s0, True, i
+        for t in toks[1:]:
+            achou = None
+            for j in range(pos + 1, min(n, pos + 1 + 4)):
+                s = _sim(t, pal[j].n)
+                if s >= 0.8:
+                    achou = (j, s)
+                    break
+            if not achou:
+                ok = False
+                break
+            pos, ultimo = achou[0], achou[0]
+            soma += achou[1]
+        nota = soma / len(toks)
+        if ok and nota >= nota_min:
+            res.append({"i0": i, "i1": ultimo, "t": pal[i].ini, "nota": round(nota, 3)})
+    return res
+
+
+def ancorar(frase, pal, ref_ini, ref_fim, folga=0.5, alcance=3.0):
+    """Melhor ocorrencia para a cena [ref_ini, ref_fim]. Retorna (dict|None, status).
+    status: 'na_cena' | 'proxima' | 'ausente'. NUNCA devolve 'inicio da cena' como ancora."""
+    occ = ocorrencias(frase, pal)
+    if not occ:
+        return None, "ausente"
+    dentro = [o for o in occ if ref_ini - folga <= o["t"] <= ref_fim + folga]
+    if dentro:
+        return min(dentro, key=lambda o: o["t"]), "na_cena"
+    perto = [o for o in occ if ref_ini - alcance <= o["t"] <= ref_fim + alcance]
+    if perto:
+        return min(perto, key=lambda o: min(abs(o["t"] - ref_ini), abs(o["t"] - ref_fim))), "proxima"
+    return None, "ausente"
+
+
+def ancorar_rotulo(rotulo, pal, ref_ini, ref_fim):
+    """Cards costumam ser rotulos compostos ('1951 · Orlando Villas Boas'): testa cada parte."""
+    partes = [p.strip() for p in re.split(r"[\u00b7|,;/\u2013\u2014-]+", str(rotulo or "")) if p.strip()]
+    achados = []
+    for p in partes or [rotulo]:
+        o, st = ancorar(p, pal, ref_ini, ref_fim)
+        if o:
+            achados.append((st != "na_cena", o["t"], o, st, p))
+    if not achados:
+        return None, "ausente", None
+    achados.sort(key=lambda x: (x[0], x[1]))
+    _, _, o, st, parte = achados[0]
+    return o, st, parte

@@ -1,0 +1,304 @@
+### editor.py | PARTE 3/7 ###
+        if cena.get("texto_impacto") and cena.get("texto_tela"):
+            cena["texto_tela"] = None
+            cena["tipo_texto"] = None
+        # Cards de pessoa/local agora podem aparecer tanto em IMG quanto em VID (não apaga mais à toa)
+        if cena.get("texto_tela") and _eh_arquivo_video(cena.get("midia_path")):
+            tipo_c = (cena.get("tipo_texto") or "").lower()
+            if tipo_c not in ("pessoa", "local", "data"):
+                cena["texto_tela"] = None
+                cena["tipo_texto"] = None
+        # Trava card factual dentro da própria cena (sem cruzar transição)
+        if cena.get("texto_tela"):
+            c_ini = float(cena.get("inicio", 0.0))
+            c_fim = float(cena.get("fim", 0.0))
+            ti = max(c_ini, float(cena.get("txt_inicio", c_ini)))
+            tf = min(c_fim - 0.50, float(cena.get("txt_fim", c_fim)))
+            if tf - ti < 1.2:
+                cena["texto_tela"] = None
+            else:
+                cena["txt_inicio"], cena["txt_fim"] = round(ti, 2), round(tf, 2)
+        if not cena.get("texto_impacto"):
+            continue
+        eh_vid = _eh_arquivo_video(cena.get("midia_path"))
+        t_fala_raw = cena.get("txt_alvo_fala")
+        t_fala = float(t_fala_raw) if t_fala_raw is not None else float(cena.get("txt_inicio", cena.get("inicio", 0.0)))
+
+        if eh_vid:
+            c_ini = float(cena.get("inicio", 0.0))
+            c_fim = float(cena.get("fim", 0.0))
+            if t_fala_raw is not None:
+                ti = max(c_ini, t_fala - TEXTO_ANTECIPACAO_SEG)
+                # Tolerância zero: se mesmo ancorado no início do VID ainda atrasar demais, descarta
+                if (ti - t_fala) > TEXTO_MAX_ATRASO_SEG:
+                    print(f"[Overlay] texto_impacto descartado na cena {i+1} (VID): atraso de {(ti - t_fala):.2f}s > {TEXTO_MAX_ATRASO_SEG:.2f}s | texto='{cena.get('texto_impacto')}'")
+                    cena["texto_impacto"] = None
+                    cena["destaque_texto"] = None
+                    continue
+                cena["txt_inicio"] = round(ti, 2)
+                cena["txt_fim"] = round(min(c_fim - TEXTO_IMPACTO_PADDING_SEG, max(ti + 1.5, float(cena.get("txt_fim", c_fim)))), 2)
+            _aplicar_padding_impacto_em_vid(cena)
+            continue
+
+        # Caiu em uma IMG: tenta J-Cut Natural se o próximo clipe for VID livre
+        moveu_com_jcut = False
+        if i + 1 < len(plano):
+            prox = plano[i + 1]
+            if _eh_arquivo_video(prox.get("midia_path")) and not prox.get("texto_impacto") and not prox.get("texto_tela"):
+                corte_atual = float(prox["inicio"])
+                dist_ate_vid = corte_atual - t_fala
+                if -0.25 <= dist_ate_vid <= JCUT_JANELA_MAX_SEG:
+                    novo_corte = max(float(cena["inicio"]) + IMG_DURACAO_MIN_SEG, t_fala - 0.25)
+                    # Garante que não ultrapassa o fim do próximo clipe nem perde a tolerância de atraso
+                    if novo_corte < float(prox["fim"]) - 1.2 and (novo_corte - t_fala) <= TEXTO_MAX_ATRASO_SEG:
+                        cena["fim"] = round(novo_corte, 2)
+                        prox["inicio"] = round(novo_corte, 2)
+                        prox["texto_impacto"] = cena["texto_impacto"]
+                        prox["destaque_texto"] = cena.get("destaque_texto")
+                        prox["txt_alvo_fala"] = t_fala_raw
+                        ti = max(novo_corte, t_fala - TEXTO_ANTECIPACAO_SEG)
+                        tf = max(ti + 1.2, float(prox["fim"]) - TEXTO_IMPACTO_PADDING_SEG)
+                        prox["txt_inicio"] = round(ti, 2)
+                        prox["txt_fim"] = round(min(float(prox["fim"]), tf), 2)
+                        _aplicar_padding_impacto_em_vid(prox)
+                        moveu_com_jcut = True
+
+        # Se não coube em J-Cut natural (ex.: caiu no meio da IMG), descarta para manter ritmo limpo
+        txt_imp_antes = cena.get("texto_impacto")
+        cena["texto_impacto"] = None
+        cena["destaque_texto"] = None
+        cena["txt_alvo_fala"] = None
+        if moveu_com_jcut:
+            print(f"[J-Cut] Antecipado corte IMG {i+1} -> VID {i+2} para sincronizar texto em {t_fala:.2f}s")
+        else:
+            print(f"[Overlay] texto_impacto descartado na cena {i+1} (IMG): sem J-Cut possível para o próximo VID | texto='{txt_imp_antes}'")
+
+
+def _evitar_sobreposicao_cards(plano: list[dict], gap_min: float = 0.20):
+    ultimo_fim = -999.0
+    ultimo_foi_impacto = False
+    ultima_cena_card: dict | None = None
+
+    for cena in plano:
+        if cena.get("texto_impacto"):
+            if ultimo_foi_impacto:
+                cena["texto_impacto"] = None
+                continue
+            _aplicar_padding_impacto_em_vid(cena)
+            ultimo_fim = float(cena.get("txt_fim", cena["fim"]))
+            ultimo_foi_impacto = True
+            ultima_cena_card = None
+            continue
+
+        ultimo_foi_impacto = False
+        if not cena.get("texto_tela"):
+            continue
+
+        ti = float(cena.get("txt_inicio", cena.get("inicio", 0.0)))
+        tf = float(cena.get("txt_fim", cena.get("fim", 0.0)))
+        dur = max(1.8, tf - ti)
+
+        if ti < ultimo_fim + gap_min:
+            # Se o anterior era um card, encurta o final dele primeiro (mantendo >= 1.2s)
+            if ultima_cena_card is not None:
+                ant_ini = float(ultima_cena_card.get("txt_inicio", ultima_cena_card["inicio"]))
+                novo_fim_ant = max(ant_ini + 1.2, ti - gap_min)
+                if novo_fim_ant <= ti - gap_min:
+                    ultima_cena_card["txt_fim"] = round(novo_fim_ant, 2)
+                    ultimo_fim = novo_fim_ant
+            # Se ainda encavalar, empurra o início do atual respeitando o gap
+            if ti < ultimo_fim + gap_min:
+                ti = ultimo_fim + gap_min
+                tf = ti + dur
+
+        cena_fim = float(cena.get("fim", tf))
+        if tf > cena_fim:
+            tf = cena_fim
+        if tf - ti < 1.2:
+            cena["texto_tela"] = None
+            continue
+
+        cena["txt_inicio"] = round(ti, 2)
+        cena["txt_fim"] = round(tf, 2)
+        ultimo_fim = tf
+        ultima_cena_card = cena
+
+
+def extrair_json_limpo(texto: str):
+    texto = (texto or "").strip()
+    texto = re.sub(r"^```(?:json)?\s*", "", texto)
+    texto = re.sub(r"\s*```$", "", texto)
+    try:
+        return json.loads(texto)
+    except json.JSONDecodeError:
+        m = re.search(r"(\{[\s\S]*\}|\[[\s\S]*\])", texto)
+        if m:
+            return json.loads(m.group(1))
+        raise
+
+
+# ETAPA3R: custo informado pelo OpenRouter, somado por tipo de chamada
+_CUSTO = {"texto": [0, 0.0], "visao": [0, 0.0]}
+_CUSTO_VISTO = {"texto": [0, 0.0], "visao": [0, 0.0]}
+_CUSTO_LOCK = threading.Lock()
+_FALHAS_VISAO = [0]  # ETAPA3AE: chamadas de visao sem resposta valida (timeout/formato)
+_VISAO_SEM_RACIOCINIO = set()  # modelos que recusaram "reasoning" (aprendido em tempo de execucao)
+
+
+def _extra_visao(modelo):
+    # ETAPA3AE: modelos com raciocinio (DeepSeek, GLM...) respondem MUITO mais devagar se pensarem; desliga so para eles
+    m = (modelo or "").lower()
+    if m.startswith(("google/", "anthropic/", "openai/")) or m in _VISAO_SEM_RACIOCINIO:
+        return {}
+    return {"reasoning": {"enabled": False}}
+
+
+def _somar_custo(tipo, uso):
+    try:
+        with _CUSTO_LOCK:
+            _CUSTO[tipo][0] += 1
+            _CUSTO[tipo][1] += float((uso or {}).get("cost") or 0.0)
+    except Exception:
+        pass
+
+
+def _resumo_custo(log=print):
+    with _CUSTO_LOCK:
+        t = [_CUSTO["texto"][0] - _CUSTO_VISTO["texto"][0], _CUSTO["texto"][1] - _CUSTO_VISTO["texto"][1]]
+        v = [_CUSTO["visao"][0] - _CUSTO_VISTO["visao"][0], _CUSTO["visao"][1] - _CUSTO_VISTO["visao"][1]]
+        for k in _CUSTO:
+            _CUSTO_VISTO[k][:] = _CUSTO[k]
+    log(f"[Custo] texto: {t[0]} chamada(s), US$ {t[1]:.5f} | visão: {v[0]} chamada(s), US$ {v[1]:.5f} | total US$ {t[1] + v[1]:.5f}")
+    log(f"[Fiscal] visão sem resposta válida (timeout/formato): {_FALHAS_VISAO[0]} chamada(s)")  # ETAPA3AE
+    _FALHAS_VISAO[0] = 0
+
+
+# ETAPA3O: 'off' = sem raciocinio (mais rapido e barato), 'low' = raciocinio curto, 'padrao' = como o modelo vier
+RACIOCINIO_IA = "off"  # ETAPA3AJ: planejador e consultas amplas sem raciocinio (rapido e barato)
+RACIOCINIO_FICHA = "limite"  # a ficha pensa um pouco: ela escolhe o idioma e o nome canonico das buscas
+RACIOCINIO_MAX_TOKENS = 12000
+MAX_SAIDA_IA = 60000  # teto de tokens por chamada (raciocinio + resposta)
+
+
+def _log_uso_ia(r, modelo):
+    try:
+        u = (r.json() or {}).get("usage") or {}
+        _somar_custo("texto", u)
+        det = u.get("completion_tokens_details") or {}
+        print(f"[IA] {modelo}: entrada={u.get('prompt_tokens')} saida={u.get('completion_tokens')} "
+              f"(raciocinio={det.get('reasoning_tokens', 0)}) custo={u.get('cost', 'n/d')}", flush=True)
+    except Exception:
+        pass
+
+
+def chamar_ia_json(prompt: str, modelo_openrouter: str = "", raciocinio: str = ""):
+    # ETAPA3AI: teto de tokens + orcamento de raciocinio + tentativa seguinte sem raciocinio (evita a travada de 5 min)
+    modelo = (modelo_openrouter or OPENROUTER_MODEL).strip()
+    ultimo_erro: Exception | None = None
+    sem_raciocinio = False
+    teto = MAX_SAIDA_IA
+    for tentativa in range(3):
+        try:
+            if OPENROUTER_API_KEY:
+                _corpo = {"model": modelo, "messages": [{"role": "user", "content": prompt}], "temperature": 0.15, "max_tokens": teto}
+                modo_rac = raciocinio or RACIOCINIO_IA  # ETAPA3AJ
+                if sem_raciocinio or modo_rac == "off":
+                    _corpo["reasoning"] = {"enabled": False}
+                elif modo_rac == "low":
+                    _corpo["reasoning"] = {"effort": "low"}
+                elif modo_rac == "limite":
+                    _corpo["reasoning"] = {"max_tokens": RACIOCINIO_MAX_TOKENS}
+                _hdr = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
+                r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=_hdr, json=_corpo, timeout=240)
+                if r.status_code == 400 and "reasoning" in _corpo:
+                    _corpo.pop("reasoning", None)  # modelo que nao aceita configurar o raciocinio
+                    r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=_hdr, json=_corpo, timeout=240)
+                if r.status_code == 400 and _corpo.get("max_tokens", 0) > 16000:
+                    teto = 16000  # servico recusou o teto: usa um menor
+                    _corpo["max_tokens"] = teto
+                    r = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=_hdr, json=_corpo, timeout=240)
+                _log_uso_ia(r, modelo)
+                if r.status_code in (429, 500, 502, 503, 504):
+                    raise requests.HTTPError(f"HTTP {r.status_code}", response=r)
+                r.raise_for_status()
+                escolha = (r.json().get("choices") or [{}])[0]
+                termino = escolha.get("finish_reason")
+                conteudo = (escolha.get("message") or {}).get("content") or ""
+                print(f"[IA] finish={termino}", flush=True)
+                if not conteudo.strip():
+                    sem_raciocinio = True
+                    raise RuntimeError(f"resposta vazia (finish={termino}); a proxima tentativa sera sem raciocinio")
+                try:
+                    return extrair_json_limpo(conteudo)
+                except Exception:
+                    if termino == "length":
+                        sem_raciocinio = True
+                    raise
+            client = genai.Client(api_key=GEMINI_API_KEY)
+            response = client.models.generate_content(
+                model=GEMINI_MODEL, contents=prompt,
+                config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.15),
+            )
+            return extrair_json_limpo(response.text)
+        except Exception as e:
+            ultimo_erro = e
+            resp = getattr(e, "response", None)
+            codigo = getattr(resp, "status_code", None)
+            if codigo in (400, 401, 402, 403, 404):
+                raise  # erro de chave/credito/modelo: repetir nao adianta
+            if isinstance(e, requests.exceptions.Timeout):
+                sem_raciocinio = True
+            print(f"[IA] tentativa {tentativa + 1}/3 falhou: {e}", flush=True)
+            time.sleep(2.0 * (tentativa + 1))
+    raise ultimo_erro if ultimo_erro else RuntimeError("Falha desconhecida ao chamar a IA")
+
+
+def chamar_visao_mosaico(mosaico_path: Path, prompt: str, modelo_visao: str = "google/gemini-3.1-flash-lite") -> dict:
+    if not OPENROUTER_API_KEY or not mosaico_path.is_file():
+        return {"escolha": 0, "motivo": "erro_visao: sem chave do OpenRouter"}  # ETAPA3AH: sem chave NAO aprova
+    b64 = base64.b64encode(mosaico_path.read_bytes()).decode("ascii")
+    ultimo_erro = ""
+    for tentativa in range(3):
+        try:
+            r = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"},
+                json={
+                    "model": modelo_visao,
+                    "temperature": 0.0,
+                    **_extra_visao(modelo_visao),
+                    "messages": [{
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": prompt},
+                            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                        ],
+                    }],
+                },
+                timeout=45,
+            )
+            if r.status_code == 400 and _extra_visao(modelo_visao):  # ETAPA3AE: o modelo nao aceita desligar o raciocinio
+                _VISAO_SEM_RACIOCINIO.add((modelo_visao or "").lower())
+                continue
+            if r.status_code in (429, 500, 502, 503, 504):
+                ultimo_erro = f"HTTP {r.status_code}"
+                time.sleep(2.0 * (tentativa + 1))
+                continue
+            r.raise_for_status()
+            res = extrair_json_limpo(r.json()["choices"][0]["message"]["content"])
+            _somar_custo("visao", (r.json() or {}).get("usage") or {})
+            if not isinstance(res, dict):
+                _FALHAS_VISAO[0] += 1
+                return {"escolha": 0, "motivo": "resposta_invalida"}
+            return res
+        except Exception as e:
+            ultimo_erro = str(e)
+            time.sleep(1.5 * (tentativa + 1))
+    _FALHAS_VISAO[0] += 1
+    return {"escolha": 0, "motivo": f"erro_visao: {ultimo_erro}"}
+
+
+def _amostra_texto(texto: str, limite: int = 24000, janelas: int = 6) -> str:
+    # ETAPA3U: roteiro longo -> janelas espalhadas do comeco ao fim (a ficha enxerga o video inteiro)
+    if len(texto) <= limite:
+        return texto

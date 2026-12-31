@@ -1,0 +1,340 @@
+### editor.py | PARTE 2/7 ###
+    return str(FFMPEG_EXE) if FFMPEG_EXE.is_file() else "ffmpeg"
+
+
+def _pontos_de_silencio(audio: Path) -> list[float]:
+    # meio de cada pausa (>= 0,35 s): ponto seguro para cortar sem partir uma palavra
+    r = subprocess.run(
+        [_ffmpeg_bin(), "-hide_banner", "-nostats", "-i", str(audio), "-vn", "-af", "silencedetect=noise=-32dB:d=0.35", "-f", "null", "-"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    pts, ini = [], None
+    for ln in (r.stderr or "").splitlines():
+        m = re.search(r"silence_start:\s*(-?[\d.]+)", ln)
+        if m:
+            ini = float(m.group(1))
+            continue
+        m = re.search(r"silence_end:\s*([\d.]+)", ln)
+        if m and ini is not None:
+            pts.append((max(0.0, ini) + float(m.group(1))) / 2.0)
+            ini = None
+    return pts
+
+
+def _plano_pedacos(dur: float, pts: list[float], alvo: float = 0.0) -> list[tuple[float, float]]:
+    alvo = float(alvo or _NUVEM_ALVO[0])
+    pmin, pmax = alvo * 0.6, alvo * 1.2
+    cortes = [0.0]
+    while dur - cortes[-1] > pmax:
+        a = cortes[-1]
+        cand = [p for p in pts if a + pmin <= p <= a + pmax]
+        cortes.append(min(cand, key=lambda p: abs(p - (a + alvo))) if cand else a + alvo)
+    cortes.append(dur)
+    ped = [(cortes[i], cortes[i + 1]) for i in range(len(cortes) - 1)]
+    if len(ped) >= 2 and ped[-1][1] - ped[-1][0] < min(20.0, alvo * 0.3):  # sobra pequena: junta com o pedaco anterior
+        ped = ped[:-2] + [(ped[-2][0], ped[-1][1])]
+    return ped
+
+
+def _extrair_pedaco(audio: Path, ini: float, fim: float, destino: Path):
+    subprocess.run(
+        [_ffmpeg_bin(), "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{ini:.3f}", "-t", f"{fim - ini:.3f}", "-i", str(audio),
+         "-vn", "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "32k", str(destino)],
+        check=True, capture_output=True,
+    )
+
+
+class _ExcedeOrcamento(RuntimeError):
+    """O OpenRouter recusou o pedido porque a ESTIMATIVA de custo dele passa do orcamento da conta (nao e gasto real)."""
+
+
+def _pedir_nuvem(mp3: Path, lingua: str) -> dict:
+    corpo = {
+        "model": WHISPER_NUVEM_MODELO,
+        "input_audio": {"data": base64.b64encode(mp3.read_bytes()).decode("ascii"), "format": "mp3"},
+        "response_format": "verbose_json",
+        "timestamp_granularities": ["word", "segment"],
+    }
+    if lingua:
+        corpo["language"] = lingua
+    hdr = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
+    ultimo, tent, espera_orc = "", 0, 0
+    while tent < 3:
+        try:
+            r = requests.post("https://openrouter.ai/api/v1/audio/transcriptions", headers=hdr, json=corpo, timeout=100)
+            if r.status_code == 402:
+                try:
+                    meta = ((r.json() or {}).get("error") or {}).get("metadata") or {}
+                except Exception:
+                    meta = {}
+                motivo = str(meta.get("reason") or "")
+                if motivo == "in_flight_budget_exhausted" and espera_orc < 8:  # varios pedidos ao mesmo tempo: espera liberar
+                    espera_orc += 1
+                    try:
+                        seg = float(r.headers.get("Retry-After") or 3.0)
+                    except ValueError:
+                        seg = 3.0
+                    time.sleep(min(max(seg, 1.0), 15.0))
+                    continue
+                if motivo == "weight_exceeds_budget":
+                    raise _ExcedeOrcamento(r.text[:700])
+                raise RuntimeError(f"HTTP 402: {r.text[:300]}")
+            if r.status_code in (429, 500, 502, 503, 504):
+                ultimo = f"HTTP {r.status_code}"
+                tent += 1
+                time.sleep(2.0 * tent)
+                continue
+            if r.status_code >= 400:
+                raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+            return r.json()
+        except requests.exceptions.RequestException as e:
+            ultimo = str(e)[:120]
+            tent += 1
+            time.sleep(2.0 * tent)
+    raise RuntimeError(f"transcricao em nuvem falhou: {ultimo}")
+
+
+def _seg_de_palavras(ws: list[dict]) -> dict:
+    return {"inicio": ws[0]["ini"], "fim": ws[-1]["fim"], "texto": " ".join(w["p"] for w in ws), "words": list(ws)}
+
+
+def _montar_segmentos(dados: dict, off: float) -> list[dict]:
+    palavras = []
+    for w in dados.get("words") or []:
+        try:
+            t = str(w.get("word") or "").strip()
+            a, b = float(w["start"]) + off, float(w["end"]) + off
+        except (KeyError, TypeError, ValueError):
+            continue
+        if t:
+            palavras.append({"p": t, "ini": round(a, 2), "fim": round(b, 2)})
+    segs = []
+    for s in dados.get("segments") or []:
+        try:
+            a, b = float(s["start"]) + off, float(s["end"]) + off
+        except (KeyError, TypeError, ValueError):
+            continue
+        txt = str(s.get("text") or "").strip()
+        if txt:
+            segs.append({"inicio": round(a, 2), "fim": round(b, 2), "texto": txt, "words": []})
+    if not segs and palavras:  # o provedor so mandou palavras: monta frases por pontuacao/pausa
+        atual = []
+        for w in palavras:
+            if atual and (w["ini"] - atual[-1]["fim"] > 0.9 or len(atual) >= 28):
+                segs.append(_seg_de_palavras(atual))
+                atual = []
+            atual.append(w)
+            if re.search(r"[.!?…;]$", w["p"]):
+                segs.append(_seg_de_palavras(atual))
+                atual = []
+        if atual:
+            segs.append(_seg_de_palavras(atual))
+        return segs
+    for w in palavras:  # cada palavra vai para o segmento que contem o seu meio
+        m = (w["ini"] + w["fim"]) / 2.0
+        dono = None
+        for s in segs:
+            if s["inicio"] - 0.15 <= m <= s["fim"] + 0.15:
+                dono = s
+                break
+        if dono is None and segs:
+            dono = min(segs, key=lambda s: min(abs(m - s["inicio"]), abs(m - s["fim"])))
+        if dono is not None:
+            dono["words"].append(w)
+    return [s for s in segs if not (s["texto"].strip().lower() in _WHISPER_ALUCINACOES and (s["fim"] - s["inicio"]) < 4.0)]
+
+
+def _transcrever_nuvem(caminho_audio: Path, idioma_forcado: str = "auto") -> tuple[list[dict], str]:
+    import tempfile
+    t0 = time.time()
+    dur = obter_duracao_audio(caminho_audio)
+    pts = _pontos_de_silencio(caminho_audio) if dur > 25 else []
+    lingua0 = _lang_iso(idioma_forcado) if idioma_forcado not in ("", "auto") else ""
+    for rodada in range(4):
+        alvo = _NUVEM_ALVO[0]
+        pedacos = _plano_pedacos(dur, pts, alvo)
+        tmp = Path(tempfile.mkdtemp(prefix="zika_whisper_"))
+        custo = [0.0]
+        lingua = lingua0
+        resultados = [None] * len(pedacos)
+
+        def _um(i: int, lg: str) -> dict:
+            ini, fim = pedacos[i]
+            mp3 = tmp / f"p{i:03d}.mp3"
+            _extrair_pedaco(caminho_audio, ini, fim, mp3)
+            d = _pedir_nuvem(mp3, lg)
+            with _WHISPER_LOCK:
+                custo[0] += float((d.get("usage") or {}).get("cost") or 0.0)
+            print(f"[Whisper nuvem] pedaco {i + 1}/{len(pedacos)} ({ini:.0f}s-{fim:.0f}s) pronto", flush=True)
+            return d
+
+        try:
+            resultados[0] = _um(0, lingua)
+            if not lingua:
+                lingua = _lang_iso(resultados[0].get("language"))
+            resto = list(range(1, len(pedacos)))
+            if resto:
+                with ThreadPoolExecutor(max_workers=WHISPER_NUVEM_PARALELO) as ex:
+                    for i, d in zip(resto, ex.map(lambda k: _um(k, lingua), resto)):
+                        resultados[i] = d
+            break
+        except _ExcedeOrcamento as e:
+            if alvo <= 20 or rodada >= 3:
+                raise RuntimeError(f"o OpenRouter recusou ate os pedacos pequenos (orcamento da conta): {e}")
+            _NUVEM_ALVO[0] = max(20.0, alvo / 2.0)
+            print(f"[Whisper nuvem] o OpenRouter recusou pedacos de ~{alvo:.0f}s (estimativa de custo acima do orcamento da conta; "
+                  f"nao e gasto real). Tentando com ~{_NUVEM_ALVO[0]:.0f}s. Resposta: {str(e)[:300]}", flush=True)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    segs = []
+    for (ini, _fim), d in zip(pedacos, resultados):
+        segs += _montar_segmentos(d, ini)
+    n_pal = sum(len(s["words"]) for s in segs)
+    if not segs or n_pal == 0:
+        raise RuntimeError("o provedor nao devolveu tempo por palavra")
+    print(f"[Whisper nuvem] {len(pedacos)} pedaco(s) | {dur:.0f}s de audio | {time.time() - t0:.1f}s no relogio | "
+          f"{len(segs)} segmentos, {n_pal} palavras | US$ {custo[0]:.5f} | idioma={lingua or 'auto'}")
+    return segs, (lingua or "auto")
+
+
+def _modelo_whisper_local(nome: str):
+    with _WHISPER_LOCK:
+        m = _WHISPER_LOCAL_CACHE.get(nome)
+        if m is None:
+            m = WhisperModel(nome, device="cpu", compute_type="int8", cpu_threads=6)
+            _WHISPER_LOCAL_CACHE[nome] = m  # o modelo fica na memoria: o proximo upload nao recarrega
+        return m
+
+
+def _transcrever_local(caminho_audio: Path, modelo_whisper: str, idioma_forcado: str = "auto") -> tuple[list[dict], str]:
+    t0 = time.time()
+    lang_param = None if idioma_forcado in ("", "auto") else idioma_forcado
+    model = _modelo_whisper_local(modelo_whisper)
+    t_modelo = time.time() - t0
+    print(f"[Whisper] CPU (int8, 6 threads) | vad_filter=True | beam_size=1 | modelo={modelo_whisper} | carga do modelo: {t_modelo:.1f}s")
+    segments, info = model.transcribe(
+        str(caminho_audio),
+        beam_size=1,
+        language=lang_param,
+        word_timestamps=True,
+        vad_filter=True,
+    )
+    resultado = []
+    for s in segments:
+        palavras = []
+        if getattr(s, "words", None):
+            for w in s.words:
+                palavras.append({"p": w.word.strip(), "ini": round(w.start, 2), "fim": round(w.end, 2)})
+        resultado.append({
+            "inicio": round(s.start, 2),
+            "fim": round(s.end, 2),
+            "texto": s.text.strip(),
+            "words": palavras,
+        })
+    print(f"[Whisper] Concluído em {time.time() - t0:.2f}s ({len(resultado)} segmentos)")
+    return resultado, (info.language or "auto")
+
+
+def transcrever_audio(caminho_audio: Path, modelo_whisper: str, idioma_forcado: str = "auto") -> tuple[list[dict], str]:
+    if WHISPER_MOTOR == "nuvem" and OPENROUTER_API_KEY:
+        try:
+            return _transcrever_nuvem(caminho_audio, idioma_forcado)
+        except Exception as e:
+            print(f"[Whisper nuvem] falhou ({e}); usando o Whisper do PC.", flush=True)
+    return _transcrever_local(caminho_audio, modelo_whisper, idioma_forcado)
+
+
+def _encontrar_tempo_exato_palavra(
+    texto_card: str,
+    transcricao: list[dict],
+    atraso_voz: float,
+    fallback_ini: float,
+    fallback_fim: float,
+    eh_impacto: bool = False,
+) -> tuple[float, float, float | None]:
+    """Retorna (txt_inicio, txt_fim, t_alvo_fala). Ancora pela FRASE INTEIRA (zika_sync)."""
+    import zika_sync as zs
+    pal = zs.construir_indice(transcricao, atraso_voz)
+    if eh_impacto:
+        o, _st = zs.ancorar(texto_card, pal, fallback_ini, fallback_fim)
+    else:
+        o, _st, _parte = zs.ancorar_rotulo(texto_card, pal, fallback_ini, fallback_fim)
+    if o is None:
+        if eh_impacto and (fallback_fim - fallback_ini) > 1.0:
+            return round(fallback_ini + TEXTO_IMPACTO_PADDING_SEG, 2), round(fallback_fim - TEXTO_IMPACTO_PADDING_SEG, 2), None
+        return round(fallback_ini, 2), round(fallback_fim, 2), None
+    t_exato = float(o["t"])
+    dur_padrao = max(2.2, min(4.2, fallback_fim - fallback_ini))
+    ti = max(fallback_ini, t_exato - TEXTO_ANTECIPACAO_SEG)
+    if eh_impacto:
+        tf = min(fallback_fim - TEXTO_IMPACTO_PADDING_SEG, max(ti + 1.5, ti + dur_padrao))
+        if tf <= ti + 0.6:
+            tf = fallback_fim
+        return round(max(0.0, ti), 2), round(tf, 2), round(t_exato, 2)
+    return round(max(0.0, ti), 2), round(min(fallback_fim, ti + dur_padrao), 2), round(t_exato, 2)
+
+
+
+def _limpar_cauda_whisper(transcricao: list[dict]) -> list[dict]:
+    """Remove restos curtos do Whisper no final (ex.: 'O', 'E...') para não criar legenda/cena fantasma."""
+    while transcricao:
+        ult = transcricao[-1]
+        palavras = [p for p in re.findall(r"[a-zA-Z0-9À-ÿ]+", ult.get("texto") or "") if p]
+        dur = float(ult.get("fim", 0.0)) - float(ult.get("inicio", 0.0))
+        texto_limpo = "".join(palavras)
+        if (
+            len(palavras) == 0
+            or len(texto_limpo) < 2
+            or (len(palavras) == 1 and len(texto_limpo) < 3)
+            or (len(palavras) < 2 and dur < 0.8)
+        ):
+            transcricao.pop()
+            continue
+        break
+    return transcricao
+
+
+def _garantir_continuidade_timeline(plano: list[dict], cfg: dict):
+    """Solução definitiva contra buracos pretos no início ou entre cenas."""
+    if not plano:
+        return
+    aviso_on = bool(cfg.get("aviso_inicial_ativo"))
+    inicio_esperado = AVISO_DUR_FIXA if aviso_on else 0.0
+
+    plano[0]["inicio"] = round(inicio_esperado, 2)
+    if float(plano[0].get("fim", 0.0)) <= float(plano[0]["inicio"]) + 0.5:
+        plano[0]["fim"] = round(float(plano[0]["inicio"]) + 3.0, 2)
+
+    for i in range(1, len(plano)):
+        fim_ant = float(plano[i - 1]["fim"])
+        plano[i]["inicio"] = round(fim_ant, 2)
+        if float(plano[i].get("fim", 0.0)) <= fim_ant + 0.5:
+            plano[i]["fim"] = round(fim_ant + 3.0, 2)
+
+
+def _aplicar_padding_impacto_em_vid(cena: dict):
+    """Garante padding de segurança (+0.3s / -0.3s) para Texto em Destaque não vazar na transição."""
+    if not cena.get("texto_impacto"):
+        return
+    c_ini = float(cena.get("inicio", 0.0))
+    c_fim = float(cena.get("fim", 0.0))
+    if (c_fim - c_ini) > (TEXTO_IMPACTO_PADDING_SEG * 2 + 0.8):
+        ti = max(c_ini + TEXTO_IMPACTO_PADDING_SEG, float(cena.get("txt_inicio", c_ini)))
+        tf = min(c_fim - TEXTO_IMPACTO_PADDING_SEG, float(cena.get("txt_fim", c_fim)))
+        if tf <= ti + 0.6:
+            ti, tf = c_ini + TEXTO_IMPACTO_PADDING_SEG, c_fim - TEXTO_IMPACTO_PADDING_SEG
+        cena["txt_inicio"] = round(ti, 2)
+        cena["txt_fim"] = round(tf, 2)
+
+
+def _reconciliar_overlays_por_tipo_midia(plano: list[dict]):
+    """
+    Reconciliação sem conflito de regras (Tolerância Zero para texto atrasado):
+      - Texto em Destaque (com blur): EXCLUSIVAMENTE em cima de VID (Pixabay/Pexels).
+      - Se cair no finalzinho de uma IMG (até JCUT_JANELA_MAX_SEG do próximo VID):
+        aplica J-Cut Natural (antecipa o corte do VID para word_start - 0.25s,
+        respeitando IMG_DURACAO_MIN_SEG) — custo zero de mídia/IA extra!
+      - Se cair muito no meio de uma IMG (ou o atraso passar de TEXTO_MAX_ATRASO_SEG):
+        DESCARTA o texto decorativo para nunca parecer travado/atrasado.
+    """
+    for i, cena in enumerate(plano):

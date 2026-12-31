@@ -1,0 +1,264 @@
+### zika_midia.py | PARTE 2/5 ###
+    ladder, card, tipo_card = montar_ladder(cena, ficha, q_exata, q_atm, modo_noticia, extras)
+    prefixo = prefixo or f"c{idx:03d}"
+    nivel = (cena.get("nivel") or "").upper()
+    ent = card or ((cena.get("entidade_alvo") or "").strip() if nivel == "EXATO" else "")
+    item = achar_item_ficha(ent, ficha) if ent else None
+    tipo_ent = tipo_card or ((item or {}).get("tipo") or "local")
+    aliases = list((item or {}).get("termos_referencia") or [])
+    if (item or {}).get("nome_busca"):  # ETAPA3AJ: o nome canonico (ex.: em ingles) tambem prova a entidade
+        aliases.append(str(item["nome_busca"]))
+    excl = [norm(x) for x in ((item or {}).get("excluir") or []) if str(x).strip()][:6]  # homonimos conhecidos (ex.: serie, netflix)
+    res = {"path": None, "origem": "", "query": ladder[0] if ladder else q_exata, "evidencia": None, "candidatos": []}
+    vistos = set()
+    prazo = time.time() + float(cfg.get("tempo_max_cena_seg", 45))
+    ladder = ladder[:4] if (card or modo_noticia) else ladder[:3]
+    for t_i, q in enumerate(ladder):
+        if t_i > 0 and time.time() > prazo:
+            log(f"[Mídia] cena {idx + 1}: tempo máximo por cena atingido; usando o que houver.")
+            break
+        with CRONO.medir("imagens: busca + download"):
+            opcoes = mh.coletar_opcoes_imagem(
+                query=q, pasta_temp=pasta_temp, prefixo=f"{prefixo}_t{t_i}",
+                usar_wikimedia=bool(cfg.get("usar_wikimedia")), usar_duckduckgo=bool(cfg.get("usar_duckduckgo", True)),
+                min_largura=int(cfg.get("min_largura_img", 750)), apenas_horizontal=bool(cfg.get("apenas_horizontal", False)),
+                blacklist_extra=str(cfg.get("blacklist_dominios", "")), urls_usadas=urls_usadas,
+                max_opcoes=(6 if (card or modo_noticia) else 4), idioma=_idioma_rung(ficha, idioma, t_i, q, item, card), modo_estrito=modo_noticia,
+            )
+        if excl:  # ETAPA3AJ: descarta resultados do homonimo (nem chegam ao fiscal)
+            opcoes = [o for o in opcoes if not _bate_excluir(excl, o)]
+        for o in opcoes:
+            o["_ev"] = evidencia(ent, tipo_ent, o.get("titulo"), o.get("url"), o.get("pagina"), aliases=aliases) if ent else None
+            o["_dh"] = dhash(o["image_obj"])
+            if str(o.get("path")) not in vistos:
+                vistos.add(str(o.get("path")))
+                res["candidatos"].append(_serializar(o, o["_ev"]))
+        unicas = []
+        for o in opcoes:
+            if estado.parecida(o["_dh"]):
+                continue
+            if all(hamming(o["_dh"], u["_dh"]) > DIST_DUP for u in unicas):
+                unicas.append(o)
+        if card:
+            unicas = [o for o in unicas if o["_ev"]]
+        elif ent:
+            unicas.sort(key=lambda o: 0 if o["_ev"] else 1)
+        if not unicas:
+            n_rep = sum(1 for o in opcoes if estado.parecida(o["_dh"]))
+            log(f"[Mídia] cena {idx + 1}: '{q}' sem candidata {'com a entidade ' + repr(card) if card else 'inédita'} "
+                f"({len(opcoes)} baixadas, {n_rep} repetem foto já usada); subindo na escada.")
+            continue
+        _grupos = [unicas[:4]]  # ETAPA3AD
+        if prefer_h:  # PIP: horizontais/quadradas primeiro; vertical so se as horizontais forem recusadas
+            _h = [o for o in unicas if _ar_img(o) >= 0.85]
+            _v = [o for o in unicas if _ar_img(o) < 0.85]
+            if _h and _v:
+                _grupos = [_h[:4], _v[:4]]
+        escolhida, motivo, top = None, "", _grupos[0]
+        for top in _grupos:
+            with CRONO.medir("imagens: fiscal visual"):
+                escolhida = fiscal(top, cena, ficha, pasta_temp, idx, cfg, idioma=idioma)
+            motivo = str(cena.pop("_fiscal_motivo", "") or "")
+            if escolhida:
+                break
+        if not escolhida and card:
+            cena_rel = dict(cena, _relaxar=True)
+            for top in _grupos:  # ETAPA3AD
+                with CRONO.medir("imagens: fiscal visual"):
+                    escolhida = fiscal(top, cena_rel, ficha, pasta_temp, idx, cfg, idioma=idioma)
+                motivo2 = str(cena_rel.pop("_fiscal_motivo", "") or "")
+                if escolhida:
+                    break
+            log(f"[Mídia] cena {idx + 1}: 2ª chance do fiscal para '{card}' {'APROVOU' if escolhida else 'recusou'} "
+                f"(1ª: {motivo[:70] or 'sem motivo'} | 2ª: {motivo2[:70] or 'sem motivo'}).")
+        if not escolhida:
+            log(f"[Mídia] cena {idx + 1}: o fiscal recusou as {len(top)} opção(ões) de '{q}' ({motivo[:90] or 'sem motivo'}).")
+            continue
+        for cand in [escolhida] + [o for o in top if o is not escolhida]:
+            if estado.reservar(cand["_dh"], cand["path"], cand.get("titulo"), idx):
+                with estado.lock:
+                    u = (cand.get("url") or "").strip()
+                    if u:
+                        urls_usadas.add(u)
+                res.update(path=cand["path"], origem=f"{cand.get('fonte', 'Web')} (Visão OK)", query=q,
+                           evidencia=(bool(cand["_ev"]) if ent else None))
+                return res
+    return res
+
+
+
+def fallback_sem_imagem(cena, idx, estado, midias, eh_video, pasta_temp, ids_usados, urls_usadas, hashes_usados,
+                        ficha, cfg, visao, modo_noticia=False, log=print, idioma="auto", urls_img=None, fiscal_img=None):
+    """Sem foto aprovada: 1) video generico verificado (biblioteca/clima/rede); 2) imagem generica nova;
+    3) so em ultimo caso reaproveita uma foto (longe das cenas vizinhas)."""
+    q = cena.get("pexels_query") or ""
+    r = escolher_video(cena, idx, q, "", pasta_temp / f"broll_{idx:03d}.mp4", estado, ids_usados, urls_usadas, hashes_usados,
+                       ficha, cfg, visao, evitar_pessoas=modo_noticia, log=log, limiar=2.0)
+    if r["path"] is not None:
+        log(f"[Mídia] cena {idx + 1}: sem foto aprovada; usando vídeo genérico ({r['origem']}).")
+        return r["path"], r["origem"]
+    if fiscal_img is not None and urls_img is not None:
+        qg = (cena.get("busca_generica_en") or "").strip()
+        c2 = dict(cena, texto_tela=None, tipo_texto=None, nivel="GENERICA", entidade_alvo=None, buscas=[])
+        ri = escolher_imagem(c2, idx, ficha, cfg, idioma, pasta_temp, qg or (ficha or {}).get("assunto", ""), qg, estado,
+                             urls_img, fiscal_img, modo_noticia=False, log=log)
+        if ri["path"] is not None:
+            log(f"[Mídia] cena {idx + 1}: sem foto aprovada nem vídeo; usando imagem genérica nova.")
+            return ri["path"], ri["origem"]
+    # ETAPA3AF: NUNCA reaproveita foto. Ultima tentativa: imagens genericas NOVAS (outras buscas, mesmo fiscal);
+    # se nada passar, devolve None e a cena e absorvida pela vizinha.
+    if fiscal_img is not None and urls_img is not None:
+        f = ficha or {}
+        for qx in [str(f.get(k) or "").strip() for k in ("assunto", "local", "objeto_principal", "epoca_ou_data")]:
+            if not qx or qx.lower() in ("nenhum", "não informado", "nao informado"):
+                continue
+            c3 = dict(cena, texto_tela=None, tipo_texto=None, nivel="GENERICA", entidade_alvo=None, buscas=[])
+            ri = escolher_imagem(c3, idx, ficha, cfg, idioma, pasta_temp, qx, qx, estado, urls_img, fiscal_img,
+                                 modo_noticia=False, log=log)
+            if ri["path"] is not None:
+                log(f"[Mídia] cena {idx + 1}: imagem genérica nova encontrada com a busca '{qx[:40]}'.")
+                return ri["path"], ri["origem"]
+    log(f"[Mídia] cena {idx + 1}: sem mídia nova aprovada (nunca repete foto).")
+    return None, ""
+
+
+def _stem(t):
+    return t[:-1] if len(t) > 3 and t.endswith("s") else t
+
+
+def rel_tags(query, tags):
+    """Fracao (ponderada: a 1a palavra da busca pesa mais) das palavras da busca que aparecem nas tags."""
+    q = [_stem(t) for t in tokens(query) if t not in STOP and len(t) > 2]
+    tg = {_stem(t) for t in tokens(tags)}
+    if not q:
+        return 0.0
+    pesos = [1.5] + [1.0] * (len(q) - 1)
+    return sum(p for p, t in zip(pesos, q) if t in tg) / sum(pesos)
+
+
+# ETAPA3M: clipe so entra se casar palavras suficientes e sem conflito (fogo x mar)
+_CONF_FOGO = {"fire", "firefighter", "firefighters", "firefighting", "flame", "flames", "burning", "smoke", "fireman", "blaze"}
+_CONF_AGUA = {"sea", "ocean", "wave", "waves", "surf", "beach", "sand", "tropical", "seaside", "coast", "island", "swimming"}
+
+
+def _casa_forte(q, tags):
+    qt = [_stem(t) for t in tokens(q) if t not in STOP and len(t) > 2]
+    tg = {_stem(t) for t in tokens(tags)}
+    if not qt:
+        return True
+    return sum(1 for t in qt if t in tg) >= min(2, len(qt))
+
+
+def _conflito(q, tags, permitidos=frozenset()):
+    qt = {_stem(t) for t in tokens(q)} | {_stem(t) for t in permitidos}
+    tg = {_stem(t) for t in tokens(tags)}
+    fogo = {_stem(t) for t in _CONF_FOGO}
+    agua = {_stem(t) for t in _CONF_AGUA}
+    escola = {_stem(t) for t in ("graduation", "graduate", "student", "students", "school", "classroom", "university", "college", "teacher")}
+    militar = {_stem(t) for t in ("military", "army", "soldier", "soldiers", "weapon", "weapons", "gun", "guns", "tank", "camouflage")}
+    amor = {_stem(t) for t in ("couple", "lovers", "romance", "romantic", "love", "wedding", "hug", "kiss")}
+    outros = {_stem(t) for t in ("smokestack", "industry", "factory", "chimney", "pollution", "mall", "shopping", "commerce", "retail", "supermarket", "festival", "boat", "rowing", "baptism", "christening")}
+    return ((bool(qt & fogo) and bool(tg & agua) and not (qt & agua)) or (bool(tg & escola) and not (qt & escola))
+            or (bool(tg & militar) and not (qt & militar)) or (bool(tg & amor) and not (qt & amor))
+            or (bool(tg & outros) and not (qt & outros)))
+
+
+
+def _baixar_thumb(url):
+    try:
+        r = requests.get(url, headers=mh.HEADERS_PADRAO, timeout=8)
+        r.raise_for_status()
+        return Image.open(io.BytesIO(r.content)).convert("RGB")
+    except Exception:
+        return None
+
+
+VIDEO_EXT = (".mp4", ".mov", ".mkv", ".webm")
+LISTA_NEGRA_VIDEO = {
+    "3d", "animation", "animated", "cgi", "cartoon", "abstract", "galaxy", "nebula", "neon", "render", "futuristic",
+    "cyber", "vfx", "fractal", "avatar", "robot", "scifi", "alien", "illustration", "drawing", "sketch", "logo",
+    "intro", "outro", "greenscreen", "wedding", "bride", "cooking", "kitchen", "bikini", "baby", "newborn", "birthday",
+    "cake", "makeup", "spa", "yoga", "cat", "dog", "puppy", "kitten",
+    "child", "children", "kid", "kids", "toy", "toys", "boy", "girl", "infant", "toddler", "doll", "lego", "miniature",
+    "figurine", "puppet", "playing", "playground", "nursery", "kindergarten", "teddy",
+}
+GEO_NEGRA = {
+    "moscow", "russia", "china", "beijing", "shanghai", "japan", "tokyo", "kyoto", "korea", "seoul", "india", "dubai", "egypt",
+    "africa", "brazil", "newyork", "manhattan", "london", "rome", "venice", "barcelona", "madrid", "lisbon", "berlin",
+    "amsterdam", "istanbul", "bangkok", "singapore", "hongkong", "sydney", "australia", "vegas", "hollywood", "paris",
+    "france", "eiffel", "louvre", "mexico", "canada", "usa", "america", "poland", "warsaw", "prague", "vienna",
+    "italy", "verona", "florence", "milan", "naples", "venezia", "germany", "munich", "hamburg", "spain", "seville",
+    "portugal", "porto", "greece", "athens", "netherlands", "belgium", "brussels", "switzerland", "zurich", "austria",
+    "hungary", "budapest", "croatia", "dubrovnik", "ireland", "dublin", "scotland", "edinburgh", "norway", "sweden",
+    "stockholm", "finland", "iceland", "turkey", "thailand", "vietnam", "indonesia", "bali", "peru", "argentina",
+    "chile", "colombia", "cuba", "florida", "california", "texas", "chicago", "miami", "seattle", "washington",
+    "jerusalem", "israel", "morocco", "marrakech", "nepal", "bhutan", "cairo",
+    "copenhagen", "denmark", "oslo", "helsinki", "tallinn", "riga", "vilnius", "krakow", "gdansk", "bratislava",
+    "ljubljana", "zagreb", "belgrade", "sofia", "bucharest", "valencia", "bilbao", "granada", "lyon", "marseille",
+    "bordeaux", "cologne", "frankfurt", "dresden", "nuremberg", "bavaria", "geneva", "luxembourg", "monaco", "malta",
+    "cyprus", "estonia", "latvia", "lithuania", "ukraine", "kyiv", "minsk", "petersburg", "delhi", "mumbai", "hanoi",
+    "taipei", "manila", "kuala", "jakarta", "osaka", "toronto", "vancouver", "montreal", "boston", "philadelphia",
+    "francisco", "angeles", "orleans", "rio", "paulo", "aires", "chinese", "japanese", "arabic",
+}  # ETAPA3M ETAPA3O
+
+_PEXELS_REQS = []
+_PEXELS_LOCK = threading.Lock()
+
+
+def _so_ingles(q):
+    return bool(q) and all(ord(c) < 128 for c in q)
+
+
+def _tags_ok(tags, permitidos=frozenset()):
+    """Rejeita tags de CGI/off-topic e lugares que a historia nao menciona (ex.: 'moscow' num video sobre Paris)."""
+    tk = set(tokens(tags))
+    if "new" in tk and "york" in tk:
+        tk.add("newyork")
+    if "hong" in tk and "kong" in tk:
+        tk.add("hongkong")
+    if "las" in tk and "vegas" in tk:
+        tk.add("vegas")
+    return not (tk & LISTA_NEGRA_VIDEO) and not ((tk & GEO_NEGRA) - set(permitidos)) and "green screen" not in norm(tags)
+
+
+def _candidatos_pexels(q, ids_usados, limite=10):
+    """Segunda fonte de B-roll (so se PEXELS_API_KEY existir no .env). Falhas nunca derrubam o fluxo."""
+    import os
+    import time
+    chave = (os.getenv("PEXELS_API_KEY") or "").strip()
+    if not chave or not q:
+        return []
+    with _PEXELS_LOCK:
+        agora = time.time()
+        _PEXELS_REQS[:] = [t for t in _PEXELS_REQS if agora - t < 3600.0]
+        if len(_PEXELS_REQS) >= 190:
+            return []
+        _PEXELS_REQS.append(agora)
+    try:
+        r = requests.get("https://api.pexels.com/videos/search", headers={"Authorization": chave},
+                         params={"query": q, "per_page": 15, "orientation": "landscape"}, timeout=15)
+        if r.status_code != 200:
+            return []
+        out = []
+        for v in r.json().get("videos", []):
+            vid = f"px{v.get('id')}"
+            if vid in ids_usados or float(v.get("duration") or 0) < 3.0:
+                continue
+            arqs = [f for f in v.get("video_files", []) if f.get("link") and (f.get("width") or 0) >= 1280]
+            arqs = sorted(arqs, key=lambda f: f.get("width") or 0) or [f for f in v.get("video_files", []) if f.get("link")]
+            if not arqs:
+                continue
+            slug = re.sub(r"-?\d+/?$", "", str(v.get("url") or "").rstrip("/").split("/")[-1])
+            tags = slug.replace("-", " ").strip()
+            out.append({"id": vid, "video_url": arqs[0]["link"], "thumb_url": v.get("image") or "", "tags_full": tags,
+                        "titulo": tags[:60], "fonte": "Pexels", "tipo": "pexels_remote"})
+            if len(out) >= limite:
+                break
+        return out
+    except Exception:
+        return []
+
+
+_CACHE_NOTAS = {}
+
+

@@ -1,0 +1,342 @@
+### index.html | PARTE 12/19 ###
+          alert(res.erro || "Não foi possível abrir este projeto.");
+          return;
+        }
+
+        projeto = res.projeto;
+        document.getElementById("hdr-proj").textContent = projeto;
+        document.getElementById("cfg-nome-projeto").value = projeto;
+
+        plano = (res.plano || []).map(c => ({
+          ...c,
+          txt_inicio: c.txt_inicio ?? c.inicio,
+          txt_fim: c.texto_impacto ? c.fim : (c.txt_fim ?? c.fim),
+        }));
+        transcricao = res.transcricao || [];
+
+        sfxEventos = res.sfx_eventos || (plano[0] && plano[0].sfx_eventos) || [];
+        ultimoTempoSfx = -1;
+
+        if (res.ficha) {
+          document.getElementById("cfg-assunto").value = res.ficha.assunto || "";
+          document.getElementById("cfg-instrucoes").value = res.ficha.instrucoes_editoriais || "";
+          document.getElementById("cfg-evitar").value = res.ficha.evitar_imagens || "";
+        }
+        if (res.config && Object.keys(res.config).length) {
+          aplicarEsteticaNaUI(res.config);
+        }
+
+        const urlVoz = "/api/narracao/" + encodeURIComponent(projeto);
+        audio.src = urlVoz;
+        wfVozData = await decodificarWaveform(urlVoz);
+        if (wfVozData) durNarr = wfVozData.duration;
+
+        if (res.tem_trilha) {
+          const urlBgm = "/api/trilha/" + encodeURIComponent(projeto);
+          audioBgm.src = urlBgm;
+          audioBgm.volume = lerInt("vol-bgm", 10) / 100;
+          wfBgmData = await decodificarWaveform(urlBgm);
+        } else {
+          audioBgm.src = "";
+          wfBgmData = null;
+        }
+
+        undoStack = []; redoStack = []; atualizarBotoesUndo();
+        durTotal = plano.length ? Math.max(...plano.map(c => c.fim)) : (durNarr || 10);
+        idxSel = 0; tempoAtual = 0; ultimaMidiaUrl = ""; ultimaMidiaUrlB = ""; ultimaCenaIdxTocado = -1;
+
+        setVolumeAudio("voz", lerInt("vol-voz", 100)); setVolumeAudio("bgm", lerInt("vol-bgm", 10));
+        mostrarView("editor");
+        desenharTimeline();
+        selecionarCena(0);
+        atualizarPreview(0);
+      } catch (e) {
+        alert("Erro ao carregar projeto: " + e.message);
+      }
+    }
+
+    function trocarTabLateral(tab, btn) {
+      document.querySelectorAll(".side-tabs button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["cena", "cards", "pip", "texto", "aviso", "leg", "alt", "efeitos", "sfx"].forEach(t => {
+        document.getElementById("side-" + t).style.display = (t === tab) ? "flex" : "none";
+      });
+      if (tab === "alt") renderizarAlternativasLocais();
+    }
+
+    function renderizarAlternativasLocais() {
+      const c = plano[idxSel];
+      const grid = document.getElementById("alt-grid");
+      const st = document.getElementById("alt-status");
+      const dbg = document.getElementById("alt-debug");
+      grid.innerHTML = "";
+      if (c) {
+        dbg.innerHTML = `<strong>Entidade alvo:</strong> ${c.entidade_alvo || "Genérica"}<br><strong>Query usada:</strong> ${c.query_usada || c.busca_exata || "--"}`;
+      } else {
+        dbg.innerHTML = "";
+      }
+      if (!c || !c.candidatos || !c.candidatos.length) {
+        st.textContent = "Sem candidatos salvos. Use Fotos ou Pixabay Vídeos acima.";
+        renderizarAlternativasPip(c);
+        return;
+      }
+      st.textContent = `${c.candidatos.length} opção(ões) já processada(s):`;
+      desenharCardsAlternativas(c.candidatos);
+      renderizarAlternativasPip(c);
+    }
+
+    function renderizarAlternativasPip(cenaSel) {
+      const secPip = document.getElementById("alt-pip-sec");
+      const gridPip = document.getElementById("alt-pip-grid");
+      if (!secPip || !gridPip) return;
+
+      const ovAtual = cenaSel?.imagem_overlay;
+      if (ovAtual && ovAtual.path) {
+        secPip.style.display = "block";
+        gridPip.innerHTML = "";
+        const candsPip = Array.isArray(ovAtual.candidatos) && ovAtual.candidatos.length
+          ? ovAtual.candidatos
+          : [{ path: ovAtual.path, titulo: ovAtual.legenda || ovAtual.query || "Atual", fonte: "Atual" }];
+
+        candsPip.forEach((cand) => {
+          if (!cand.path) return;
+          const ativo = cand.path === ovAtual.path;
+          const card = document.createElement("div");
+          card.style.cssText = `
+        position:relative; border-radius:6px; overflow:hidden; cursor:pointer;
+        aspect-ratio:16/10; background:#0E0E0F;
+        border:2px solid ${ativo ? "#9A82FF" : "rgba(255,255,255,0.12)"};
+      `;
+          card.innerHTML = `
+        <img src="/api/arquivo?path=${encodeURIComponent(cand.path)}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+        <div style="position:absolute; left:0; right:0; bottom:0; padding:3px 5px; font-size:9px; color:#fff; background:rgba(0,0,0,0.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+          ${ativo ? "✓ " : ""}${cand.titulo || cand.fonte || "Opção"}
+        </div>
+      `;
+          card.onclick = () => {
+            salvarSnapshot();
+            ovAtual.path = cand.path;
+            atualizarPreview(tempoAtual);
+            renderizarAlternativasPip(cenaSel);
+          };
+          gridPip.appendChild(card);
+        });
+      } else {
+        secPip.style.display = "none";
+        gridPip.innerHTML = "";
+      }
+    }
+
+    function desenharCardsAlternativas(opcoes) {
+      const grid = document.getElementById("alt-grid");
+      grid.innerHTML = "";
+      (opcoes || []).forEach(op => {
+        const d = document.createElement("div");
+        d.className = "alt-item";
+
+        if (op.tipo === "pixabay_remote" && op.video_url) {
+          const v = document.createElement("video");
+          v.src = op.preview_url || op.video_url;
+          v.muted = true; v.loop = true; v.playsInline = true;
+          v.onmouseenter = () => v.play().catch(() => { });
+          v.onmouseleave = () => v.pause();
+          d.appendChild(v);
+
+          const meta = document.createElement("div");
+          meta.className = "alt-meta";
+          const tDiv = document.createElement("div");
+          tDiv.className = "alt-title";
+          tDiv.textContent = `▶ Pixabay (${op.duracao || "?"}s)`;
+          meta.appendChild(tDiv);
+
+          const btnUsar = document.createElement("button");
+          btnUsar.className = "blue";
+          btnUsar.style.padding = "5px 8px";
+          btnUsar.style.fontSize = "11px";
+          btnUsar.textContent = "Usar este vídeo";
+          btnUsar.onclick = async (ev) => {
+            ev.stopPropagation();
+            btnUsar.disabled = true; btnUsar.textContent = "Baixando...";
+            try {
+              const r = await (await fetch("/api/baixar_pixabay_url", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ projeto, idx: idxSel, video_url: op.video_url })
+              })).json();
+              if (r.ok) {
+                salvarSnapshot();
+                plano[idxSel].midia_path = r.path;
+                plano[idxSel].origem = r.fonte;
+                ultimaMidiaUrl = "";
+                desenharTimeline(); atualizarPreview(tempoAtual);
+                btnUsar.textContent = "Aplicado!";
+              } else {
+                alert(r.erro || "Erro ao baixar vídeo.");
+                btnUsar.textContent = "Usar este vídeo";
+              }
+            } finally {
+              btnUsar.disabled = false;
+            }
+          };
+          meta.appendChild(btnUsar);
+          d.appendChild(meta);
+          grid.appendChild(d);
+          return;
+        }
+
+        const src = "/api/arquivo?path=" + encodeURIComponent(op.path);
+        const isVid = op.tipo === "video" || /\.(mp4|mov|mkv)$/i.test(op.path || "");
+        if (isVid) {
+          d.innerHTML = `<video src="${src}" muted loop playsinline onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause()"></video>`;
+        } else {
+          d.innerHTML = `<img src="${src}" />`;
+        }
+        const lbl = document.createElement("div");
+        lbl.style.padding = "5px";
+        lbl.textContent = `${isVid ? "▶ " : ""}${op.fonte || "Alt"}`;
+        d.appendChild(lbl);
+        d.onclick = () => {
+          salvarSnapshot();
+          plano[idxSel].midia_path = op.path;
+          plano[idxSel].origem = op.fonte || "Alternativa";
+          ultimaMidiaUrl = "";
+          desenharTimeline(); atualizarPreview(tempoAtual);
+        };
+        grid.appendChild(d);
+      });
+    }
+
+    function configurarScrubAgulha() {
+      const ruler = document.getElementById("tl-ruler");
+      const handle = document.getElementById("playhead-handle");
+      const moveAt = (clientX) => {
+        const pxPorSeg = parseInt(document.getElementById("tl-zoom").value);
+        const rect = ruler.getBoundingClientRect();
+        tempoAtual = Math.max(0, Math.min(durTotal, (clientX - rect.left) / pxPorSeg));
+        atualizarPreview(tempoAtual);
+        const offset = obterOffsetVoz();
+        if (audio.src) {
+          const target = Math.max(0, tempoAtual - offset);
+          if (isFinite(audio.duration)) audio.currentTime = Math.min(target, audio.duration);
+          else audio.currentTime = target;
+        }
+        if (audioBgm.src) audioBgm.currentTime = tempoAtual % Math.max(1, audioBgm.duration || 60);
+      };
+      const onDown = (e) => { arrastandoAgulha = true; e.target.setPointerCapture(e.pointerId); moveAt(e.clientX); };
+      const onMove = (e) => { if (arrastandoAgulha) moveAt(e.clientX); };
+      const onUp = () => { arrastandoAgulha = false; };
+      [ruler, handle].forEach(el => {
+        el.addEventListener("pointerdown", onDown);
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerup", onUp);
+        el.addEventListener("pointercancel", onUp);
+      });
+    }
+
+    function aplicarSnap(tempoSeg, pxPorSeg) {
+      const tolSeg = 9 / pxPorSeg;
+      const pontos = [0];
+      plano.forEach(c => { pontos.push(c.inicio); pontos.push(c.fim); });
+      let melhor = tempoSeg, menorDist = tolSeg, travou = false;
+      for (const pt of pontos) {
+        const d = Math.abs(tempoSeg - pt);
+        if (d < menorDist) { menorDist = d; melhor = pt; travou = true; }
+      }
+      const guide = document.getElementById("tl-snap-guide");
+      if (guide) {
+        if (travou) { guide.style.display = "block"; guide.style.left = (melhor * pxPorSeg) + "px"; }
+        else { guide.style.display = "none"; }
+      }
+      return Number(melhor.toFixed(2));
+    }
+
+    function esconderSnapGuide() {
+      const guide = document.getElementById("tl-snap-guide");
+      if (guide) guide.style.display = "none";
+    }
+
+    function desenharTimeline() {
+      const pxPorSeg = parseInt(document.getElementById("tl-zoom").value);
+      const inner = document.getElementById("tl-inner");
+      const ruler = document.getElementById("tl-ruler");
+      const gridLayer = document.getElementById("tl-grid-layer");
+      const trT = document.getElementById("tl-track-txt");
+      const trM = document.getElementById("tl-track-media");
+      const trS = document.getElementById("tl-track-sub");
+      const endReal = plano.length ? Math.max(...plano.map(c => c.fim)) : durTotal;
+      durTotal = endReal;
+      const totalW = Math.max(800, durTotal * pxPorSeg + 60);
+      inner.style.width = totalW + "px";
+      ruler.innerHTML = ""; gridLayer.innerHTML = ""; trT.innerHTML = ""; trM.innerHTML = ""; trS.innerHTML = "";
+
+      for (let s = 0; s <= Math.ceil(durTotal); s++) {
+        const x = s * pxPorSeg;
+        if (s % 5 === 0) {
+          const m = document.createElement("span");
+          m.style.position = "absolute"; m.style.left = x + "px"; m.style.top = "5px";
+          m.textContent = fmt(s); ruler.appendChild(m);
+          const gl = document.createElement("div");
+          gl.className = "tl-grid-line";
+          gl.style.left = x + "px";
+          gridLayer.appendChild(gl);
+        } else if (pxPorSeg >= 22) {
+          const tick = document.createElement("div");
+          tick.className = "tl-ruler-tick";
+          tick.style.left = x + "px";
+          ruler.appendChild(tick);
+          if (pxPorSeg >= 30) {
+            const gl = document.createElement("div");
+            gl.className = "tl-grid-line minor";
+            gl.style.left = x + "px";
+            gridLayer.appendChild(gl);
+          }
+        }
+      }
+
+      const avisoAtivo = document.getElementById("cfg-aviso-ativo").checked;
+      if (avisoAtivo) {
+        const av = document.createElement("div");
+        av.className = "tl-clip aviso-inline";
+        av.style.left = "0px";
+        av.style.width = Math.max(54, AVISO_DUR_FIXA * pxPorSeg - 2) + "px";
+        av.style.zIndex = "5";
+        av.innerHTML = `<span>${document.getElementById("cfg-aviso-titulo").value || "AVISO"}</span><span title="Remover aviso" style="cursor:pointer;padding-left:6px;">✕</span>`;
+        av.querySelector("span:last-child").onclick = (ev) => { ev.stopPropagation(); desativarAvisoMantendoResto(); };
+        trM.appendChild(av);
+      }
+
+      plano.forEach((c, i) => {
+        const w = Math.max(28, (c.fim - c.inicio) * pxPorSeg - 2);
+        const el = document.createElement("div");
+        const hasPath = !!(c.midia_path && c.midia_path.trim());
+        const isVid = hasPath && /\.(mp4|mov|mkv)$/i.test(c.midia_path);
+        el.className = "tl-clip" + (i === idxSel ? " selected" : "") + (c.nivel === "EXATO" ? " exato" : "") + (isVid ? " video" : "");
+        el.style.left = (c.inicio * pxPorSeg) + "px"; el.style.width = w + "px";
+        if (!isVid && hasPath) {
+          const th = document.createElement("img"); th.className = "thumb";
+          th.src = "/api/arquivo?path=" + encodeURIComponent(c.midia_path); el.appendChild(th);
+        }
+        const tag = document.createElement("span");
+        tag.className = "tl-tag " + (isVid ? "vid" : "img");
+        tag.textContent = isVid ? "VID" : "IMG";
+        el.appendChild(tag);
+
+        const sp = document.createElement("span");
+        sp.textContent = `${i + 1}. ${resumoQuery(c, i)}`;
+        el.appendChild(sp);
+        if (isVid && c.imagem_overlay && c.imagem_overlay.path) {
+          const ovB = document.createElement("span");
+          ovB.className = "tl-ov-badge";
+          ovB.textContent = "FOTO ✕";
+          ovB.title = `Overlay factual: ${c.imagem_overlay.query || ""} (clique para remover)`;
+          ovB.onclick = (ev) => { ev.stopPropagation(); removerOverlayCena(i); };
+          el.appendChild(ovB);
+        }
+        el.onclick = () => { selecionarCena(i); tempoAtual = c.inicio; atualizarPreview(tempoAtual); };
+        trM.appendChild(el);
+
+        if (i > 0) {
+          const tp = document.createElement("div");
+          tp.className = "tl-tr-pill"; tp.style.left = (c.inicio * pxPorSeg) + "px";
+          tp.title = `Transição: ${c.transicao || "fade"} (clique para trocar)`;
+          tp.textContent = (c.transicao || "fade").slice(0, 3).toUpperCase();
+          tp.onclick = (ev) => {

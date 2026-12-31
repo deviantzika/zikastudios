@@ -1,0 +1,315 @@
+### zika_midia.py | PARTE 3/5 ###
+def _pontuar_miniaturas(thumbs, q, cena, assunto, cfg, visao, idx, pasta):
+    """Nota 0-5 para cada miniatura (5 = literal, 3 = ilustra bem, 2 = generica e inofensiva, 0 = errada/enganosa)."""
+    chave = (idx, q, tuple(str(c.get("id")) for c, _ in thumbs), norm(cena.get("trecho_fala"))[:160], norm(assunto)[:80])  # ETAPA3AH: inclui fala e assunto
+    if chave in _CACHE_NOTAS:
+        return _CACHE_NOTAS[chave]
+    notas = _pontuar_miniaturas_ia(thumbs, q, cena, assunto, cfg, visao, idx, pasta)
+    _CACHE_NOTAS[chave] = notas
+    return notas
+
+
+def _pontuar_miniaturas_ia(thumbs, q, cena, assunto, cfg, visao, idx, pasta):
+    mos = pasta / f"mosaico_vid_{idx:03d}.jpg"
+    _mosaico_grade([im for _, im in thumbs], mos, cols=3)  # ETAPA3V: mosaico proprio (lotes de ate 6)
+    desc = "\n".join(f"{i + 1}. tags: {c.get('tags_full') or c.get('titulo')}" for i, (c, _) in enumerate(thumbs))
+    prompt = (
+        f"Você é o Fiscal Visual de B-ROLL de um documentário factual sobre: {assunto}.\n"
+        f"CENA (fala do narrador): {cena.get('trecho_fala') or ''}\n"
+        f"BUSCA: {q}\n"
+        f"Mosaico numerado de miniaturas de vídeos de banco de imagens (1 a {len(thumbs)}):\n{desc}\n\n"
+        "Dê uma nota de 0 a 5 para CADA miniatura:\n"
+        "5 = mostra literalmente o que a busca/cena pede; 4 = muito próximo;\n"
+        "3 = ilustra bem o tema da cena (objeto, clima ou ação compatíveis) sem induzir a erro;\n"
+        "2 = genérico mas inofensivo e coerente com o tema (ex.: fumaça, fogo, cidade, rio, multidão, obra, igreja);\n"
+        "1 = fraco; 0 = ERRADO ou enganoso (animais, escritório, pessoas ou lugares sem relação, outro país ou monumento, "
+        "tela verde, texto grande, CGI/animação, cofrinho, brinquedo, militares ou armas, casal romântico, formatura, festival ou competição esportiva (barcos, remo), fábrica ou chaminé industrial, shopping, placas ou letreiros legíveis em outro idioma). Se a fala cita um LUGAR ou MONUMENTO ESPECÍFICO pelo nome, um clipe de OUTRO monumento (Arco do Triunfo, Torre Eiffel) ou de natureza e paisagem genérica recebe nota 1; pessoas de terno, reunião de negócios, conferência ou plateia recebem nota 0 quando a fala cita pessoas específicas; fogueira, lareira, vela ou batismo recebem nota 1 para incêndio de edifício ou cerimônia de catedral.\n"
+        'Retorne SOMENTE JSON: {"notas": [n1, n2, ...]} com uma nota por miniatura, na ordem.'
+    )
+    prompt = _ajustar_prompt_generico(prompt, cena)  # ETAPA3V
+    r = visao(mos, prompt, cfg.get("modelo_visao", "google/gemini-3.1-flash-lite")) or {}
+    notas = r.get("notas")
+    if isinstance(notas, list) and len(notas) >= len(thumbs):
+        try:
+            return [float(n) for n in notas[:len(thumbs)]]
+        except (TypeError, ValueError):
+            pass
+    try:
+        e = int(r.get("escolha") or 0)
+    except (TypeError, ValueError):
+        e = 0
+    if str(r.get("motivo") or "").startswith("sem_chave_visao"):
+        return [3.0] * len(thumbs)
+    return [4.0 if (i + 1) == e else 0.0 for i in range(len(thumbs))]
+
+
+def _thumbs_paralelo(lote):
+    from concurrent.futures import ThreadPoolExecutor
+    com = [c for c in lote if c.get("thumb_url")]
+    if not com:
+        return []
+    with ThreadPoolExecutor(max_workers=len(com)) as ex:
+        ims = list(ex.map(lambda c: _baixar_thumb(c["thumb_url"]), com))
+    return [(c, im) for c, im in zip(com, ims) if im is not None]
+
+
+# ETAPA3O: fiscal visual dos clipes da biblioteca (frames do proprio clipe)
+_CACHE_VERIF = {}
+_FFMPEG = []
+_AVISOU_FFMPEG = [False]
+
+
+def _achar_ffmpeg():
+    if _FFMPEG:
+        return _FFMPEG[0]
+    exe = ""
+    _local = Path(getattr(mh, "BASE_DIR", Path.cwd())) / "ffmpeg" / "bin" / "ffmpeg.exe"  # ETAPA3P
+    if _local.is_file():
+        exe = str(_local)
+    exe = exe or shutil.which("ffmpeg") or ""
+    if not exe:
+        try:
+            import imageio_ffmpeg
+            exe = imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception:
+            exe = ""
+    _FFMPEG.append(exe or "")
+    return _FFMPEG[0]
+
+
+def _quadros_do_clipe(mp4, pasta, tag):
+    quadros = []
+    exe = _achar_ffmpeg()
+    if exe:
+        import subprocess
+        for n, ss in enumerate(("0.8", "2.6")):
+            out = Path(pasta) / f"quadro_{tag}_{n}.jpg"
+            try:
+                subprocess.run([exe, "-y", "-loglevel", "error", "-ss", ss, "-i", str(mp4), "-frames:v", "1",
+                                "-vf", "scale=640:-2", str(out)], check=True, timeout=25, capture_output=True, creationflags=(0x08000000 if os.name == "nt" else 0))
+                if out.is_file() and out.stat().st_size > 1000:
+                    quadros.append(Image.open(out).convert("RGB"))
+            except Exception:
+                continue
+    if not quadros:
+        try:
+            import cv2
+            cap = cv2.VideoCapture(str(mp4))
+            for ms in (800, 2600):
+                cap.set(cv2.CAP_PROP_POS_MSEC, ms)
+                ok, fr = cap.read()
+                if ok:
+                    quadros.append(Image.fromarray(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB)))
+            cap.release()
+        except Exception:
+            pass
+    return quadros
+
+
+# ETAPA3V: fiscal visual em lote, com memoria e limite de chamadas por cena
+_SEM_ESP = {"catedral", "cathedral", "cathedrale", "igreja", "church", "cidade", "city", "rio", "river", "presidente",
+            "president", "arcebispo", "archbishop", "ilha", "island"}
+
+
+def _tokens_esp(ficha):
+    local = set(tokens((ficha or {}).get("local") or ""))
+    out = set()
+    for it in (ficha or {}).get("mapa_entidades") or (ficha or {}).get("entidades") or []:
+        if not isinstance(it, dict) or str(it.get("tipo") or "").lower() not in ("local", "objeto"):
+            continue
+        for t in tokens(it.get("nome") or ""):
+            if len(t) >= 4 and t not in STOP and t not in _SEM_ESP and t not in local:
+                out.add(t)
+    return out
+
+
+def _cita_esp(cena, ficha):
+    # True se a fala cita um lugar/objeto ESPECIFICO da ficha (o clipe generico nao serve), alem da cidade/pais do video
+    fala = set(tokens(cena.get("trecho_fala") or ""))
+    return bool(fala & _tokens_esp(ficha))
+
+
+def _orc_limite(cena, cfg):
+    extra = 4 if (cena.get("texto_impacto") or cena.get("imagem_overlay") or cena.get("_pip_pendente")) else 0
+    return int(cfg.get("max_chamadas_visao_cena", 8)) + extra
+
+
+def _gastar_visao(idx, cena, cfg):
+    with _ORC_LOCK:
+        n = _ORC_VISAO.get(idx, 0)
+        if n >= _orc_limite(cena, cfg):
+            return False
+        _ORC_VISAO[idx] = n + 1
+        return True
+
+
+_NOTA_GENERICA = ("A fala NÃO cita um lugar ou objeto específico: NÃO exija que o clipe seja do assunto. Clipes genéricos "
+                  "coerentes com a ação ou o clima (incêndio, fumaça, bombeiros, multidão, obra, relógio, dinheiro, rio, "
+                  "igreja) merecem nota 3 ou 4, desde que não tenham nenhum dos defeitos acima.\n")
+
+
+def _ajustar_prompt_generico(prompt, cena):
+    if cena.get("_cita_esp"):
+        return prompt
+    return prompt.replace("Retorne SOMENTE JSON", _NOTA_GENERICA + "Retorne SOMENTE JSON", 1)
+
+
+def _fonte_mosaico(tam):
+    from PIL import ImageFont
+    for f in (lambda: ImageFont.load_default(size=tam), lambda: ImageFont.truetype("arial.ttf", tam),
+              lambda: ImageFont.truetype("DejaVuSans-Bold.ttf", tam)):
+        try:
+            return f()
+        except Exception:
+            continue
+    return ImageFont.load_default()
+
+
+def _mosaico_grade(imgs, destino, cols=3, tile=(480, 270)):
+    # mosaico numerado: uma imagem por celula
+    from PIL import ImageDraw
+    n = len(imgs)
+    cols = max(1, min(cols, n))
+    linhas = math.ceil(n / cols)
+    w, h = tile
+    folha = Image.new("RGB", (cols * w, linhas * h), (0, 0, 0))
+    ft = _fonte_mosaico(max(24, h // 6))
+    for i, im in enumerate(imgs):
+        t = im.copy()
+        t.thumbnail((w, h))
+        bx, by = (i % cols) * w, (i // cols) * h
+        folha.paste(t, (bx + (w - t.width) // 2, by + (h - t.height) // 2))
+        d = ImageDraw.Draw(folha)
+        d.rectangle([bx, by, bx + h // 4, by + h // 4], fill=(0, 0, 0))
+        d.text((bx + 8, by + 2), str(i + 1), fill=(255, 255, 255), font=ft)
+    folha.save(destino, "JPEG", quality=88)
+    return destino
+
+
+def _mosaico_clipes(listas, destino, tile=(480, 270)):
+    # uma LINHA por clipe (ate 2 quadros lado a lado), numerada 1..n
+    from PIL import ImageDraw
+    w, h = tile
+    cols = max(len(q) for q in listas)
+    folha = Image.new("RGB", (cols * w, len(listas) * h), (0, 0, 0))
+    ft = _fonte_mosaico(max(24, h // 6))
+    for r, quadros in enumerate(listas):
+        for c, im in enumerate(quadros):
+            t = im.copy()
+            t.thumbnail((w, h))
+            folha.paste(t, (c * w + (w - t.width) // 2, r * h + (h - t.height) // 2))
+        d = ImageDraw.Draw(folha)
+        d.rectangle([0, r * h, h // 4, r * h + h // 4], fill=(0, 0, 0))
+        d.text((8, r * h + 2), str(r + 1), fill=(255, 255, 255), font=ft)
+    folha.save(destino, "JPEG", quality=88)
+    return destino
+
+
+def _clipes_ok_lote(itens, rotulo, cena, assunto, ficha, cfg, visao, idx, pasta, log):
+    # Lista de bool (um por clipe da biblioteca): True = pode ilustrar ESTA cena sem induzir a erro.
+    # Ate 4 clipes sao avaliados em UMA chamada (mosaico). Defeitos e aprovacoes ficam gravados na biblioteca.
+    if not cfg.get("verificar_clipes_biblioteca", True):
+        return [True] * len(itens)
+    ass_n = norm(assunto)[:60]
+    fala = str(cena.get("trecho_fala") or "")
+    esp = _cita_esp(cena, ficha)
+    toks_esp = _tokens_esp(ficha) if esp else set()
+    res, pend = [None] * len(itens), []
+    for k, item in enumerate(itens):
+        chave = (item.get("id"), ass_n, norm(fala)[:80])
+        tg = set(tokens(item.get("tags") or ""))
+        if ass_n and ass_n in (item.get("defeitos") or []):
+            res[k] = False
+        elif chave in _CACHE_VERIF:
+            res[k] = _CACHE_VERIF[chave]
+        elif esp and not (tg & toks_esp):
+            res[k] = False
+        elif (not esp) and ass_n and ass_n in (item.get("ok_ass") or []):
+            res[k] = True
+        else:
+            pend.append(k)
+    pend = pend[:4]
+    if pend:
+        if not _gastar_visao(idx, cena, cfg):
+            return [bool(x) for x in res]
+        quadros = []
+        for k in pend:
+            quadros.append(_quadros_do_clipe(BIB._arquivo(itens[k]), pasta, f"{idx:03d}_{itens[k].get('id')}"))
+        if not any(quadros):
+            if not _AVISOU_FFMPEG[0]:
+                _AVISOU_FFMPEG[0] = True
+                log("[Vídeo AVISO] não consegui extrair quadros dos clipes da biblioteca (ffmpeg/opencv ausentes); clipes entram sem checagem visual.")
+            for k in pend:
+                res[k] = True
+            return [bool(x) for x in res]
+        com = [(k, q) for k, q in zip(pend, quadros) if q]
+        for k, q in zip(pend, quadros):
+            if not q:
+                res[k] = True
+        mos = Path(pasta) / f"verif_{idx:03d}_{itens[com[0][0]].get('id')}.jpg"
+        _mosaico_clipes([q for _, q in com], mos)
+        local = (ficha or {}).get("local") or ""
+        desc = "\n".join(f"{n + 1}. tags: {str(itens[k].get('tags') or '')[:110]}" for n, (k, _) in enumerate(com))
+        if esp:
+            regra_esp = ("A fala cita um LUGAR ou OBJETO ESPECÍFICO pelo nome: só dê nota >= 3 se o clipe for inequivocamente "
+                         "aquele lugar/objeto; um lugar genérico parecido (outra igreja, outro interior, outro skyline) recebe nota 1.\n")
+        else:
+            regra_esp = ("A fala NÃO cita lugar ou objeto específico: NÃO exija que o clipe seja do assunto. Clipes genéricos "
+                         "coerentes com a ação ou o clima (incêndio, fumaça, bombeiros, multidão, obra, relógio, dinheiro, rio, "
+                         "igreja) merecem nota 3 ou 4, desde que sem defeitos.\n")
+        prompt = (
+            f"Você é o Fiscal Visual de B-ROLL de um documentário factual sobre: {assunto} (local: {local}).\n"
+            f"CENA (fala do narrador): {fala}\nBUSCA: {rotulo}\n"
+            f"A imagem tem {len(com)} linha(s) numerada(s); cada linha mostra 1 ou 2 quadros de UM clipe de banco de vídeo:\n{desc}\n"
+            "Para CADA clipe dê nota 0 a 5 e marque defeito=true quando mostrar QUALQUER um destes:\n"
+            "- texto, placas ou letreiros legíveis em outro idioma (chinês, árabe, russo, inglês de outro país etc.);\n"
+            "- cidade, monumento ou paisagem claramente de OUTRO país ou de outro lugar famoso;\n"
+            "- militares, soldados, armas ou veículos militares;\n"
+            "- casal romântico, formatura, festa, aluno, criança brincando, animais, turismo sem relação;\n"
+            "- marca d'água, texto grande, CGI/animação, tela preta.\n"
+            + regra_esp +
+            "Nota >= 3 = ilustra o tema com neutralidade sem induzir a erro.\n"
+            'Retorne SOMENTE JSON: {"clipes": [{"n": 1, "nota": 0, "defeito": false, "motivo": "breve"}]}'
+        )
+        with CRONO.medir("vídeo: fiscal da biblioteca"):
+            r = visao(mos, prompt, cfg.get("modelo_visao", "google/gemini-3.1-flash-lite")) or {}
+        motivo0 = str(r.get("motivo") or "")
+        lista = r.get("clipes") if isinstance(r.get("clipes"), list) else None
+        if motivo0.startswith("sem_chave_visao"):
+            for k, _ in com:
+                res[k] = True
+            return [bool(x) for x in res]
+        if lista is None:  # ETAPA3AE: sem resposta valida do fiscal -> NAO aprova (antes aprovava sem checar)
+            log(f"[Vídeo AVISO] fiscal da biblioteca sem resposta válida ({motivo0[:60] or 'formato inesperado'}); clipes não aprovados nesta tentativa.")
+            for k, _ in com:
+                res[k] = False
+            return [bool(x) for x in res]
+        por_n = {}
+        for e in lista:
+            try:
+                por_n[int(e.get("n"))] = e
+            except (TypeError, ValueError, AttributeError):
+                continue
+        mudou = False
+        for n, (k, _) in enumerate(com):
+            e = por_n.get(n + 1)
+            if e is None:
+                res[k] = False  # ETAPA3AE: clipe sem nota na resposta nao e aprovado
+                continue
+            try:
+                nota = float(e.get("nota"))
+            except (TypeError, ValueError):
+                res[k] = False
+                continue
+            ok = nota >= 3.0
+            res[k] = ok
+            item = itens[k]
+            _CACHE_VERIF[(item.get("id"), ass_n, norm(fala)[:80])] = ok
+            with BIB.lock:
+                if not ok and e.get("defeito") is True and ass_n:
+                    item.setdefault("defeitos", []).append(ass_n)
+                    mudou = True
+                elif ok and (not esp) and e.get("defeito") is not True and ass_n and ass_n not in (item.get("ok_ass") or []):
+                    item.setdefault("ok_ass", []).append(ass_n)
+                    mudou = True
+            if not ok:

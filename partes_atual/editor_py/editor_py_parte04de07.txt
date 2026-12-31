@@ -1,0 +1,245 @@
+### editor.py | PARTE 4/7 ###
+    tam = limite // janelas
+    passo = (len(texto) - tam) / max(1, janelas - 1)
+    return "\n[...]\n".join(texto[int(i * passo):int(i * passo) + tam] for i in range(janelas))
+
+
+def extrair_ficha_contexto(transcricao: list[dict], idioma: str, modelo_openrouter: str = "") -> dict:
+    texto = " ".join([s["texto"] for s in transcricao]).strip()
+    idioma_nome = nome_idioma_legivel(idioma)
+    prompt = f"""
+Você é um diretor factual de documentários. Leia a transcrição INTEIRA abaixo e crie a FICHA GLOBAL + MAPA DE ENTIDADES DO CASO.
+
+REGRAS DE IDIOMA (MUITO IMPORTANTE):
+1. Os campos de visualização para o usuário brasileiro ("assunto", "objeto_principal", "local", "epoca_ou_data", "orgao_ou_fonte", "nicho", "estilo_visual", "instrucoes_editoriais", "evitar_imagens") devem ser escritos SEMPRE em PORTUGUÊS-BR, independentemente do idioma da narração.
+2. Os campos "idioma_nativo" e "pais_contexto" devem refletir o idioma ("{idioma_nome}") e o país principal do assunto.
+3. ESTRATÉGIA DE BUSCA (decida ANTES de escrever qualquer consulta). Classifique o assunto em "abrangencia": "global" (pessoa, fato, obra, marca, evento ou lugar conhecido no mundo todo: a maior parte das boas fotos está em INGLÊS), "regional" (assunto local ou pouco conhecido fora de um país/região, como achado arqueológico local, política local, caso policial, patrimônio regional: as melhores fotos estão no idioma do país do assunto) ou "misto". Defina "idioma_local" (código ISO 639-1 do idioma do país/região principal do assunto, ex.: "pl" para Polônia; pode ser diferente do idioma da narração), "idioma_primario" ("en" se global; o mesmo código de "idioma_local" se regional; em misto, o que trouxer mais resultados) e "idioma_secundario" (o outro dos dois).
+4. Dentro de "mapa_entidades": "nome" e "ancora" ficam no IDIOMA ORIGINAL da narração (servem para achar a palavra na fala). Já "nome_busca", "query_padrao", "query_fallback" e "query_alternativa" seguem a estratégia de busca: cada entidade tem seu "idioma_busca" ("en" ou o código de "idioma_local"); use "en" para nomes conhecidos no mundo todo mesmo dentro de um assunto regional.
+
+REGRAS DE QUALIDADE PARA "mapa_entidades":
+- Liste apenas entidades concretas e fotografáveis (pessoas reais, veículos/modelos, empresas/fábricas, locais, objetos históricos).
+- Nunca invente entidades genéricas (ex.: "o engenheiro", "o carro"). Sempre resolva para o nome próprio exato citado no roteiro. EXCEÇÃO: se a transcrição de voz escreveu errado o nome de uma pessoa, lugar ou obra conhecida (ex.: ouviu-se 'Lorraine Ulrich', mas o arcebispo de Paris se chama Laurent Ulrich), use em "nome" a grafia correta e oficial e coloque a grafia ouvida em "termos_referencia".
+- Em "query_padrao": 3 a 6 palavras objetivas (Nome + Âncora). Proibido usar adjetivos cinematográficos ("archival", "portrait", "epic", "cinematic").
+- Em "query_fallback": versão mais curta (2 a 4 palavras) mantendo OBRIGATORIAMENTE o nome próprio/modelo exato, apenas removendo ano ou detalhe secundário.
+
+Campos do JSON:
+- "assunto": título curto e exato do caso/evento (em Português-BR)
+- "objeto_principal": nome exato do objeto, marca ou modelo principal (em Português-BR, ou "nenhum")
+- "local": cidade, região e país exatos (em Português-BR)
+- "epoca_ou_data": século, ano ou data citada (em Português-BR)
+- "orgao_ou_fonte": museu, empresa, fábrica ou órgão citado (em Português-BR, ou "não informado")
+- "idioma_nativo": "{idioma_nome}"
+- "pais_contexto": país/região principal da história (em Português-BR)
+- "nicho": nicho do vídeo (em Português-BR)
+- "estilo_visual": tom visual recomendado (em Português-BR)
+- "instrucoes_editoriais": 2 frases curtas sobre o que mostrar e o clima visual (em Português-BR)
+- "evitar_imagens": lista separada por vírgula de elementos visuais concretos que NÃO devem aparecer (ex.: marcas d'água, miniaturas, modelos de outro ano, textos/banners sobrepostos) (em Português-BR)
+- "estrategia_busca": objeto com as chaves "abrangencia" ("global", "regional" ou "misto"), "idioma_primario" ("en" ou código ISO), "idioma_secundario" (código ISO), "idioma_local" (código ISO), "contexto_busca" (3 a 6 palavras no idioma_primario com assunto + época/local, para acompanhar as buscas) e "justificativa" (1 frase curta)
+- "mapa_entidades": lista de objetos com:
+  - "nome": nome próprio exato (no idioma original)
+  - "tipo": "pessoa" | "veiculo" | "objeto" | "empresa" | "local" | "evento"
+  - "termos_referencia": lista curta de apelidos ou descrições usadas na narração para se referir a esta entidade (ex.: ["o engenheiro", "fundador"]); inclua também o nome oficial em inglês e outras grafias usuais em outros idiomas (ex.: "Sea of Tranquility", "Mare Tranquillitatis")
+  - "ancora": 1 a 3 palavras de contexto para evitar homônimos (no idioma original)
+  - "nome_busca": nome canônico da entidade no seu "idioma_busca" (ex.: em inglês "Sea of Tranquility", "Kennedy Space Center"; em polonês, o nome polonês do local)
+  - "idioma_busca": "en" ou o código ISO de "idioma_local"
+  - "query_padrao": consulta curta de 3 a 6 palavras no "idioma_busca" (nome_busca + contexto)
+  - "query_fallback": consulta mais curta de 2 a 4 palavras no "idioma_busca" mantendo o nome exato
+  - "query_alternativa": a mesma ideia de "query_padrao" no OUTRO idioma da estratégia (idioma_secundario)
+  - "excluir": lista de 0 a 4 palavras que identificam HOMÔNIMOS conhecidos que poluem a busca (escreva as palavras NOS IDIOMAS DAS BUSCAS, inclusive em inglês; ex.: para "Mar da Tranquilidade" / "Sea of Tranquility": ["novel", "book", "série", "netflix", "livro", "drama"]); use [] se não houver homônimo
+
+TRANSCRIÇÃO:
+\"\"\"{_amostra_texto(texto)}\"\"\"
+Retorne SOMENTE JSON válido.
+"""
+    _t_ficha = time.time()
+    res = chamar_ia_json(prompt, modelo_openrouter, raciocinio=RACIOCINIO_FICHA)
+    print(f"[Tempo] ficha IA: {time.time() - _t_ficha:.0f}s")  # ETAPA3AL
+    return res if isinstance(res, dict) else {}
+
+
+
+
+def _garantir_query_entidade(cena: dict, ficha: dict) -> str:
+    q_raw = (cena.get("busca_exata") or "").strip()
+    ent_alvo = (cena.get("entidade_alvo") or "").strip()
+    mapa = ficha.get("mapa_entidades") or []
+
+    if ent_alvo:
+        for item in mapa:
+            if not isinstance(item, dict):
+                continue
+            nome = (item.get("nome") or "").strip()
+            qp = (item.get("query_padrao") or "").strip()
+            if nome and (nome.lower() in ent_alvo.lower() or ent_alvo.lower() in nome.lower()):
+                if not q_raw or nome.lower().split()[0] not in q_raw.lower():
+                    return qp or f"{nome} {item.get('ancora', '')}".strip()
+        if ent_alvo.lower().split()[0] not in q_raw.lower():
+            return f"{ent_alvo} {ficha.get('objeto_principal', '') if ficha.get('objeto_principal') not in ('', 'nenhum') else ''}".strip()
+
+    card_txt = (cena.get("texto_tela") or "").strip()
+    if card_txt and cena.get("tipo_texto") == "pessoa" and card_txt.lower().split()[0] not in q_raw.lower():
+        return f"{card_txt} {ficha.get('objeto_principal', '') if ficha.get('objeto_principal') not in ('', 'nenhum') else ''}".strip()
+
+    return q_raw or (cena.get("busca_atmosfera") or "").strip()
+
+
+def planejar_edicao_ia(transcricao: list[dict], arquivos_reais: list[str], duracao_audio_total: float, idioma: str, ficha: dict, cfg: dict) -> list[dict]:
+    """Planejamento v2: a IA agrupa trechos numerados e descreve o que mostrar; o tempo vem das palavras do Whisper."""
+    import zika_plano
+    return zika_plano.planejar(
+        transcricao, arquivos_reais, duracao_audio_total, nome_idioma_legivel(idioma), ficha, cfg,
+        chamar_ia_json, obter_atraso_voz_efetivo(cfg), log=print,
+    )
+
+
+def verificar_escolha_com_visao(opcoes: list[dict], cena: dict, ficha: dict, pasta_temp: Path, idx: int, cfg: dict, idioma: str = "auto") -> dict | None:
+    if not opcoes:
+        return None
+    mosaico = criar_mosaico_candidatos([o["image_obj"] for o in opcoes], pasta_temp / f"mosaico_{idx:03d}.jpg")
+    desc_opcoes = "\n".join([f"{i+1}. [{o['fonte']}] {o['titulo']}" for i, o in enumerate(opcoes[:4])])
+    idioma_nome = nome_idioma_legivel(idioma)
+    local_caso = ficha.get("local") or ""
+    _card_t = (cena.get("texto_tela") or "").strip()
+    _card_k = (cena.get("tipo_texto") or "").lower()
+    _ent_t = (cena.get("entidade_alvo") or "").strip() if (cena.get("nivel") or "").upper() == "EXATO" else ""
+    regra_card = ""
+    if _card_t and _card_k in ("pessoa", "local"):
+        regra_card = (
+            f"\nCARD NA TELA: esta cena exibirá o card '{_card_t}' ({_card_k}). A imagem escolhida DEVE mostrar claramente "
+            f"{_card_t} (ou algo inequivocamente ligado a isso). Se nenhuma opção mostrar isso, retorne obrigatoriamente "
+            '{"escolha": 0, "motivo": "nao_mostra_card"}.'
+        )
+    elif _ent_t:
+        regra_card = f"\nENTIDADE DA CENA: {_ent_t}. Prefira a opção que realmente mostra {_ent_t}."
+    if cena.get("_relaxar") and _card_t:
+        regra_card = (
+            f"\nCARD NA TELA: '{_card_t}'. Os títulos das opções já confirmam o nome; NÃO tente identificar ninguém pelo rosto. "
+            "Escolha a opção mais nítida e limpa (retrato ou evento). Retorne escolha=0 só se TODAS tiverem marca d'água, "
+            "texto grande, forem meme/infográfico ou mostrarem claramente outra coisa."
+        )
+    modo_estrito = bool(cfg.get("modo_noticia", False))
+    regra_estrita = (
+        "\nMODO NOTÍCIA (TOLERÂNCIA ZERO): se houver QUALQUER dúvida de que a imagem não retrata exatamente o objeto, local ou pessoa citada na cena, retorne obrigatoriamente {\"escolha\": 0, \"motivo\": \"duvida_estrita\"}."
+        if modo_estrito
+        else ""
+    )
+    prompt = f"""
+Você é o Fiscal Visual de um documentário factual. Analise o mosaico numerado (1 a {len(opcoes[:4])}).
+IDIOMA E PAÍS DO VÍDEO: {idioma_nome} ({local_caso}).
+CENA: {cena.get('trecho_fala') or ''}
+BUSCA USADA: {cena.get('busca_exata') or cena.get('busca_atmosfera') or ''}
+TÍTULOS/FONTES DAS OPÇÕES:
+{desc_opcoes}
+
+DESCARTAR (escolha=0) APENAS SE:
+- Houver marca d'água grande/óbvia no meio da imagem (Shutterstock, Getty, iStock, etc).
+- For um meme, print de rede social, infográfico, THUMBNAIL de vídeo (título ou manchete grande sobreposto, seta, destaque colorido, logo de canal), banner, capa de matéria ou QUALQUER texto grande e legível sobreposto à foto.
+- For totalmente fora do assunto da cena.{regra_estrita}{regra_card}
+
+Caso contrário, escolha a MELHOR e mais limpa imagem real (1 a {len(opcoes[:4])}).
+Retorne SOMENTE JSON: {{"escolha": 1, "motivo": "breve"}}
+"""
+    res = chamar_visao_mosaico(mosaico, prompt, cfg.get("modelo_visao", "google/gemini-3.1-flash-lite"))
+    if not isinstance(res, dict):
+        res = {}
+    cena["_fiscal_motivo"] = str(res.get("motivo") or "")[:160]
+    try:
+        escolha = int(res.get("escolha") or 0)
+    except (TypeError, ValueError):
+        escolha = 0
+    if 1 <= escolha <= len(opcoes[:4]):
+        return opcoes[escolha - 1]
+    return None
+
+
+
+def _serializar_candidatos(opcoes: list[dict]) -> list[dict]:
+    out = []
+    for o in opcoes:
+        p = o.get("path")
+        if not p:
+            continue
+        out.append({
+            "path": str(p),
+            "fonte": o.get("fonte", "Alternativa"),
+            "titulo": (o.get("titulo") or "")[:60],
+            "tipo": o.get("tipo", "video" if _eh_arquivo_video(p) else "imagem"),
+        })
+    return out
+
+
+def _cita_pessoa_ficha(cena: dict, ficha: dict) -> bool:
+    # ETAPA3S: cena que cita uma pessoa da ficha usa foto, nao video de stock (executivos de terno, plateia...)
+    if cena.get("imagem_overlay") or cena.get("texto_impacto"):
+        return False
+    ult = set()
+    for e in (ficha or {}).get("mapa_entidades") or []:
+        if isinstance(e, dict) and str(e.get("tipo") or "").lower() == "pessoa" and e.get("nome"):
+            p = re.findall(r"[a-z0-9]+", zika_midia.norm(e["nome"]))
+            if p and len(p[-1]) >= 5:
+                ult.add(p[-1])
+    fala = set(re.findall(r"[a-z0-9]+", zika_midia.norm(cena.get("trecho_fala") or "")))
+    return bool(fala & ult)
+
+
+def _decidir_turno_video(idx: int, cena: dict, ultimo_foi_vid: bool, qtd_img: int, qtd_vid: int, inicio_base: float) -> bool:
+    """
+    Regra de ritmo e proporção 50/50 (INDEPENDENTE do aviso inicial):
+      - idx == 0: SEMPRE IMG (nunca começar com vídeo).
+      - Nunca dois VID seguidos.
+      - No hook (primeiros 45s): permite até 2 IMG seguidas se a cena exigir foto real,
+        mas apenas se não quebrar o equilíbrio 50/50.
+      - Após o hook: alternância rígida IMG <-> VID.
+    """
+    if idx == 0:
+        return False
+    if ultimo_foi_vid:
+        return False
+
+    t_rel = float(cena.get("inicio", 0.0)) - inicio_base
+    no_hook = t_rel < 45.0
+    nivel = (cena.get("nivel") or "CONTEXTO").upper()
+
+    # No hook, só permite 2 IMG seguidas se for EXATO e não desequilibrar o 50/50
+    if no_hook and nivel == "EXATO" and (qtd_img - qtd_vid) <= 1:
+        return False
+
+    # Se tiver mais IMG que VID, prioriza VID para manter o 50/50
+    return True
+
+
+# ETAPA3G
+def _normalizar_pips(plano: list, cfg: dict, log=print) -> None:
+    # ETAPA3G: o PIP so existe dentro da cena, depois da transicao de entrada e terminando
+    # antes da transicao de saida, com duracao minima. A palavra-ancora fica em inicio_fala.
+    tr = float(cfg.get("transicao_duracao_seg", 0.40))
+    dur_ideal = float(cfg.get("pip_duracao_seg", 3.0))
+    dur_min = float(cfg.get("pip_duracao_min_seg", 2.2))
+    lead_max = float(cfg.get("pip_antecipacao_max_seg", 1.2))
+    n_ok = n_aj = n_desc = 0
+    for i, c in enumerate(plano):
+        ov = c.get("imagem_overlay")
+        if not isinstance(ov, dict) or not ov.get("path"):
+            continue
+        ini_c, fim_c = float(c.get("inicio", 0.0)), float(c.get("fim", 0.0))
+        min_ini = ini_c + tr + 0.10
+        max_fim = fim_c - 0.12
+        ancora = float(ov.get("inicio_fala", ov.get("inicio", min_ini)))
+        ov["inicio_fala"] = round(ancora, 2)
+        ini = max(min_ini, ancora - 0.10)
+        if max_fim - ini >= dur_min:
+            dur = min(dur_ideal, max_fim - ini)
+        else:
+            dur = min(dur_min, max_fim - min_ini)
+            ini = max(min_ini, max_fim - dur)
+        if dur < dur_min - 1e-6 or (ancora - ini) > lead_max:
+            log(f"[PIP] cena {i + 1}: sem espaco para {dur_min:.1f}s de PIP junto da fala "
+                f"('{ov.get('legenda') or ov.get('query')}' em {ancora:.2f}s); PIP descartado.")
+            c["imagem_overlay"] = None
+            n_desc += 1
+            continue
+        mudou = abs(float(ov.get("inicio", ini)) - ini) > 0.05 or abs(float(ov.get("duracao", dur)) - dur) > 0.05
+        ov["inicio"], ov["duracao"] = round(ini, 2), round(dur, 2)
+        n_aj += 1 if mudou else 0
+        n_ok += 0 if mudou else 1
+        log(f"[PIP] cena {i + 1}: '{ov.get('legenda') or ov.get('query')}' de {ini:.2f}s a {ini + dur:.2f}s "
