@@ -1,0 +1,282 @@
+### index.html | PARTE 6/18 ###
+  <div class="modal-overlay" id="modal-perfil">
+    <div class="modal-box" style="text-align:left;">
+      <h3 style="margin:0 0 8px; font-size:16px;">Salvar Perfil Estético</h3>
+      <p style="margin:0 0 12px; font-size:12.5px; color:var(--muted);">
+        Salva todas as configurações visuais atuais. Se digitar um nome que já existe, o perfil será
+        <strong>sobrescrito</strong> com as novas alterações.
+      </p>
+      <label>Nome do perfil</label>
+      <input id="inp-perfil-nome" placeholder="Ex.: Documentário Sombrio" />
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button onclick="fecharModalPerfil()">Cancelar</button>
+        <button class="blue" onclick="confirmarSalvarPerfil()">Salvar Perfil</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-novo-card">
+    <div class="modal-box" style="text-align:left;">
+      <h3 style="margin:0 0 12px; font-size:16px;">Adicionar Novo Card na Cena</h3>
+      <label>Texto do card</label>
+      <input id="inp-novo-card-txt" placeholder="Ex.: Ayrton Senna no pódio · GP do Brasil, 1991" />
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button onclick="fecharModalNovoCard()">Cancelar</button>
+        <button class="blue" onclick="confirmarNovoCard()">Criar Card</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-voltar-inicio" style="display:none;">
+    <div class="modal-box">
+      <h3 style="margin:0 0 10px; font-size:17px;">Voltar para a página inicial?</h3>
+      <p style="margin:0 0 20px; font-size:13px; color:var(--muted);">
+        Tem certeza que deseja voltar para a página inicial e descartar o projeto atual?
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button onclick="fecharModalVoltarInicio()">Cancelar</button>
+        <button class="danger" onclick="confirmarVoltarInicio()">Descartar e Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-api"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); backdrop-filter:blur(6px); z-index:110; align-items:center; justify-content:center;">
+    <div class="modal-box" style="max-width:520px; text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0; font-size:18px;">⚙ Conexões & Chaves de API</h2>
+        <button onclick="fecharModalConfig()" style="padding:5px 10px;">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); margin-top:0; margin-bottom:16px;">
+        Cada usuário coloca suas próprias chaves aqui. Elas ficam salvas localmente no arquivo <code>.env</code> do seu
+        PC.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label>OpenRouter API Key (IA de Roteiro & Fiscal Visual)</label>
+          <input id="api-openrouter" type="password" placeholder="sk-or-v1-..." autocomplete="off" />
+        </div>
+        <div>
+          <label>Pixabay API Key (B-roll de Vídeos — gratuita)</label>
+          <input id="api-pixabay" type="password" placeholder="Sua chave do Pixabay" autocomplete="off" />
+        </div>
+        <div>
+          <label>Pexels API Key (Opcional — fallback de vídeos)</label>
+          <input id="api-pexels" type="password" placeholder="Opcional" autocomplete="off" />
+        </div>
+        <div>
+          <label>Gemini API Key (Opcional — se não usar OpenRouter)</label>
+          <input id="api-gemini" type="password" placeholder="Opcional" autocomplete="off" />
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+        <button onclick="fecharModalConfig()">Cancelar</button>
+        <button class="primary" onclick="salvarConfigApi()">Salvar Chaves</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-modo-noticia">
+    <div class="modal-box" style="text-align:left;">
+      <h3 style="margin:0 0 10px; font-size:17px; color:#C4B5FD;">Modo Notícia (Precisão Máxima) ativado</h3>
+      <p style="margin:0 0 18px; font-size:13px; color:#D4D4D8; line-height:1.5;">
+        Este modo é recomendado apenas para notícias ou assuntos que exigem precisão factual máxima.
+        Ele ativa a extração direta de imagens das matérias, bloqueia substituições por objetos ou pessoas parecidas e
+        exige confirmação antes de ir para a timeline.
+      </p>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="danger" onclick="responderModalModoNoticia(false)">Desativar</button>
+        <button class="primary" onclick="responderModalModoNoticia(true)">Manter Ativado</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-fim">
+    <div class="modal-box">
+      <h2 style="margin:0 0 10px; color:#22C55E;">CONCLUÍDO!</h2>
+      <p id="modal-fim-path" style="color:#D4D4D8; font-size:13px; word-break:break-all; margin-bottom:20px;"></p>
+      <p style="font-weight:700; margin-bottom:16px;">DELETAR PROJETO OU MANTER?</p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button onclick="abrirPasta()">Abrir Pasta</button>
+        <button class="danger" onclick="descartarProjeto(false)">Deletar Projeto</button>
+        <button class="blue" onclick="document.getElementById('modal-fim').style.display='none'">Manter</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AVISO_DUR_FIXA = 3.0;
+    const COR_VERMELHO_PADRAO = "#E60000";
+    const PERFIL_PADRAO_NOME = "Padrão"; // ETAPA3P
+    const STORAGE_PERFIS_KEY = "zikastudios_perfis_esteticos_v1";
+    const STORAGE_ULTIMO_KEY = "zikastudios_ultimo_estado_v1";
+    const STORAGE_PRECOS_KEY = "zikastudios_precos_modelos_v1";
+
+    /* ==================== AJUDANTES (correcoes ZikaStudios) ==================== */
+    function byId(id) { return document.getElementById(id); }
+    // ETAPA3N: volume geral dos SFX + salvar sempre no perfil ativo
+    function sfxMasterFator() {
+      const v = parseInt(document.getElementById("sfx-vol-master")?.value ?? "100", 10);
+      return Number.isFinite(v) ? Math.max(0, v) / 100 : 1;
+    }
+    function definirSfxMaster(v) {
+      let n = Number(v);
+      if (!Number.isFinite(n)) n = 100;
+      n = Math.max(0, Math.min(200, Math.round(n)));
+      ["sfx-vol-master", "sfx-vol-master-faixa"].forEach(id => { const el = document.getElementById(id); if (el) el.value = n; });
+      const l1 = document.getElementById("lbl-sfx-master"); if (l1) l1.textContent = n;
+      const l2 = document.getElementById("lbl-sfx-master-faixa"); if (l2) l2.textContent = n + "%";
+      const nb = document.querySelector('input[type="number"][data-sync-for="sfx-vol-master"]'); if (nb) nb.value = n;
+    }
+    let _tmrAutoPerfil = null;
+    function autoSalvarPerfilAtivo() {
+      try {
+        if (restaurandoUndo || !_sessaoPronta) return;
+        const sel = document.getElementById("sel-perfil");
+        if (!sel || !sel.value) return;
+        const perfis = carregarPerfisStorage();
+        perfis[sel.value] = { ...(perfis[sel.value] || {}), ...capturarEsteticaAtual() };
+        salvarPerfisStorage(perfis);
+      } catch (_) { }
+    }
+    function agendarAutoSalvarPerfil() {
+      clearTimeout(_tmrAutoPerfil);
+      _tmrAutoPerfil = setTimeout(autoSalvarPerfilAtivo, 500);
+    }
+    ["input", "change"].forEach(nomeEv => document.addEventListener(nomeEv, (ev) => {
+      const el = ev.target;
+      if (el && el.closest && el.id !== "tl-zoom" && el.closest(".side-body, .tl-hdr-row")) agendarAutoSalvarPerfil();
+    }, true));
+    function lerInt(id, padrao) { const v = parseInt(byId(id)?.value, 10); return Number.isFinite(v) ? v : padrao; }
+    function lerFloat(id, padrao) { const v = parseFloat(byId(id)?.value); return Number.isFinite(v) ? v : padrao; }
+    function volParaPct(v, emPct) {
+      v = Number(v);
+      if (!Number.isFinite(v)) return 0;
+      if (emPct) return Math.round(v);
+      return v <= 1 ? Math.round(v * 100) : Math.round(v);
+    }
+    function definirSelect(id, valor) {
+      const el = byId(id);
+      if (!el || !valor) return;
+      if (Array.from(el.options).some(o => o.value === valor)) el.value = valor;
+    }
+    function escaparHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    /* ---- Aviso inicial no idioma da narracao ---- */
+    const AVISOS_IDIOMA = {
+      pt: ["ATENÇÃO", "Existem poucos registros reais deste caso. Parte do material é ilustrativo."],
+      en: ["ATTENTION", "There are few real records of this case. Part of the material is illustrative."],
+      es: ["ATENCIÓN", "Existen pocos registros reales de este caso. Parte del material es ilustrativo."],
+      pl: ["UWAGA", "Istnieje niewiele prawdziwych nagrań tej sprawy. Część materiałów ma charakter ilustracyjny."],
+      tr: ["DİKKAT", "Bu vakaya ait gerçek kayıtlar sınırlıdır. Materyallerin bir kısmı temsili niteliktedir."],
+      fr: ["ATTENTION", "Il existe peu de documents réels sur cette affaire. Une partie du matériel est illustrative."],
+      de: ["ACHTUNG", "Es gibt nur wenige echte Aufnahmen dieses Falls. Ein Teil des Materials ist illustrativ."],
+      it: ["ATTENZIONE", "Esistono poche registrazioni reali di questo caso. Parte del materiale è illustrativa."],
+    };
+    function aplicarAvisoPorIdioma(cod) {
+      const c = String(cod || "pt").toLowerCase().split("-")[0];
+      const par = AVISOS_IDIOMA[c] || AVISOS_IDIOMA.pt;
+      const tit = byId("cfg-aviso-titulo"), txt = byId("cfg-aviso-texto");
+      if (!tit || !txt) return;
+      const todos = Object.values(AVISOS_IDIOMA);
+      const ehAuto = (valor, idx) => !valor.trim() || todos.some(p => p[idx] === valor.trim());
+      if (ehAuto(tit.value, 0)) tit.value = par[0];
+      if (ehAuto(txt.value, 1)) txt.value = par[1];
+      sincronizarAvisoUI("setup");
+    }
+
+    /* ---- Peso (boldness) da fonte: so os pesos que cada fonte realmente carrega ---- */
+    const FONT_PESOS = {
+      "Anton": [400], "Oswald": [500, 700], "Montserrat": [600, 800, 900], "Bebas Neue": [400],
+      "Poppins": [500, 700, 800], "Inter": [500, 600, 700], "Plus Jakarta Sans": [600, 700, 800],
+      "Roboto Condensed": [700], "Archivo Black": [400], "Barlow Condensed": [700, 800],
+      "Teko": [500, 700], "Fjalla One": [400], "Russo One": [400], "Space Grotesk": [500, 700],
+      "DM Sans": [500, 700], "Rubik": [500, 700, 900], "Kanit": [600, 800],
+      "Consolas": [400, 700], "Arial": [400, 700], "Impact": [400],
+    };
+    const NOMES_PESO = { 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
+    let pesoDesejadoTexto = 800, fontePesoAtual = "";
+    function pesosDaFonte(f) { return FONT_PESOS[f] || [400, 700]; }
+    function pesoValido(f, desejado) {
+      const lista = pesosDaFonte(f);
+      const w = Number(desejado) || 800;
+      if (lista.includes(w)) return w;
+      if (w >= 600) {
+        const acima = lista.filter(x => x >= w);
+        if (acima.length) return Math.min(...acima);
+        return Math.max(...lista);
+      }
+      return lista.reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a), lista[0]);
+    }
+    function prepararPesoTexto() {
+      const selF = byId("txt-fonte"), selP = byId("txt-peso"), wrap = byId("txt-peso-wrap");
+      if (!selF || !selP) return;
+      const f = selF.value;
+      if (f === fontePesoAtual && selP.options.length) {
+        const v = parseInt(selP.value, 10);
+        if (Number.isFinite(v)) pesoDesejadoTexto = v;
+        return;
+      }
+      fontePesoAtual = f;
+      const lista = pesosDaFonte(f);
+      selP.innerHTML = lista.map(w => `<option value="${w}">${NOMES_PESO[w] || w} (${w})</option>`).join("");
+      selP.value = String(pesoValido(f, pesoDesejadoTexto));
+      if (wrap) wrap.style.display = lista.length > 1 ? "" : "none";
+    }
+    function definirPesoTexto(w) {
+      pesoDesejadoTexto = Number(w) || 800;
+      fontePesoAtual = "";
+      prepararPesoTexto();
+    }
+    function aplicarPesoTextoPreview() {
+      const f = byId("txt-fonte")?.value || "Anton";
+      const w = pesoValido(f, lerInt("txt-peso", pesoDesejadoTexto));
+      ["ov-imp-txt", "ov-av-tit", "mini-preview-impacto"].forEach(id => { const el = byId(id); if (el) el.style.fontWeight = String(w); });
+    }
+
+    /* ---- Calculadora de custo real (Roteiro & Pesquisa + Fiscal Visual) ---- */
+    let PRECOS_MODELOS = {};
+    const CUSTO_PARAMS = {
+      tokPorSeg: 4.5, fichaBaseIn: 1100, fichaMaxTrans: 4500, fichaOut: 900,
+      planBaseIn: 2300, planTransPorSeg: 8, planOutPorCena: 200,
+      fracImg: 0.5, fatorTentativas: 1.25, fracOverlay: 0.08,
+      visIn: 450, visOut: 40, imgTokensFallback: 1100,
+      fatorTexto: 3.0, fatorVisao: 12.5, /* ETAPA3N: calibrado com o E10 (real US$ 0,0143 texto + 0,0108 visao) */
+    };
+    function fmtUsd(v) { return "US$ " + (v < 0.01 ? v.toFixed(4) : v.toFixed(3)); }
+    function estimarCustoIA(dur, qtdCenas) {
+      const P = CUSTO_PARAMS;
+      const pT = PRECOS_MODELOS[byId("cfg-modelo")?.value];
+      const pV = PRECOS_MODELOS[byId("cfg-visao-modelo")?.value];
+      const noticia = !!byId("cfg-modo-noticia")?.checked;
+      const visaoOn = byId("cfg-visao-on")?.checked !== false;
+      const blocos = dur <= 180 ? 1 : Math.ceil(dur / 120);
+      const fichaIn = P.fichaBaseIn + Math.min(dur * P.tokPorSeg, P.fichaMaxTrans);
+      const planIn = blocos * P.planBaseIn + dur * P.planTransPorSeg;
+      const planOut = qtdCenas * P.planOutPorCena;
+      const chamadasVis = visaoOn ? Math.round(qtdCenas * (P.fracImg * (noticia ? 1 : P.fatorTentativas) + P.fracOverlay)) : 0;
+      const custoT = pT ? ((fichaIn + planIn) * pT.prompt + (P.fichaOut + planOut) * pT.completion) * P.fatorTexto : null;
+      let custoV = 0;
+      if (chamadasVis > 0) {
+        if (!pV) custoV = null;
+        else {
+          const img = pV.image > 0 ? pV.image : P.imgTokensFallback * pV.prompt;
+          custoV = chamadasVis * (P.visIn * pV.prompt + img + P.visOut * pV.completion) * P.fatorVisao;
+        }
+      }
+      const total = (custoT == null || custoV == null) ? null : custoT + custoV;
+      return { total, custoT, custoV, blocos, chamadasVis, tokIn: Math.round(fichaIn + planIn), tokOut: Math.round(P.fichaOut + planOut) };
+    }
+    async function carregarPrecosModelos() {
+      const slugs = new Set([...(byId("cfg-modelo")?.options || []), ...(byId("cfg-visao-modelo")?.options || [])].map(o => o.value));
+      try {
+        const c = JSON.parse(localStorage.getItem(STORAGE_PRECOS_KEY) || "null");
+        if (c && c.dados && Date.now() - c.ts < 6 * 3600 * 1000 && Object.keys(c.dados).length) {
+          PRECOS_MODELOS = c.dados; atualizarCenasEst(); return;
+        }
+      } catch (_) { }
+      let dados = null;
+      try {
+        const r = await fetch("/api/precos");

@@ -1,0 +1,150 @@
+### index.html | PARTE 18/18 ###
+      for (var i = 0; i < 7; i++) {
+        var h = cont.getBoundingClientRect().height;
+        if (h > alvo + 1 && z > 0.62) z = Math.max(0.62, z * (alvo / h) - 0.003);
+        else if (h < alvo * 0.9 && z < 1.4 && i < 4) z = Math.min(1.4, z * Math.min(1.12, (alvo / h)) );
+        else break;
+        cont.style.zoom = z;
+      }
+      ZK.zoom = z;
+    } finally {
+      ZK.ajustando = false;
+    }
+  }
+
+  var temporizador = null;
+  function agendarAjuste() { clearTimeout(temporizador); temporizador = setTimeout(ajustar, 120); }
+
+  function iniciar(tentativa) {
+    var ok = false;
+    try { ok = montar(); } catch (e) { console.warn('[ZikaLayout] falha ao montar', e); ok = false; }
+    if (!ok) {
+      if (tentativa < 12) setTimeout(function () { iniciar(tentativa + 1); }, 300);
+      else ZK.desfazer.forEach(function (f) { try { f(); } catch (e) {} });
+      return;
+    }
+    try {
+      criarFS();
+      prepararPreview();
+      document.body.classList.add('zk-v2');
+      ajustar();
+      window.addEventListener('resize', agendarAjuste);
+      if (window.ResizeObserver) new ResizeObserver(agendarAjuste).observe(ZK.area);
+      if (window.MutationObserver) {
+        new MutationObserver(function () { if (!ZK.ajustando) agendarAjuste(); })
+          .observe(ZK.cont, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(agendarAjuste);
+      setTimeout(ajustar, 600);
+    } catch (e) {
+      console.warn('[ZikaLayout] erro, voltando ao layout antigo', e);
+      document.body.classList.remove('zk-v2');
+      ZK.desfazer.forEach(function (f) { try { f(); } catch (x) {} });
+    }
+  }
+
+  if (document.readyState === 'complete') setTimeout(function () { iniciar(0); }, 150);
+  else window.addEventListener('load', function () { setTimeout(function () { iniciar(0); }, 150); });
+})();
+</script>
+<!-- ZK-LAYOUT-V2:END -->
+<script id="zk-faixa-cena">/* ETAPA3U: cenas de 3 a 5 s fixas, sem opcao na interface */
+(function () {
+  const MIN = 3, MAX = 5;
+  function forcar() {
+    const a = document.getElementById("cfg-cmin"), b = document.getElementById("cfg-cmax");
+    if (a) a.value = String(MIN);
+    if (b) b.value = String(MAX);
+  }
+  function ocultar() {
+    const a = document.getElementById("cfg-cmin"), b = document.getElementById("cfg-cmax");
+    if (!a || !b) return;
+    forcar();
+    let anc = a.parentElement;
+    while (anc && !anc.contains(b)) anc = anc.parentElement;
+    const n = anc ? anc.querySelectorAll("input,select,textarea,button").length : 99;
+    if (anc && n <= 2) { anc.style.display = "none"; return; }
+    [a, b].forEach((el) => {
+      const lab = document.querySelector('label[for="' + el.id + '"]');
+      if (lab) lab.style.display = "none";
+      el.style.display = "none";
+    });
+  }
+  function envolver(nome, depois) {
+    const f = window[nome];
+    if (typeof f !== "function") return;
+    window[nome] = function () {
+      const r = f.apply(this, arguments);
+      try { depois(r); } catch (_) { }
+      return r;
+    };
+  }
+  envolver("coletarConfig", (r) => { if (r && typeof r === "object") { r.cena_min_seg = MIN; r.cena_max_seg = MAX; } });
+  envolver("aplicarEsteticaNaUI", forcar);
+  ocultar();
+  window.addEventListener("load", ocultar);
+})();
+</script>
+<script id="zk-perfil-manual">/* ETAPA3T: o perfil so e gravado quando voce clica em Salvar perfil (ou exclui um perfil) */
+(function () {
+  window.__zkSalvandoPerfil = false;
+  const origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) {
+    try {
+      if (this === window.localStorage && typeof STORAGE_PERFIS_KEY !== "undefined" && k === STORAGE_PERFIS_KEY && !window.__zkSalvandoPerfil) return;
+    } catch (_) { }
+    return origSet.apply(this, arguments);
+  };
+  function liberar(nome) {
+    const f = window[nome];
+    if (typeof f !== "function") return;
+    window[nome] = function () {
+      window.__zkSalvandoPerfil = true;
+      try { return f.apply(this, arguments); } finally { window.__zkSalvandoPerfil = false; }
+    };
+  }
+  liberar("confirmarSalvarPerfil");
+  liberar("deletarPerfilAtual");
+})();
+</script>
+<script id="zk-ordem-perfis">/* ETAPA3R: perfil Padrao sempre no topo; os demais do mais antigo para o mais novo */
+(function () {
+  function chaves() {
+    try {
+      if (typeof STORAGE_PERFIS_KEY === "undefined") return [];
+      return Object.keys(JSON.parse(localStorage.getItem(STORAGE_PERFIS_KEY) || "{}"));
+    } catch (_) { return []; }
+  }
+  function ordenar(sel) {
+    const padrao = (typeof PERFIL_PADRAO_NOME !== "undefined") ? PERFIL_PADRAO_NOME : "Padrão";
+    const ops = Array.from(sel.options);
+    const nome = (o) => String(o.value || o.text || "").trim();
+    if (!ops.some((o) => nome(o) === padrao)) return;
+    const ks = chaves();
+    const pos = (o) => {
+      const n = nome(o);
+      if (n === padrao) return -1;
+      const i = ks.indexOf(n);
+      return i < 0 ? 1e6 + ops.indexOf(o) : i;
+    };
+    const novo = ops.slice().sort((a, b) => pos(a) - pos(b));
+    if (novo.every((o, i) => o === ops[i])) return;
+    const atual = sel.value;
+    novo.forEach((o) => sel.appendChild(o));
+    sel.value = atual;
+  }
+  let ocupado = false;
+  function varrer() {
+    if (ocupado) return;
+    ocupado = true;
+    try { document.querySelectorAll("select").forEach(ordenar); } finally { ocupado = false; }
+  }
+  window.zkOrdenarPerfis = varrer;
+  new MutationObserver(varrer).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("load", varrer);
+  setTimeout(varrer, 300);
+})();
+</script>
+</body>
+
+</html>

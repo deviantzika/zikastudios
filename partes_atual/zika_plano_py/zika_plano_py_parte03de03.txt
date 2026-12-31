@@ -1,0 +1,80 @@
+### zika_plano.py | PARTE 3/3 ###
+    postos_cards = _encaixar(cenas, pal, cards, "card", 1.9, ocupado, ultimo_t, maximo=cmax + 1.2)
+    descartes["cards"] = len(cards) - len(postos_cards)
+
+    itens_imp = []
+    for imp in impactos:
+        o, st = zs.ancorar(imp["frase"], pal, imp["ref"][0], imp["ref"][1])
+        if not o or st not in ("na_cena", "proxima") or _parece_nome_proprio(pal, o):
+            continue
+        itens_imp.append(dict(imp, t=o["t"]))
+    for _n in _impactos_numericos(pal):  # ETAPA3T
+        if not any(abs(_n["t"] - x["t"]) < 3.0 for x in itens_imp):
+            itens_imp.append(_n)
+    min_gap = float(cfg.get("impacto_min_intervalo_seg", 8.0))
+    alvo = max(8.0, float(cfg.get("impacto_alvo_seg", 14.0)))
+    t0, t1 = pal[0].ini + 4.0, pal[-1].fim - 3.0
+    postos_imp, tempos = [], []
+    for cs in _slots_impacto(itens_imp, t0, t1, alvo, cenas) if t1 > t0 else []:
+        for it in cs:
+            if any(abs(it["t"] - x) < min_gap for x in tempos):
+                continue
+            kf = _encaixar_um(cenas, pal, it, "impacto", 1.4, ocupado, ultimo_t, cmax + 2.0)
+            if kf is not None:
+                postos_imp.append((kf, it))
+                tempos.append(it["t"])
+                break
+    descartes["impactos"] = max(0, len(impactos) - len(postos_imp))
+
+    for k, it in postos_cards:
+        c = cenas[k]
+        c.update({"texto_tela": it["label"], "tipo_texto": it["tipo"], "frase_ancora_card": it["frase"],
+                  "t_fala_card": round(it["t"], 2)})
+        if it["entidade"]:
+            c.update({"nivel": "EXATO", "entidade_alvo": it["entidade"]})
+    for k, it in postos_imp:
+        cenas[k].update({"texto_impacto": it["texto"], "frase_ancora_impacto": it["frase"], "t_fala_impacto": round(it["t"], 2)})
+        if str(cenas[k].get("nivel", "")).upper() == "EXATO" and not cenas[k].get("texto_tela"):
+            cenas[k].update({"nivel": "CONTEXTO", "entidade_alvo": None})
+    if cfg.get("pip_ativo", True):
+        cands_pip = _candidatos_pip(ficha, mencoes, pal, cenas, postos_cards)
+        for c in cenas:
+            c["overlay_factual"] = None
+        pips = _escolher_pips(cands_pip, cenas, ocupado, pal[0].ini + 4.0, pal[-1].fim - 3.0,
+                              max(40.0, float(cfg.get("pip_alvo_a_cada_seg", 50.0))), float(cfg.get("pip_min_intervalo_seg", 30.0)))
+        for e in pips:
+            cenas[e["k"]]["overlay_factual"] = {"query": e["query"], "palavra_alvo": e["palavra"], "legenda": e["label"],
+                                                "duracao": 2.4, "tipo": e["tipo"], "t_fala": round(e["t"], 2)}
+        log(f"[Plano] PIPs: {len(pips)} (meta ~1 a cada {int(float(cfg.get('pip_alvo_a_cada_seg', 50.0)))} s)")
+    # ETAPA3J: local generico sem card de pessoa/local vira cena de CONTEXTO (busca do evento da fala)
+    tipos_ent = {zs.norm(e.get("nome")): str(e.get("tipo") or "").lower()
+                 for e in (ficha or {}).get("mapa_entidades") or [] if isinstance(e, dict)}
+    for c in cenas:
+        ent = c.get("entidade_alvo")
+        tem_card_ent = bool(c.get("texto_tela")) and str(c.get("tipo_texto") or "").lower() in ("pessoa", "local")
+        if ent and not tem_card_ent and not c.get("arquivo") and tipos_ent.get(zs.norm(ent)) in ("local", "pessoa"):
+            c.update({"nivel": "CONTEXTO", "entidade_alvo": None})
+    turnos = _atribuir_turnos(cenas)
+
+    saida = []
+    ult_video_q = None
+    for i, c in enumerate(cenas):
+        buscas = c.get("buscas") or [ctx or "documentary"]
+        texto = "" if c.get("silencio") else " ".join(trechos[j]["texto"] for j in range(c["trechos"][0], c["trechos"][1] + 1))
+        saida.append({
+            "inicio": round(c["inicio"], 2), "fim": round(c["fim_final"], 2),
+            "nivel": c.get("nivel", "CONTEXTO"), "entidade_alvo": c.get("entidade_alvo"),
+            "arquivo": c.get("arquivo"), "busca_exata": buscas[0],
+            "busca_atmosfera": (buscas[1] if len(buscas) > 1 else buscas[0]),
+            "pexels_query": _video_q_variada(c, i, ult_video_q),
+            "trecho_fala": texto, "texto_tela": c.get("texto_tela"), "tipo_texto": c.get("tipo_texto"),
+            "texto_impacto": c.get("texto_impacto"), "destaque_texto": None,
+            "imagem_overlay": c.get("overlay_factual") if c.get("overlay_factual") and c.get("overlay_factual", {}).get("query") else None,
+            "buscas": buscas, "o_que_mostrar": c.get("o_que_mostrar", ""),
+            "busca_generica_en": c.get("busca_generica_en") or IMG_GENERICA[i % 4],
+            "frase_ancora_card": c.get("frase_ancora_card"), "frase_ancora_impacto": c.get("frase_ancora_impacto"),
+            "silencio": bool(c.get("silencio")), "motor": "v2", "turno_video": bool(turnos[i]), "clima": c.get("clima"),
+        })
+        ult_video_q = saida[-1]["pexels_query"]
+    log(f"[Plano] {len(saida)} cenas | cards {len(postos_cards)} (descartados {descartes['cards']}) | impactos {len(postos_imp)} (descartados {descartes['impactos']})")
+    return saida
